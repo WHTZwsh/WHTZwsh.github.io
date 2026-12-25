@@ -3,6 +3,11 @@
   "site": "https://whtzwsh.github.io/",
   "last_checked": "2026-12-26",
   "note": "每周同步时先读取本文件，再与各 GitHub 公开仓库的 Release、README 与截图比对；不包含任何凭据。",
+  "automation": {
+    "name": "Rime 引擎周更与游戏同步",
+    "schedule": "每周一 00:30（Asia/Shanghai）",
+    "blog_sync": "游戏 Release 发布后同步博客"
+  },
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",

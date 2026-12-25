@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么我总在重造轮子 — wsh.dev</title>
+<meta name="description" content="从零实现物理引擎、语言和游戏之后，我对“重造轮子”这件事的看法：它不是低效，而是一种理解与掌控的方式。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/posts/why-build-from-scratch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="为什么我总在重造轮子 — wsh.dev">
+<meta property="og:description" content="从零实现物理引擎、语言和游戏之后，我对“重造轮子”这件事的看法：它不是低效，而是一种理解与掌控的方式。">
+<meta property="og:url" content="https://whtzwsh.github.io/posts/why-build-from-scratch.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="为什么我总在重造轮子 — wsh.dev">
+<meta name="twitter:description" content="从零实现物理引擎、语言和游戏之后，我对“重造轮子”这件事的看法：它不是低效，而是一种理解与掌控的方式。">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="wsh.dev 首页">
+      <span class="brand-mark" aria-hidden="true">w</span>
+      <span class="brand-text">wsh<span>.dev</span></span>
+    </a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a class="nav-link" href="../index.html">首页</a>
+        <a class="nav-link" href="../projects.html">项目</a>
+        <a class="nav-link active" href="../blog.html" aria-current="page">文章</a>
+        <a class="nav-link" href="../about.html">关于</a>
+        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop"></div>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<main id="main">
+  <article>
+    <header class="post-hero">
+      <div class="container narrow">
+        <a class="back-link" href="../blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> 返回文章列表</a>
+        <div class="post-meta"><span class="tag">随笔</span><span class="sep"></span><time datetime="2026-11-12">2026-11-12</time><span class="sep"></span><span>6 分钟阅读</span></div>
+        <h1>为什么我总在重造轮子</h1>
+        <p class="post-lead">从零实现物理引擎、语言和游戏之后，我对“重造轮子”这件事的看法：它不是低效，而是一种理解与掌控的方式。</p>
+      </div>
+    </header>
+    <div class="container post-layout">
+      <aside class="post-toc" aria-label="文章目录"><p class="post-toc-title">On this page</p><a class="toc-h2" href="#sec-1">因为“会用”和“知道为什么”之间隔着一条河</a>
+        <a class="toc-h2" href="#sec-2">约束会逼出设计</a>
+        <a class="toc-h2" href="#sec-3">拥有全部细节，才能真的改</a>
+        <a class="toc-h2" href="#sec-4">不是反对用库，而是分清目的</a></aside>
+      <div class="prose">
+<p>在成为博客之前，这个域名上只放着一个十分钟的“起飞”计时器，一个只有一屏的玩笑页面。现在它被整个重写成你正在看的这个站点。某种意义上，这也是重造轮子的一种。</p>
+
+<h2 id="sec-1">因为“会用”和“知道为什么”之间隔着一条河</h2>
+<p>调用一个物理引擎的 API 很容易：创建刚体、设置重力、调用 step。但当球开始莫名其妙地抖动、盒子叠在一起会穿模、手机上的帧率忽高忽低，文档通常不会告诉你为什么。自己写一遍之后，你会知道问题可能出在恢复系数阈值、位置修正的 slop、子步切分，或者只是接触点的顺序不稳定。</p>
+<p>同样，读过十篇讲 Hindley–Milner 的文章，不如亲手写一遍 unification 和 occurs check。所有“看起来懂了”的地方，在真正实现时都会露出洞。</p>
+
+<h2 id="sec-2">约束会逼出设计</h2>
+<p>我很喜欢给自己加约束：核心零第三方依赖、单文件、单线程确定性、动态库控制到 392 KB、构建时间越短越好。这些约束看起来是在自缚手脚，其实是在帮我校验设计。如果你必须用 392 KB 和零依赖解决问题，你自然会砍掉不重要的抽象，只留下骨架。</p>
+<p>大项目里也一样。知道自己在限制什么，比知道所有可选项更重要。</p>
+
+<h2 id="sec-3">拥有全部细节，才能真的改</h2>
+<p>用现成的库没问题，我也用。但当某个核心部分决定了产品的体验，而你需要持续改它、调它、把它带到不同平台时，自己拥有实现就意味着没有黑盒：Rime 可以嵌进 JNI 给 Android 游戏用，也可以通过 C ABI 被 Python、Lua 调用；MiniML 的字节码和反汇编器可以按自己的需要扩展。这种“随时能改”的自由，是重造轮子最大的回报。</p>
+
+<h2 id="sec-4">不是反对用库，而是分清目的</h2>
+<p>如果目标是尽快上线，用成熟的库几乎总是对的。重造轮子的价值在于学习、验证与掌控：当你把一个系统压缩到能完整理解的程度，你获得的不只是一个玩具，而是一套可以迁移到任何工程里的判断力。</p>
+<p>所以我大概还会继续造下去。下一个轮子是什么还没想好，但大概率依然很小、很具体，而且能从零跑起来。</p>
+</div>
+    </div>
+    <div class="container narrow">
+    <nav class="post-nav" aria-label="文章翻页">
+      <a class="prev" href="android-dual-renderer.html"><small>上一篇</small><strong>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</strong></a>
+      <span class="is-empty" aria-hidden="true"></span>
+    </nav>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta reveal">
+      <div>
+        <p class="eyebrow">LET'S TALK</p>
+        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
+        <a class="btn btn-ghost" href="../projects.html">看看项目</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="../index.html" aria-label="wsh.dev 首页">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span class="brand-text">wsh<span>.dev</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

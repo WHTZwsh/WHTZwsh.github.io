@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev</title>
+<meta name="description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/posts/rime-physics-engine.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev">
+<meta property="og:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<meta property="og:url" content="https://whtzwsh.github.io/posts/rime-physics-engine.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev">
+<meta name="twitter:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="wsh.dev 首页">
+      <span class="brand-mark" aria-hidden="true">w</span>
+      <span class="brand-text">wsh<span>.dev</span></span>
+    </a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a class="nav-link" href="../index.html">首页</a>
+        <a class="nav-link" href="../projects.html">项目</a>
+        <a class="nav-link active" href="../blog.html" aria-current="page">文章</a>
+        <a class="nav-link" href="../about.html">关于</a>
+        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop"></div>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<main id="main">
+  <article>
+    <header class="post-hero">
+      <div class="container narrow">
+        <a class="back-link" href="../blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> 返回文章列表</a>
+        <div class="post-meta"><span class="tag">物理引擎</span><span class="sep"></span><time datetime="2026-12-18">2026-12-18</time><span class="sep"></span><span>13 分钟阅读</span></div>
+        <h1>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么</h1>
+        <p class="post-lead">从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。</p>
+      </div>
+    </header>
+    <div class="container post-layout">
+      <aside class="post-toc" aria-label="文章目录"><p class="post-toc-title">On this page</p><a class="toc-h2" href="#sec-1">先把约束写清楚</a>
+        <a class="toc-h2" href="#sec-2">一个子步里发生什么</a>
+        <a class="toc-h2" href="#sec-3">顺序冲量：不追求全局解，追求稳定</a>
+        <a class="toc-h2" href="#sec-4">句柄、内存与事件：为跨语言调用留余地</a>
+        <a class="toc-h2" href="#sec-5">一份 ABI，五种语言</a>
+        <a class="toc-h2" href="#sec-6">还缺什么</a></aside>
+      <div class="prose">
+<p>Rime 是一个从零实现的跨平台 3D 刚体物理引擎：Rust 核心、零第三方依赖、稳定的 C ABI，并提供 C、C++、Python、Java（含 Android / JNI）与 Lua 绑定。它的核心动态库在 Linux x86_64 上约 <strong>392 KB</strong>。这个数字不是刻意压出来的宣传点，而是只实现真正需要的部分之后，自然落下的结果。</p>
+
+<h2 id="sec-1">先把约束写清楚</h2>
+<p>动手写第一行代码之前，我先给自己列了几条约束：</p>
+<ul>
+  <li>核心不引入任何第三方 crate，<code>cargo build --release</code> 最好一两秒内结束；</li>
+  <li>全部使用国际单位制（米 / 千克 / 秒 / 牛顿），以真实刚体动力学与库仑接触力学为基础；</li>
+  <li>单线程、确定性：同样的输入，永远得到同样的输出；</li>
+  <li>跨语言只维护一份 ABI 契约，也就是 <code>rime.h</code>；</li>
+  <li>小。不是 demo 级别的小，而是可以塞进 Android JNI 与 Lua 模块里的那种小。</li>
+</ul>
+<p>约束越早写清楚，后面的取舍越省心。比如不做多线程，确定性就免费拿到了；不做通用三角网格碰撞，窄相的范围就可控，体积也不容易膨胀。</p>
+
+<h2 id="sec-2">一个子步里发生什么</h2>
+<p>Rime 会把外部传入的时间步自动切成不超过 <code>1/120 s</code> 的子步，最多 8 段。每个子步按固定顺序执行：<strong>外力积分 → 宽相 → 窄相 → 约束准备 → 速度求解 → 位置求解 → 事件记录 → 位置积分 → 休眠更新</strong>。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>阶段</th><th>实现</th></tr></thead>
+  <tbody>
+    <tr><td><strong>宽相</strong></td><td>沿 X 轴的 Sweep-and-Prune：按 AABB 最小 x 排序后扫描，O(n log n + k)，顺序确定</td></tr>
+    <tr><td><strong>窄相</strong></td><td>球-球；球-盒（面区域与 Voronoi 区域最近点）；盒-盒（15 轴 SAT + 参考面 / 入射面 Sutherland–Hodgman 裁剪 + 棱-棱最近点）</td></tr>
+    <tr><td><strong>求解</strong></td><td>顺序冲量：法向 + 双切向库仑摩擦，恢复系数偏置，分裂冲量修正位置</td></tr>
+    <tr><td><strong>休眠</strong></td><td>速度阈值 + 时间阈值自动休眠；动态 / 运动学刚体接触时唤醒</td></tr>
+  </tbody>
+</table>
+</div>
+<p>这个顺序本身并不新鲜，几乎所有刚体引擎都能找到相似的骨架。真正让 Rime 稳定下来的，是每个环节都尽量只做一件事，并且把确定性贯彻到遍历顺序与接触点排序里。</p>
+
+<h2 id="sec-3">顺序冲量：不追求全局解，追求稳定</h2>
+<p>在接触点上，法向约束的有效质量写出来并不复杂：</p>
+<pre><code class="language-text">k_n = 1/m_A + 1/m_B
+      + (r_A × n) · I_A⁻¹ (r_A × n)
+      + (r_B × n) · I_B⁻¹ (r_B × n)
+
+Δj_n = (b_rest − v_n) / k_n
+j_n  ← max(j_n + Δj_n, 0)</code></pre>
+<p>其中 <code>r_A</code>、<code>r_B</code> 是接触点相对质心的位置，<code>I⁻¹</code> 是世界空间中的逆惯量张量。每一步先求解法向冲量，再沿两条正交切线分别求解摩擦冲量，并把累计切向冲量钳制在 <code>[−μ j_n, +μ j_n]</code> 内，这就是库仑摩擦。</p>
+<p>几个很实用的小细节：</p>
+<ul>
+  <li><strong>恢复速度阈值</strong>：初始接近速度不到 1 m/s 时不反弹，避免低速接触持续抖动；</li>
+  <li><strong>系数混合</strong>：恢复系数取 <code>max(e_A, e_B)</code>，摩擦系数取 <code>√(μ_A μ_B)</code>；</li>
+  <li><strong>分裂冲量</strong>：位置修正使用伪速度，只参与位置积分，不向真实速度注入能量；</li>
+  <li><strong>迭代次数</strong>：默认速度 10 次、位置 4 次，可通过 <code>rime_world_set_solver</code> 调整。</li>
+</ul>
+<p>为什么不用听起来更“高级”的求解器？因为对球和盒子、几十到几百个刚体来说，顺序冲量已经足够稳定，而且行为可预测、容易调试。工程上，“知道它为什么稳定”比“理论上更高级”重要。</p>
+
+<h2 id="sec-4">句柄、内存与事件：为跨语言调用留余地</h2>
+<p>C ABI 的调用方可能是 Python 的 <code>ctypes</code>，也可能是 Lua 或 JNI。对象生命周期一旦跨语言，悬空指针就会变成灾难。Rime 在内部使用槽位池，句柄上带代数（generation）：槽位被回收后代数自增，旧句柄再传进来会被直接拒绝。稳态运行时无需堆分配，<code>memory_usage()</code> 可以查询当前占用。</p>
+<p>事件系统也尽量简单：每个子步记录“新接触对”，带上法向 / 切向冲量、接触点和法线；步末提供接触快照。游戏里的碰撞音效、粒子、计分都可以挂在这里，而不用读引擎内部状态。每个刚体还可以独立设置 <code>friction</code>、<code>restitution</code>、阻尼与 <code>gravity_scale</code>。</p>
+
+<h2 id="sec-5">一份 ABI，五种语言</h2>
+<p>跨语言绑定如果各自维护一套逻辑，迟早会漂移。Rime 的做法是只认 <code>rime.h</code>：C++ 封装是 header-only 的 RAII，Python 用 <code>ctypes</code> 直接调用动态库，Java 通过 JNI 封装 <code>RimeWorld</code> 与 <code>RimeContact</code>，Lua 是一个 C 模块。核心更新一次，绑定不需要跟着改语义。</p>
+<p>为了反向验证引擎，我又用同一个核心做了 Android 游戏 <a href="android-dual-renderer.html">Rime Breakout 3D</a>：Rust 核心编译成 JNI 库（arm64-v8a 约 1.14 MB），球在真实重力下滚动，挡板是运动学刚体，碰撞与摩擦全部交给引擎，游戏层只负责规则和渲染。能跑起来、能玩、手感对，才算真的通过验收。</p>
+
+<h2 id="sec-6">还缺什么</h2>
+<p>Rime 目前只覆盖球体与长方体，单线程，偏向“小而确定”的场景。复杂三角网格、连续碰撞检测、关节约束这些更重的东西还没有放进去。这不是假装它们不重要，而是希望在需要的时候，再以不破坏现有清晰度的方式加进来。</p>
+<p>源码、头文件、各语言示例与测试都在 <a href="https://github.com/WHTZwsh/rime-physics-engine" target="_blank" rel="noopener">GitHub 仓库</a>，以 MIT 许可开源；在 <a href="../projects.html#rime-physics">项目页</a> 可以看到特性清单与版本信息。</p>
+</div>
+    </div>
+    <div class="container narrow">
+    <nav class="post-nav" aria-label="文章翻页">
+      <span class="is-empty" aria-hidden="true"></span>
+      <a class="next" href="miniml.html"><small>下一篇</small><strong>用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</strong></a>
+    </nav>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta reveal">
+      <div>
+        <p class="eyebrow">LET'S TALK</p>
+        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
+        <a class="btn btn-ghost" href="../projects.html">看看项目</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="../index.html" aria-label="wsh.dev 首页">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span class="brand-text">wsh<span>.dev</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

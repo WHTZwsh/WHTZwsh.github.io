@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅 — wsh.dev</title>
+<meta name="description" content="词法分析、递归下降、Hindley–Milner 类型推断、字节码与栈式虚拟机——一个 Python 文件如何串起函数式语言的完整链路。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/posts/miniml.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅 — wsh.dev">
+<meta property="og:description" content="词法分析、递归下降、Hindley–Milner 类型推断、字节码与栈式虚拟机——一个 Python 文件如何串起函数式语言的完整链路。">
+<meta property="og:url" content="https://whtzwsh.github.io/posts/miniml.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅 — wsh.dev">
+<meta name="twitter:description" content="词法分析、递归下降、Hindley–Milner 类型推断、字节码与栈式虚拟机——一个 Python 文件如何串起函数式语言的完整链路。">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="wsh.dev 首页">
+      <span class="brand-mark" aria-hidden="true">w</span>
+      <span class="brand-text">wsh<span>.dev</span></span>
+    </a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a class="nav-link" href="../index.html">首页</a>
+        <a class="nav-link" href="../projects.html">项目</a>
+        <a class="nav-link active" href="../blog.html" aria-current="page">文章</a>
+        <a class="nav-link" href="../about.html">关于</a>
+        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop"></div>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<main id="main">
+  <article>
+    <header class="post-hero">
+      <div class="container narrow">
+        <a class="back-link" href="../blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> 返回文章列表</a>
+        <div class="post-meta"><span class="tag">语言实现</span><span class="sep"></span><time datetime="2026-12-08">2026-12-08</time><span class="sep"></span><span>12 分钟阅读</span></div>
+        <h1>用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</h1>
+        <p class="post-lead">词法分析、递归下降、Hindley–Milner 类型推断、字节码与栈式虚拟机——一个 Python 文件如何串起函数式语言的完整链路。</p>
+      </div>
+    </header>
+    <div class="container post-layout">
+      <aside class="post-toc" aria-label="文章目录"><p class="post-toc-title">On this page</p><a class="toc-h2" href="#sec-1">为什么选 Hindley–Milner</a>
+        <a class="toc-h2" href="#sec-2">类型推断：从占位符到替换</a>
+        <a class="toc-h2" href="#sec-3">从语法树到字节码</a>
+        <a class="toc-h2" href="#sec-4">错误信息也是语言的一部分</a></aside>
+      <div class="prose">
+<p>MiniML 是一个用<strong>单个 Python 文件</strong>从零实现的函数式编程语言，没有任何第三方依赖。它把一条完整的编译器链路塞进了一个文件：词法分析 → 递归下降解析 → Hindley–Milner 类型推断 → 字节码编译 → 栈式虚拟机，并且附带反汇编器和 147 项内置断言。</p>
+
+<h2 id="sec-1">为什么选 Hindley–Milner</h2>
+<p>动态类型的函数式语言写起来很爽，但错误会拖到运行时才爆炸；显式类型标注又太吵。Hindley–Milner（HM）刚好站在中间：你几乎不用写类型，编译器却能在运行前发现绝大多数错误。MiniML 的 REPL 可以直接展示这种体验：</p>
+<pre><code class="language-text">&gt;&gt;&gt; type Option a = None | Some a;
+type Option a = None | Some a
+&gt;&gt;&gt; let map_opt = fn f -&gt; fn o -&gt; match o with | Some x -&gt; Some (f x) | None -&gt; None;
+val map_opt : ('a -&gt; 'b) -&gt; Option 'a -&gt; Option 'b = &lt;fun&gt;
+&gt;&gt;&gt; map_opt (fn n -&gt; n * 2) (Some 21)
+val it : Option int = Some 42</code></pre>
+<p>注意，这里没有声明 <code>f</code>、<code>o</code> 的类型，推断结果却自动泛化成了 <code>('a -&gt; 'b) -&gt; Option 'a -&gt; Option 'b</code>。</p>
+
+<h2 id="sec-2">类型推断：从占位符到替换</h2>
+<p>HM 的核心是算法 W：给每个表达式一个未知类型变量，遇到约束就用 unification 合并；合并失败就报类型错误；合并成功后，只把“自由类型变量”泛化，再在每次使用多态值时实例化出新的变量。听上去抽象，但骨架其实很小：</p>
+<pre><code class="language-python">def infer(env, expr):
+    if is_int(expr):    return INT
+    if is_var(expr):    return instantiate(lookup(env, expr.name))
+    if is_fn(expr):
+        arg = fresh_type_var()
+        body = infer(env + [(expr.param, arg)], expr.body)
+        return Func(arg, body)
+    if is_app(expr):
+        t_fn = infer(env, expr.fn)
+        t_arg = infer(env, expr.arg)
+        t_res = fresh_type_var()
+        unify(t_fn, Func(t_arg, t_res))
+        return t_res
+    if is_let(expr):
+        t_val = infer(env, expr.value)
+        scheme = generalize(env, t_val)
+        return infer(env + [(expr.name, scheme)], expr.body)</code></pre>
+<p>有两个容易漏掉的点。第一是 <strong>occurs check</strong>：<code>fn x -&gt; x x</code> 会让 <code>x</code> 的类型等于自身构成的函数类型，必须报出 <code>infinite type: 'a occurs in 'a -&gt; 'b</code>，否则推断会无限展开。第二是 <strong>let 多态</strong>：在 <code>let id = fn x -&gt; x in pair (id 1) (id true)</code> 里，两次使用 <code>id</code> 必须分别实例化，否则 <code>int</code> 和 <code>bool</code> 会被迫相等。</p>
+<p>MiniML 内置的 <code>--test</code> 覆盖了 147 项断言，从基本算术、闭包、模式匹配到类型错误与运行时错误都包含在内。写语言最怕“改一个地方坏三个地方”，这些断言是唯一能让我放心重构的东西。</p>
+
+<h2 id="sec-3">从语法树到字节码</h2>
+<p>MiniML 没有直接解释语法树，而是先编译成一段字节码，再交给带独立调用帧的栈式虚拟机执行。这么做一开始多写了两百来行编译器，但后面加尾调用优化（TCO）和反汇编器都容易得多。</p>
+<p>闭包用 upvalue 描述表实现：编译器在静态阶段就知道每个内部函数捕获了外层的哪些变量，运行时把这些变量的“住址”填进去。<code>let rec</code> 递归函数、按值捕获、嵌套闭包都走这一套。尾调用则是在返回时直接复用当前调用帧，不新建帧，所以尾递归不会爆栈。打开 <code>--disasm</code> 就能看到编译结果：</p>
+<pre><code class="language-text">code &lt;fn&gt; (arity=1, locals=5, upvalues=0)
+   0  LOAD_LOCAL    0
+   1  STORE_LOCAL   1
+   2  LOAD_LOCAL    1
+   3  LIST_EMPTY
+   4  JUMP_IF_FALSE 7
+   5  CONST         0
+   6  RETURN
+   7  LOAD_LOCAL    1
+   8  LIST_EMPTY
+   9  JUMP_IF_TRUE  24
+  10  LOAD_LOCAL    1
+  11  LIST_HEAD
+  12  STORE_LOCAL   2
+  13  LOAD_LOCAL    1
+  14  LIST_TAIL
+  15  STORE_LOCAL   3
+  16  LOAD_LOCAL    3
+  17  STORE_LOCAL   4
+  18  CONST         1
+  19  LOAD_GLOBAL   len</code></pre>
+<p>模式匹配在编译期被拆成跳转与解构指令，支持字面量、变量、通配符 <code>_</code>、元组、列表（<code>[]</code> / <code>::</code>）、构造器、嵌套模式和 <code>when</code> 守卫。非穷尽的匹配不会在编译期被拦截，而是在运行时给出带源码位置的 <code>non-exhaustive match</code>，这一点和很多教学实现一致，也留作以后增强的空间。</p>
+
+<h2 id="sec-4">错误信息也是语言的一部分</h2>
+<p>Lexer 会记录每个 token 的 <code>行:列</code>，Parser 的错误指向具体字符，类型错误报出无法统一的两种类型，运行时错误会告诉你出错的表达式位置。一个教学语言如果错误信息含糊，学习体验会被直接毁掉。</p>
+<pre><code class="language-text">&gt;&gt;&gt; fn x -&gt; x x
+!! type error at 1:9: infinite type: 'a occurs in 'a -&gt; 'b
+
+&gt;&gt;&gt; match 1 with | true -&gt; 0
+!! type error at 1:16: cannot unify int with bool
+
+&gt;&gt;&gt; match 3 with | 1 -&gt; 0
+!! runtime error at 1:1: non-exhaustive match</code></pre>
+<p>当然，MiniML 不是为生产环境准备的：它没有模块系统、没有标准库生态，性能也不是目标。但作为一个能完整运行的“玩具”，它把函数式语言最重要的几件事串成了一条闭环：类型、求值、闭包、模式匹配、尾调用。这已经足够让我在读其他语言的论文和源码时，知道该往哪里看。</p>
+<p>源码与示例在 <a href="https://github.com/WHTZwsh/miniml" target="_blank" rel="noopener">GitHub 仓库</a>，运行只需要 <code>python3 miniml.py</code>；想快速看结构，可以读 <a href="../projects.html#miniml">项目页</a> 的特性清单。</p>
+</div>
+    </div>
+    <div class="container narrow">
+    <nav class="post-nav" aria-label="文章翻页">
+      <a class="prev" href="rime-physics-engine.html"><small>上一篇</small><strong>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么</strong></a>
+      <a class="next" href="android-dual-renderer.html"><small>下一篇</small><strong>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</strong></a>
+    </nav>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta reveal">
+      <div>
+        <p class="eyebrow">LET'S TALK</p>
+        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
+        <a class="btn btn-ghost" href="../projects.html">看看项目</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="../index.html" aria-label="wsh.dev 首页">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span class="brand-text">wsh<span>.dev</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

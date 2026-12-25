@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存 — wsh.dev</title>
+<meta name="description" content="真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/posts/android-dual-renderer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存 — wsh.dev">
+<meta property="og:description" content="真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。">
+<meta property="og:url" content="https://whtzwsh.github.io/posts/android-dual-renderer.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存 — wsh.dev">
+<meta name="twitter:description" content="真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="wsh.dev 首页">
+      <span class="brand-mark" aria-hidden="true">w</span>
+      <span class="brand-text">wsh<span>.dev</span></span>
+    </a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a class="nav-link" href="../index.html">首页</a>
+        <a class="nav-link" href="../projects.html">项目</a>
+        <a class="nav-link active" href="../blog.html" aria-current="page">文章</a>
+        <a class="nav-link" href="../about.html">关于</a>
+        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
+      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="nav-backdrop" id="navBackdrop"></div>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<main id="main">
+  <article>
+    <header class="post-hero">
+      <div class="container narrow">
+        <a class="back-link" href="../blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> 返回文章列表</a>
+        <div class="post-meta"><span class="tag">图形渲染</span><span class="sep"></span><time datetime="2026-11-26">2026-11-26</time><span class="sep"></span><span>10 分钟阅读</span></div>
+        <h1>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</h1>
+        <p class="post-lead">真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
+        <figure class="post-cover">
+          <img src="../assets/img/rime-opengl.png" alt="Rime Breakout 3D 场景预览：霓虹风格的砖块、白色球体、青色挡板与网格桌面" width="1600" height="720">
+          <figcaption>OpenGL ES 渲染路径在离屏软件渲染器下的场景预览（Mesa llvmpipe）</figcaption>
+        </figure>
+      </div>
+    </header>
+    <div class="container post-layout">
+      <aside class="post-toc" aria-label="文章目录"><p class="post-toc-title">On this page</p><a class="toc-h2" href="#sec-1">先把物理放进手机</a>
+        <a class="toc-h2" href="#sec-2">为什么同时做两套渲染后端</a>
+        <a class="toc-h2" href="#sec-3">热切换的坑不在渲染，在状态</a>
+        <a class="toc-h2" href="#sec-4">两套后端，同一份场景</a></aside>
+      <div class="prose">
+<p>《Rime Breakout 3D》是我用自己写的 <a href="rime-physics-engine.html">Rime Physics Engine</a> 做的 Android 3D 打砖块游戏。它不是套壳 demo：球在真实重力下沿桌面滚动，撞击砖块、运动学挡板和墙壁时会带上库仑摩擦、恢复系数与角动量传递。引擎内部以 120 Hz 子步运行，并用顺序冲量求解接触。</p>
+
+<h2 id="sec-1">先把物理放进手机</h2>
+<p>游戏逻辑里几乎没有“假的物理”。球的材质是 restitution 0.05、friction 0.03；砖块 restitution 1.0、friction 0.15；挡板 restitution 1.0、friction 0.7；桌面 friction 0.01。恢复系数混合取 max，摩擦取平方根，全部由引擎完成。</p>
+<p>为了保持街机手感，我在规则层额外做了几件事：每帧沿速度方向给球一个中心冲量，把速度稳定在关卡目标值（从 8.0 m/s 起，每关 +0.7，上限 12 m/s），同时保证 <code>|vx| ≥ 0.18 v</code>、<code>|vz| ≥ 0.30 v</code>，避免球陷入纯横向或纯纵向的死循环。这是“真实物理”与“好玩”之间的折中，但折中放在规则层，而不是去改物理。</p>
+<p>可玩性本身很克制：3 条命；砖块 1–3 点耐久（青 1、洋红 2、琥珀 3）；每次命中 +10，击碎额外获得 40 × 最大耐久；逐关增加排数至 5 排并提高球速；球出界扣命，清空砖块过关。规则越简单，物理系统带来的手感差异就越明显。</p>
+
+<h2 id="sec-2">为什么同时做两套渲染后端</h2>
+<p>一开始只有 OpenGL ES 2.0。后来想验证 Vulkan 的边界，也想看看同一套场景数据、相机和着色逻辑，在两套 API 上能不能得到一致的画面。于是就有了双后端：</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>路径</th><th>实现</th></tr></thead>
+  <tbody>
+    <tr><td><strong>OpenGL ES 2.0</strong></td><td>GLSurfaceView + 内嵌 GLSL ES 100 着色器</td></tr>
+    <tr><td><strong>Vulkan 1.0</strong></td><td>原生 C++：<code>VK_KHR_android_surface</code> + swapchain + 深度缓冲 + 3 条图形管线</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Vulkan 路径尽量把每帧开销压低：128 字节 push constants 传每个物体的变换，80 字节相机 UBO；着色器编译成 SPIR-V；立方体、球体、地面网格、圆盘和粒子共用同一套场景打包逻辑，保证两套后端画出来的内容一致。</p>
+
+<h2 id="sec-3">热切换的坑不在渲染，在状态</h2>
+<p>在设置里切换渲染器时，最忌讳把游戏重置。这里把纯 Java、不依赖 Android 的游戏状态拆成 <code>GameCore</code>（物理世界、关卡、计分、状态机）与 <code>GameSession</code>（输入、暂停、粒子、HUD 节流、Vulkan 场景打包）。切换时只重建游戏视图，<code>GameSession</code> 里的关卡、分数、生命、球和挡板状态原样保留。设置弹窗打开期间物理暂停，关闭后恢复。</p>
+<p>另一个坑是画面旋转。Android 会在 SurfaceView 上做预旋转，导致 Vulkan 画面整体转 90°。处理方式是在创建 swapchain 时使用 <code>VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR</code>，并按 SurfaceView 的横屏尺寸配置 extent，画面方向就正常了。</p>
+<p>兼容性也做了兜底：启动时检查 <code>FEATURE_VULKAN_HARDWARE_VERSION</code>；设备不支持、初始化失败或连续渲染失败时自动回退到 OpenGL，并记住选择。对玩家来说，最差的结果也应该是“画面不够新”，而不是“游戏打不开”。</p>
+
+<h2 id="sec-4">两套后端，同一份场景</h2>
+<p>下面的两张图来自离屏软件渲染器（Mesa llvmpipe / lavapipe）。同一相机、同一份网格与同一套着色逻辑，分别走 OpenGL 与 Vulkan 路径，用来核对构图、配色与两套后端的一致性。切换到 Vulkan 时，画面几乎看不出差别，这正是我想要的结果。</p>
+<figure>
+  <img src="../assets/img/rime-vulkan.png" alt="Rime Breakout 3D 的 Vulkan 渲染路径预览，画面构图与 OpenGL 版本一致" width="1600" height="720" loading="lazy">
+  <figcaption>Vulkan 1.0 渲染路径 · 离屏软件渲染器（Mesa lavapipe）</figcaption>
+</figure>
+<p>游戏里的模型全部程序化生成：立方体砖块、球体、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
+<p>APK（Android 7.0+，arm64-v8a / x86_64）在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases" target="_blank" rel="noopener">GitHub Releases</a> 的 v1.4 里，源码归档也一起打包了；想直接看项目概览，可以去 <a href="../projects.html#rime-breakout">项目页</a>。</p>
+</div>
+    </div>
+    <div class="container narrow">
+    <nav class="post-nav" aria-label="文章翻页">
+      <a class="prev" href="miniml.html"><small>上一篇</small><strong>用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</strong></a>
+      <a class="next" href="why-build-from-scratch.html"><small>下一篇</small><strong>为什么我总在重造轮子</strong></a>
+    </nav>
+    </div>
+  </article>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta reveal">
+      <div>
+        <p class="eyebrow">LET'S TALK</p>
+        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
+      </div>
+      <div class="footer-actions">
+        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
+        <a class="btn btn-ghost" href="../projects.html">看看项目</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand footer-brand" href="../index.html" aria-label="wsh.dev 首页">
+        <span class="brand-mark" aria-hidden="true">w</span>
+        <span class="brand-text">wsh<span>.dev</span></span>
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

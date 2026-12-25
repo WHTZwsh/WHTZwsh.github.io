@@ -56,8 +56,8 @@
         <h1>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</h1>
         <p class="post-lead">真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
         <figure class="post-cover">
-          <img src="../assets/img/rime-opengl.png" alt="Rime Breakout 3D 场景预览：霓虹风格的砖块、白色球体、青色挡板与网格桌面" width="1600" height="720">
-          <figcaption>OpenGL ES 渲染路径在离屏软件渲染器下的场景预览（Mesa llvmpipe）</figcaption>
+          <img src="../assets/img/rime-opengl.png" alt="Rime Breakout 3D v1.6 场景预览：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720">
+          <figcaption>OpenGL ES 渲染路径 · v1.6 关卡 1 在离屏软件渲染器下的场景预览（Mesa llvmpipe）</figcaption>
         </figure>
       </div>
     </header>
@@ -72,7 +72,7 @@
 <h2 id="sec-1">先把物理放进手机</h2>
 <p>游戏逻辑里几乎没有“假的物理”。球的材质是 restitution 0.05、friction 0.03；砖块 restitution 1.0、friction 0.15；挡板 restitution 1.0、friction 0.7；桌面 friction 0.01。恢复系数混合取 max，摩擦取平方根，全部由引擎完成。</p>
 <p>为了保持街机手感，我在规则层额外做了几件事：每帧沿速度方向给球一个中心冲量，把速度稳定在关卡目标值（从 8.0 m/s 起，每关 +0.7，上限 12 m/s），同时保证 <code>|vx| ≥ 0.18 v</code>、<code>|vz| ≥ 0.30 v</code>，避免球陷入纯横向或纯纵向的死循环。这是“真实物理”与“好玩”之间的折中，但折中放在规则层，而不是去改物理。</p>
-<p>可玩性本身很克制：3 条命；砖块 1–3 点耐久（青 1、洋红 2、琥珀 3）；每次命中 +10，击碎额外获得 40 × 最大耐久；逐关增加排数至 5 排并提高球速；球出界扣命，清空砖块过关。规则越简单，物理系统带来的手感差异就越明显。</p>
+<p>可玩性本身很克制：3 条命；砖块 1–3 点耐久；每次命中 +10，击碎额外获得 40 × 最大耐久；逐关增加排数至 5 排并提高球速；球出界扣命，清空砖块过关。v1.6 起，每关随机把 3–5 个砖位替换成空位（每行至多一个），砖块颜色按关卡种子随机生成，耐久不再靠色相、而用亮度与自发光区分，同一关的布局与配色每次进入都一致。规则越简单，物理系统带来的手感差异就越明显。</p>
 
 <h2 id="sec-2">为什么同时做两套渲染后端</h2>
 <p>一开始只有 OpenGL ES 2.0。后来想验证 Vulkan 的边界，也想看看同一套场景数据、相机和着色逻辑，在两套 API 上能不能得到一致的画面。于是就有了双后端：</p>
@@ -93,13 +93,13 @@
 <p>兼容性也做了兜底：启动时检查 <code>FEATURE_VULKAN_HARDWARE_VERSION</code>；设备不支持、初始化失败或连续渲染失败时自动回退到 OpenGL，并记住选择。对玩家来说，最差的结果也应该是“画面不够新”，而不是“游戏打不开”。</p>
 
 <h2 id="sec-4">两套后端，同一份场景</h2>
-<p>下面的两张图来自离屏软件渲染器（Mesa llvmpipe / lavapipe）。同一相机、同一份网格与同一套着色逻辑，分别走 OpenGL 与 Vulkan 路径，用来核对构图、配色与两套后端的一致性。切换到 Vulkan 时，画面几乎看不出差别，这正是我想要的结果。</p>
+<p>下面的两张图来自离屏软件渲染器（Mesa llvmpipe / lavapipe），是随 v1.6 刷新后的关卡 1 预览：随机彩色砖块、空位，以及击中砖块时与砖块同色的粒子。同一相机、同一份网格与同一套着色逻辑分别走 OpenGL 与 Vulkan 路径，用来核对构图、配色与两套后端的一致性。切换到 Vulkan 时，画面几乎看不出差别，这正是我想要的结果。</p>
 <figure>
   <img src="../assets/img/rime-vulkan.png" alt="Rime Breakout 3D 的 Vulkan 渲染路径预览，画面构图与 OpenGL 版本一致" width="1600" height="720" loading="lazy">
-  <figcaption>Vulkan 1.0 渲染路径 · 离屏软件渲染器（Mesa lavapipe）</figcaption>
+  <figcaption>Vulkan 1.0 渲染路径 · v1.6 离屏软件渲染器（Mesa lavapipe）</figcaption>
 </figure>
 <p>游戏里的模型全部程序化生成：立方体砖块、球体、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
-<p>APK（Android 7.0+，arm64-v8a / x86_64）在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases" target="_blank" rel="noopener">GitHub Releases</a> 的 v1.4 里，源码归档也一起打包了；想直接看项目概览，可以去 <a href="../projects.html#rime-breakout">项目页</a>。</p>
+<p>v1.5 还把“检查新版本”做进了游戏：启动时静默请求 GitHub Release，在「关于」页也能手动检测，有新版本时提示跳转。最新版本是 v1.6，APK（Android 7.0+，arm64-v8a / x86_64）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v1.6" target="_blank" rel="noopener">GitHub Releases · v1.6</a>；想直接看项目概览，可以去 <a href="../projects.html#rime-breakout">项目页</a>。</p>
 </div>
     </div>
     <div class="container narrow">

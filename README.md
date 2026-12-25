@@ -17,6 +17,7 @@
 │   ├── js/main.js          主题、导航、滚动显现、Canvas 演示等交互
 │   └── img/                头像、项目截图与 favicon
 ├── sitemap.xml / robots.txt
+├── sync-state.json         已同步的项目版本、Release 与截图校验值（供定期检查比对）
 └── .nojekyll
 ```
 
@@ -37,3 +38,8 @@ python3 -m http.server 8000
 
 - 首页 Canvas 是原生 JS 写的二维球体碰撞小演示，用于示意碰撞与冲量，并非 Rime 引擎本身。
 - 截图来自 Rime Breakout 3D 仓库（Mesa 离屏软件渲染预览）。
+- `sync-state.json` 记录各公开项目已同步到本站的版本、Release 资产与截图 SHA-256，更新时先读取它再与 GitHub 仓库比对。
+
+## 更新记录
+
+- **2026-12-26**：同步 Rime Breakout 3D **v1.6**（versionCode 7）——APK 与源码归档链接更新为 v1.6，刷新 OpenGL / Vulkan 预览截图；补充 v1.5 游戏内更新检测、v1.6 随机砖块颜色与空位、亮度 / 自发光耐久表示，并修正文章中旧版玩法与版本描述。

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "site": "https://whtzwsh.github.io/",
+  "last_checked": "2026-12-26",
+  "note": "每周同步时先读取本文件，再与各 GitHub 公开仓库的 Release、README 与截图比对；不包含任何凭据。",
+  "projects": {
+    "rime-physics-engine": {
+      "repo": "https://github.com/WHTZwsh/rime-physics-engine",
+      "version": "0.1.1",
+      "release": "v0.1.1",
+      "bindings": [
+        "C",
+        "C++",
+        "Python",
+        "Java/Android",
+        "Lua 5.4"
+      ]
+    },
+    "rime-breakout-3d": {
+      "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
+      "version": "1.6",
+      "version_code": 7,
+      "release": "v1.6",
+      "engine": "0.1.1",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v1.6/RimeBreakout3D.apk",
+      "apk_sha256": "b0a64d684da7e56110c978169936285db435cb75e4a98383612dc55b123b630e",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v1.6/RimeBreakout3D-v1.6-source.zip",
+      "screenshots": {
+        "assets/img/rime-opengl.png": "deba5c4537f02fefbc1ebc1724a120e678a715b38c32ae0558092c5bda128ec1",
+        "assets/img/rime-vulkan.png": "8cb72b105c695d673aec87a9c7b44aa683312266f813cc2b3179549a1596c56a"
+      }
+    },
+    "miniml": {
+      "repo": "https://github.com/WHTZwsh/miniml",
+      "assertions": 147,
+      "features": [
+        "Hindley-Milner",
+        "ADT",
+        "pattern matching",
+        "bytecode VM",
+        "TCO"
+      ]
+    },
+    "whtzminecraftserver": {
+      "repo": "https://github.com/WHTZwsh/whtzminecraftserver",
+      "homepage": "https://whtzwsh.github.io/whtzminecraftserver/"
+    }
+  }
+}

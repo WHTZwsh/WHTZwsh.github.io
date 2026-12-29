@@ -71,7 +71,7 @@
         <div class="hero-visual reveal" style="--delay:.15s">
           <div class="float-badge badge-a">
             <span class="badge-dot" aria-hidden="true"></span>
-            <div><strong>Rime Physics Engine</strong><small>Rust · 0 deps · ≈392 KB</small></div>
+            <div><strong>Rime Physics Engine</strong><small>Rust · 0 deps · ≈400 KB</small></div>
           </div>
           <div class="terminal" aria-hidden="true">
             <div class="terminal-bar">
@@ -90,7 +90,7 @@
       <div class="hero-stats reveal">
         <div class="stat"><div class="stat-value">4</div><div class="stat-label">个从零实现的开源项目</div></div>
         <div class="stat"><div class="stat-value">0</div><div class="stat-label">核心第三方依赖</div></div>
-        <div class="stat"><div class="stat-value">392<em>KB</em></div><div class="stat-label">物理引擎核心动态库体积</div></div>
+        <div class="stat"><div class="stat-value">400<em>KB</em></div><div class="stat-label">物理引擎核心动态库体积</div></div>
         <div class="stat"><div class="stat-value">120<em>Hz</em></div><div class="stat-label">物理引擎子步频率</div></div>
       </div>
     </div>
@@ -119,9 +119,9 @@
             <h3><a href="projects.html#rime-physics">Rime Physics Engine</a></h3>
             <p class="project-desc">一个<strong>从零实现的跨平台 3D 刚体物理引擎</strong>。核心用 Rust 编写且没有任何第三方依赖，暴露稳定的 C ABI，并提供 C、C++、Python、Java / Android 与 Lua 绑定，单线程确定性运行。</p>
             <ul class="mini-features">
-              <li>球体 / 长方体碰撞、SAT 与顺序冲量求解、库仑摩擦与分裂冲量</li>
-              <li>沿 X 轴的 Sweep-and-Prune 宽相，自动休眠与新接触事件</li>
-              <li>核心动态库约 392 KB，稳态运行无堆分配</li>
+              <li>球体 / 长方体碰撞、SAT 与顺序冲量、静 / 动摩擦、热启动、CCD 与距离关节</li>
+              <li>沿 X 轴的 Sweep-and-Prune 宽相，自动休眠与运行时开关、新接触事件</li>
+              <li>核心动态库约 400 KB，稳态运行无堆分配</li>
             </ul>
             <div class="project-foot">
               <div class="tag-row"><span class="chip">Rust</span><span class="chip">C ABI</span><span class="chip">JNI</span><span class="chip">MIT</span></div>
@@ -136,13 +136,13 @@
 
         <article class="project-card reveal" style="--delay:.06s">
           <div class="card-media">
-            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D v1.6 游戏画面：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720" loading="lazy">
+            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D v4.1 游戏画面：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720" loading="lazy">
             <span class="media-label"><i></i> OpenGL ES / Vulkan</span>
           </div>
           <div class="project-body">
             <div class="project-top"><span class="project-index">02 — ANDROID GAME</span><span class="badge badge-java">Java / Android</span></div>
             <h3><a href="projects.html#rime-breakout">Rime Breakout 3D</a></h3>
-            <p class="project-desc">基于 Rime 引擎的 Android 3D 打砖块游戏。球在真实重力下滚动，碰撞携带库仑摩擦与角动量；<strong>OpenGL ES 2.0 与 Vulkan 1.0 两套渲染后端</strong>可在设置里即时切换，v1.6 加入随机砖块颜色与空位。</p>
+            <p class="project-desc">基于 Rime 引擎的 Android 3D 打砖块游戏。球在真实重力下滚动，碰撞携带库仑摩擦与角动量；<strong>OpenGL ES 3.0 与 Vulkan 1.0 两套渲染后端</strong>可在设置里即时切换，v4.1 采用 Rust 游戏核心并同步 Rime 0.4.0，支持无尽程序化关卡与扩展模组。</p>
             <div class="project-foot">
               <div class="tag-row"><span class="chip">OpenGL ES</span><span class="chip">Vulkan</span><span class="chip">JNI</span></div>
               <a class="project-link" href="projects.html#rime-breakout">查看详情 <span aria-hidden="true">→</span></a>
@@ -191,8 +191,8 @@
         <span class="post-row-index">01</span>
         <div class="post-row-main">
           <div class="post-meta"><span class="tag">物理引擎</span><span class="sep"></span><span>2026-12-18</span><span class="sep"></span><span>13 分钟阅读</span></div>
-          <h3>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么</h3>
-          <p>从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。</p>
+          <h3>从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么</h3>
+          <p>从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。</p>
         </div>
         <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
       </a>
@@ -210,7 +210,7 @@
         <div class="post-row-main">
           <div class="post-meta"><span class="tag">图形渲染</span><span class="sep"></span><span>2026-11-26</span><span class="sep"></span><span>10 分钟阅读</span></div>
           <h3>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</h3>
-          <p>真实重力下的 3D 打砖块，OpenGL ES 2.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
+          <p>真实重力下的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
         </div>
         <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
       </a>

@@ -76,12 +76,12 @@
           <a class="btn btn-ghost btn-sm" href="#rime-breakout">看它在游戏里的表现</a>
         </div>
       </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>语言 / 许可</dt><dd>Rust · MIT<small>核心零第三方 crate</small></dd></div><div class="fact"><dt>核心动态库</dt><dd>≈ 392 KB<small>Linux x86_64 · -O3 + LTO + strip</small></dd></div><div class="fact"><dt>版本</dt><dd>v0.1.1<small>11 项物理回归测试通过</small></dd></div><div class="fact"><dt>平台 / 绑定</dt><dd>全平台 + Android<small>C · C++ · Python · Java · Lua 5.4</small></dd></div></dl>
+      <dl class="fact-grid reveal"><div class="fact"><dt>语言 / 许可</dt><dd>Rust · MIT<small>核心零第三方 crate</small></dd></div><div class="fact"><dt>核心动态库</dt><dd>≈ 400 KB<small>Linux x86_64 · -O3 + LTO + strip</small></dd></div><div class="fact"><dt>版本</dt><dd>v0.4.0<small>24 项物理回归测试通过</small></dd></div><div class="fact"><dt>平台 / 绑定</dt><dd>全平台 + Android<small>C · C++ · Python · Java · Lua 5.4</small></dd></div></dl>
       <div class="detail-body reveal">
         <p><strong>Rime</strong> 的几何覆盖球体（Sphere）与长方体（Box），支持动态、静态、运动学三类刚体。碰撞检测从球-球、球-盒一直做到盒-盒：15 轴 SAT 找到分离轴，参考面 / 入射面裁剪生成接触流形，再用棱-棱最近点补齐边界情况。</p>
-        <p>求解器采用<strong>顺序冲量</strong>，法向冲量与两条正交切线上的库仑摩擦分别迭代；位置误差通过分裂冲量修正，不向真实速度注入能量。宽相沿 X 轴做 Sweep-and-Prune，遍历顺序固定，因此单线程运行完全确定。每个子步会记录新接触对事件，步末提供接触快照。</p>
+        <p>求解器采用<strong>顺序冲量</strong>，法向冲量与两条正交切线上的库仑摩擦分别迭代；v0.2.0 起支持热启动接触缓存，v0.3.0 加入静 / 动摩擦分离、滚动阻力、连续碰撞检测（CCD / TOI 子步切分）与距离关节；v0.4.0 起热启动与休眠开关可通过 C ABI 与各语言绑定在运行时切换，关闭休眠时立即唤醒已休眠刚体。位置误差通过分裂冲量修正，不向真实速度注入能量。宽相沿 X 轴做 Sweep-and-Prune，遍历顺序固定，因此单线程运行完全确定。每个子步会记录新接触对事件，步末提供接触快照。</p>
         <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>刚体与窄相</h4><p>球体、长方体；动态 / 静态 / 运动学刚体；球-球、球-盒、15 轴 SAT 盒-盒与 Sutherland–Hodgman 裁剪。</p></div><div class="feature-item"><span class="f-index">02</span><h4>求解与稳定</h4><p>顺序冲量求解法向与双切向库仑摩擦；恢复系数偏置；分裂冲量位置修正；速度 + 时间阈值自动休眠。</p></div><div class="feature-item"><span class="f-index">03</span><h4>宽相与事件</h4><p>沿 X 轴的 Sweep-and-Prune，O(n log n + k)；每子步记录“新接触对”，包含法向 / 切向冲量、接触点与法线。</p></div><div class="feature-item"><span class="f-index">04</span><h4>跨语言与内存</h4><p>一份 rime.h 作为唯一 ABI 契约；槽位池 + 句柄代数防悬空句柄；稳态运行无堆分配，可查询内存占用。</p></div></div>
+        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>刚体与窄相</h4><p>球体、长方体；动态 / 静态 / 运动学刚体；球-球、球-盒、15 轴 SAT 盒-盒与 Sutherland–Hodgman 裁剪；扫掠球 CCD（球体 / 旋转盒）防高速隧穿。</p></div><div class="feature-item"><span class="f-index">02</span><h4>求解与稳定</h4><p>顺序冲量求解法向与双切向库仑摩擦；静 / 动摩擦分离、滚动阻力与热启动；恢复系数偏置；分裂冲量位置修正；距离关节；速度 + 时间阈值自动休眠，关闭休眠立即唤醒。</p></div><div class="feature-item"><span class="f-index">03</span><h4>宽相与事件</h4><p>沿 X 轴的 Sweep-and-Prune，O(n log n + k)；每子步记录“新接触对”，包含法向 / 切向冲量、接触点与法线。</p></div><div class="feature-item"><span class="f-index">04</span><h4>跨语言与内存</h4><p>一份 rime.h 作为唯一 ABI 契约；C ABI 可在运行时开关休眠 / 热启动；槽位池 + 句柄代数防悬空句柄；稳态运行无堆分配，可查询内存占用。</p></div></div>
         <div class="detail-quote">Rust 核心 0 个第三方 crate，<code>cargo build --release</code> 约 1 秒；单线程确定性运行，稳态无堆分配。它已经作为物理核心跑在下面这款 Android 游戏里。</div>
         <div class="detail-tags">
           <span class="chip">Rust</span><span class="chip">C ABI</span><span class="chip">JNI</span><span class="chip">Lua 5.4</span><span class="chip">Android NDK</span><span class="chip">MIT</span>
@@ -95,38 +95,38 @@
         <div class="detail-title">
           <p class="eyebrow">02 / ANDROID GAME</p>
           <h2>Rime Breakout 3D</h2>
-          <p class="detail-tagline">用 Rime Physics Engine 0.1.1 驱动的 Android 3D 打砖块：真实重力、库仑摩擦、随机砖块与空位、OpenGL ES 2.0 与 Vulkan 1.0 双渲染后端，可在设置中即时切换，并支持游戏内更新检测。</p>
+          <p class="detail-tagline">用 Rime Physics Engine 0.4.0 驱动的 Android 3D 打砖块：真实重力、库仑摩擦、Rust 游戏核心、OpenGL ES 3.0 与 Vulkan 1.0 双渲染后端即时切换、无尽程序化关卡、扩展模组与游戏内更新检测。</p>
         </div>
         <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v1.6/RimeBreakout3D.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 下载 APK v1.6</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v1.6/RimeBreakout3D-v1.6-source.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 源码归档 v1.6</a>
+          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.1/RimeBreakout3D.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 下载 APK v4.1</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.1/RimeBreakout3D-v4.1-source.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 源码归档 v4.1</a>
           <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d" target="_blank" rel="noopener">GitHub 源码 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
         </div>
       </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>平台</dt><dd>Android 7.0+<small>arm64-v8a / x86_64</small></dd></div><div class="fact"><dt>语言</dt><dd>Java + C++ + JNI<small>物理核心为 Rust</small></dd></div><div class="fact"><dt>渲染</dt><dd>OpenGL ES 2.0 / Vulkan 1.0<small>设置内即时切换并持久化</small></dd></div><div class="fact"><dt>版本</dt><dd>v1.6<small>versionCode 7 · APK 约 1.25 MB</small></dd></div></dl>
+      <dl class="fact-grid reveal"><div class="fact"><dt>平台</dt><dd>Android 7.0+<small>arm64-v8a / x86_64</small></dd></div><div class="fact"><dt>语言</dt><dd>Java + C++ + Rust<small>Rust 游戏核心 + 物理引擎</small></dd></div><div class="fact"><dt>渲染</dt><dd>OpenGL ES 3.0 / Vulkan 1.0<small>设置内即时切换并持久化</small></dd></div><div class="fact"><dt>版本</dt><dd>v4.1<small>versionCode 23 · APK 约 1.91 MB</small></dd></div></dl>
       <div class="detail-body reveal">
-        <p>球在真实重力 <code>(0, -9.81, 0) m/s²</code> 下沿桌面滚动，与砖块、运动学挡板、侧壁及后壁发生带库仑摩擦、恢复系数与角动量传递的碰撞；引擎内部以 120 Hz 子步 + 顺序冲量求解。<strong>v1.5</strong> 起在启动时与「关于」页检测 GitHub 最新 Release；<strong>v1.6</strong> 起每关随机替换 3–5 个砖位为空位（每行至多一个），并按关卡种子为每块砖生成随机 HSV 颜色，耐久改用亮度与自发光区分，同一关的布局与配色可复现。</p>
-        <p>玩法保持克制：3 条命，砖块 1–3 点耐久，逐关增加排数并提高球速（上限 12 m/s），每次命中 +10、击碎额外 <code>40 × 最大耐久</code>；球出界扣命，清空砖块过关。</p>
+        <p>球在真实重力 <code>(0, -9.81, 0) m/s²</code> 下沿桌面滚动，与砖块、运动学挡板、侧壁及后壁发生带库仑摩擦、恢复系数与角动量传递的碰撞；引擎内部以 120 Hz 子步 + 顺序冲量求解。<strong>v4.0</strong> 起游戏核心（物理状态机、无尽关卡生成、挡板残影、粒子特效与场景打包）改用 Rust 实现，直接在 Rust 内部调用 Rime Physics Engine 0.4.0 实例；<strong>v4.1</strong> 同步引擎 0.4.0，Java 绑定新增休眠 / 热启动运行时开关。</p>
+        <p>玩法保持克制：3 条命，砖块 1–3 点耐久；v3.3 起关卡由 8 种图案母版程序化生成，可无尽递进，行数最多 5 排，球速从 8.0 m/s 起逐关提高并封顶 12 m/s；每次命中 +10、击碎额外 <code>40 × 最大耐久</code>，清空砖块过关。每关仍随机替换 3–5 个砖位为空位（每行至多一个），砖块颜色按关卡种子随机生成，耐久以亮度与自发光区分。</p>
         <div class="shot-box reveal">
           <div class="shot-tabs" role="tablist" aria-label="切换渲染后端预览">
-            <button type="button" class="shot-tab active" data-target="shot-gl" role="tab" aria-selected="true" aria-controls="shot-gl">OpenGL ES 2.0</button>
+            <button type="button" class="shot-tab active" data-target="shot-gl" role="tab" aria-selected="true" aria-controls="shot-gl">OpenGL ES 3.0</button>
             <button type="button" class="shot-tab" data-target="shot-vk" role="tab" aria-selected="false" aria-controls="shot-vk">Vulkan 1.0</button>
           </div>
           <figure class="shot-pane active" id="shot-gl" role="tabpanel">
-            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D v1.6 的 OpenGL ES 渲染预览：随机彩色砖块、空位、白色球体与青色挡板，橙色砖块被击中并产生同色粒子" width="1600" height="720" loading="lazy">
-            <figcaption>OpenGL ES 2.0 路径 · v1.6 关卡 1：随机砖块颜色与空位，Mesa llvmpipe 离屏软件渲染</figcaption>
+            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D v4.1 的 OpenGL ES 3.0 渲染预览：随机彩色砖块、空位、白色球体与青色挡板，橙色砖块被击中并产生同色粒子" width="1600" height="720" loading="lazy">
+            <figcaption>OpenGL ES 3.0 路径 · v4.1 关卡 1：随机砖块颜色与空位，Mesa llvmpipe 离屏软件渲染</figcaption>
           </figure>
           <figure class="shot-pane" id="shot-vk" role="tabpanel">
-            <img src="assets/img/rime-vulkan.png" alt="Rime Breakout 3D v1.6 的 Vulkan 渲染预览：与 OpenGL 版本一致的随机彩色砖块、空位与青色粒子" width="1600" height="720" loading="lazy">
-            <figcaption>Vulkan 1.0 路径 · v1.6 同一场景与粒子颜色，Mesa lavapipe 离屏软件渲染</figcaption>
+            <img src="assets/img/rime-vulkan.png" alt="Rime Breakout 3D v4.1 的 Vulkan 渲染预览：与 OpenGL 版本一致的随机彩色砖块、空位与青色粒子" width="1600" height="720" loading="lazy">
+            <figcaption>Vulkan 1.0 路径 · v4.1 同一场景与粒子颜色，Mesa lavapipe 离屏软件渲染</figcaption>
           </figure>
         </div>
         <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>真实物理</h4><p>重力、球 / 盒碰撞、库仑摩擦、恢复系数、角动量与滚动、休眠与接触事件，全部由 Rime 引擎计算。</p></div><div class="feature-item"><span class="f-index">02</span><h4>双渲染后端</h4><p>OpenGL ES 2.0（GLSurfaceView + GLSL ES 100）与 Vulkan 1.0（VK_KHR_android_surface、3 条管线、128 字节 push constants、SPIR-V）。</p></div><div class="feature-item"><span class="f-index">03</span><h4>无损热切换</h4><p>切换渲染器只重建视图，GameSession 保留关卡、分数、生命、球与挡板状态；设置弹窗打开期间物理暂停。</p></div><div class="feature-item"><span class="f-index">04</span><h4>自动回退</h4><p>设备不支持 Vulkan、初始化失败或连续渲染失败时自动回退 OpenGL 并记住选择，避免“游戏打不开”。</p></div><div class="feature-item"><span class="f-index">05</span><h4>随机颜色与空位</h4><p>每关随机替换 3–5 个空位（每行至多 1 个）；砖块色相按关卡种子随机，耐久以亮度与自发光区分，同关布局与配色可复现。</p></div><div class="feature-item"><span class="f-index">06</span><h4>游戏内更新检测</h4><p>v1.5 起启动时静默检查 GitHub 最新 Release，「关于」页可手动检测；有新版本时提示跳转更新，网络失败保持静默。</p></div></div>
-        <p>设置里还可以切换 English / 中文（默认 English）与 0.5×–2.5× 灵敏度；灵敏度会同步缩放触摸映射与挡板最大速度。渲染视图重建、语言切换、更新检测与游戏状态相互解耦，是这个小项目里最值得保留的工程决定；v1.5 也已同步 Rime 0.1.1 的 JNI 库与 Java 绑定。</p>
-        <div class="detail-quote">截图来自离屏软件渲染器，已随 v1.6 更新为随机彩色砖块与空位；两张图用来核对构图、配色与两套后端的一致性，真机画面另有顶部 HUD 与右上角设置按钮。完整实现细节见文章 <a href="posts/android-dual-renderer.html">《让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存》</a>。</div>
+        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>真实物理</h4><p>Rime 引擎 0.4.0：重力、球 / 盒碰撞、库仑摩擦、静 / 动摩擦分离与滚动阻力、CCD、距离关节、热启动、休眠与接触事件，全部由引擎计算。</p></div><div class="feature-item"><span class="f-index">02</span><h4>双渲染后端</h4><p>OpenGL ES 3.0（VAO / VBO / IBO 与 glDrawElementsInstanced 实例化合批）与 Vulkan 1.0（4 条图形管线、128 字节 push constants、288 字节相机 / 光源 UBO、SPIR-V）。</p></div><div class="feature-item"><span class="f-index">03</span><h4>无损热切换</h4><p>切换渲染器只重建视图，GameSession 保留关卡、分数、生命、球与挡板状态；设置弹窗打开期间物理暂停。</p></div><div class="feature-item"><span class="f-index">04</span><h4>自动回退</h4><p>设备不支持 Vulkan、初始化失败或连续渲染失败时自动回退 OpenGL 并记住选择，避免“游戏打不开”。</p></div><div class="feature-item"><span class="f-index">05</span><h4>无尽程序化关卡</h4><p>v3.3 起 8 种图案母版循环演化，叠加旋转 / 镜像 / 错位扰动与最多 5 行扩展；同一关卡布局与配色可复现，随机替换 3–5 个空位（每行至多 1 个）。</p></div><div class="feature-item"><span class="f-index">06</span><h4>模组与积分跳字</h4><p>v2.0 / v2.1 起支持内置与外部模组、zip 模组包导入与脚本钩子；积分跳字打包三款开源圆润 TTF，支持字体、描边与颜色实时预览。</p></div><div class="feature-item"><span class="f-index">07</span><h4>Rust 游戏核心</h4><p>v4.0 起物理状态机、无尽关卡生成、挡板残影、粒子特效与场景打包全部下沉到 core-rs（0 第三方 crate），直接调用引擎实例，不再逐次跨 JNI 操作刚体。</p></div><div class="feature-item"><span class="f-index">08</span><h4>游戏内更新检测</h4><p>启动时与「关于」页自动检查 GitHub 最新 Release；v3.4 起 API 限流时回退网页跳转解析，v3.5 将「检测新版本」按钮固定在「关于」标题同排并显示实时状态。</p></div></div>
+        <p>设置里还可以切换 English / 中文（默认 English）与 0.5×–2.5× 灵敏度；灵敏度会同步缩放触摸映射与挡板最大速度。渲染视图重建、语言切换、更新检测与游戏状态相互解耦，是这个小项目里最值得保留的工程决定；v4.1 已同步 Rime 0.4.0 的 JNI 库与 Java 绑定。</p>
+        <div class="detail-quote">截图来自离屏软件渲染器，已随 v4.1 刷新；两张图用来核对构图、配色与两套后端的一致性，真机画面另有顶部 HUD、右上角设置按钮与模组绘制的场景表面。完整实现细节见文章 <a href="posts/android-dual-renderer.html">《让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存》</a>。</div>
         <div class="detail-tags">
-          <span class="chip">Java</span><span class="chip">Android</span><span class="chip">OpenGL ES 2.0</span><span class="chip">Vulkan 1.0</span><span class="chip">SPIR-V</span><span class="chip">JNI</span><span class="chip">Rime</span>
+          <span class="chip">Java</span><span class="chip">Rust</span><span class="chip">Android</span><span class="chip">OpenGL ES 3.0</span><span class="chip">Vulkan 1.0</span><span class="chip">SPIR-V</span><span class="chip">JNI</span><span class="chip">Rime</span>
         </div>
       </div>
     </section>

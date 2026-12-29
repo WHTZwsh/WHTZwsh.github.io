@@ -43,4 +43,5 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2026-12-30**：同步 Rime Physics Engine **0.4.0**（24 项测试；运行时休眠 / 热启动开关，关闭休眠立即唤醒）与 Rime Breakout 3D **v4.1**（versionCode 23）——APK / 源码归档链接、文件大小与 SHA-256 更新为 v4.1，刷新 OpenGL / Vulkan 预览截图；项目页与文章补充 v4.0 Rust 游戏核心、v3.3 无尽程序化关卡、v3.0 Material Design 3 UI 与 OpenGL ES 3.0 实例化、扩展模组、积分跳字、挡板残影及更新检测回退等事实，并同步引擎 0.2.0–0.4.0 的 CCD、静 / 动摩擦、距离关节与运行时开关说明。
 - **2026-12-26**：同步 Rime Breakout 3D **v1.6**（versionCode 7）——APK 与源码归档链接更新为 v1.6，刷新 OpenGL / Vulkan 预览截图；补充 v1.5 游戏内更新检测、v1.6 随机砖块颜色与空位、亮度 / 自发光耐久表示，并修正文章中旧版玩法与版本描述。 同日接入每周一 00:30 的自动同步流程。

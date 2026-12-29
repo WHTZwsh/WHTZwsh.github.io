@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev</title>
-<meta name="description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<title>从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么 — wsh.dev</title>
+<meta name="description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。">
 <meta name="author" content="wsh_dev">
 <meta name="theme-color" content="#070a10">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -13,13 +13,13 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="wsh.dev">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev">
-<meta property="og:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<meta property="og:title" content="从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么 — wsh.dev">
+<meta property="og:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。">
 <meta property="og:url" content="https://whtzwsh.github.io/posts/rime-physics-engine.html">
 <meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么 — wsh.dev">
-<meta name="twitter:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。">
+<meta name="twitter:title" content="从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么 — wsh.dev">
+<meta name="twitter:description" content="从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。">
 <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -53,8 +53,8 @@
       <div class="container narrow">
         <a class="back-link" href="../blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> 返回文章列表</a>
         <div class="post-meta"><span class="tag">物理引擎</span><span class="sep"></span><time datetime="2026-12-18">2026-12-18</time><span class="sep"></span><span>13 分钟阅读</span></div>
-        <h1>从零写一个 3D 物理引擎：Rime 的 392 KB 里装了什么</h1>
-        <p class="post-lead">从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 392 KB 里到底装了什么。</p>
+        <h1>从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么</h1>
+        <p class="post-lead">从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。</p>
       </div>
     </header>
     <div class="container post-layout">
@@ -65,7 +65,7 @@
         <a class="toc-h2" href="#sec-5">一份 ABI，五种语言</a>
         <a class="toc-h2" href="#sec-6">还缺什么</a></aside>
       <div class="prose">
-<p>Rime 是一个从零实现的跨平台 3D 刚体物理引擎：Rust 核心、零第三方依赖、稳定的 C ABI，并提供 C、C++、Python、Java（含 Android / JNI）与 Lua 绑定。它的核心动态库在 Linux x86_64 上约 <strong>392 KB</strong>。这个数字不是刻意压出来的宣传点，而是只实现真正需要的部分之后，自然落下的结果。</p>
+<p>Rime 是一个从零实现的跨平台 3D 刚体物理引擎：Rust 核心、零第三方依赖、稳定的 C ABI，并提供 C、C++、Python、Java（含 Android / JNI）与 Lua 绑定。它的核心动态库在 Linux x86_64 上约 <strong>400 KB</strong>。这个数字不是刻意压出来的宣传点，而是只实现真正需要的部分之后，自然落下的结果。</p>
 
 <h2 id="sec-1">先把约束写清楚</h2>
 <p>动手写第一行代码之前，我先给自己列了几条约束：</p>
@@ -79,15 +79,15 @@
 <p>约束越早写清楚，后面的取舍越省心。比如不做多线程，确定性就免费拿到了；不做通用三角网格碰撞，窄相的范围就可控，体积也不容易膨胀。</p>
 
 <h2 id="sec-2">一个子步里发生什么</h2>
-<p>Rime 会把外部传入的时间步自动切成不超过 <code>1/120 s</code> 的子步，最多 8 段。每个子步按固定顺序执行：<strong>外力积分 → 宽相 → 窄相 → 约束准备 → 速度求解 → 位置求解 → 事件记录 → 位置积分 → 休眠更新</strong>。</p>
+<p>Rime 会把外部传入的时间步自动切成不超过 <code>1/120 s</code> 的子步，最多 8 段。每个子步按固定顺序执行：<strong>外力积分 → 宽相 → 窄相 → 约束准备 → 热启动 → 速度求解 → 位置求解 → 事件记录 → 缓存写入 → 位置积分 → 休眠更新</strong>。</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>阶段</th><th>实现</th></tr></thead>
   <tbody>
     <tr><td><strong>宽相</strong></td><td>沿 X 轴的 Sweep-and-Prune：按 AABB 最小 x 排序后扫描，O(n log n + k)，顺序确定</td></tr>
-    <tr><td><strong>窄相</strong></td><td>球-球；球-盒（面区域与 Voronoi 区域最近点）；盒-盒（15 轴 SAT + 参考面 / 入射面 Sutherland–Hodgman 裁剪 + 棱-棱最近点）</td></tr>
-    <tr><td><strong>求解</strong></td><td>顺序冲量：法向 + 双切向库仑摩擦，恢复系数偏置，分裂冲量修正位置</td></tr>
-    <tr><td><strong>休眠</strong></td><td>速度阈值 + 时间阈值自动休眠；动态 / 运动学刚体接触时唤醒</td></tr>
+    <tr><td><strong>窄相</strong></td><td>球-球；球-盒（面区域与 Voronoi 区域最近点）；盒-盒（15 轴 SAT + 参考面 / 入射面 Sutherland–Hodgman 裁剪 + 棱-棱最近点）；启用 CCD 的动态球体做扫掠球 TOI 检测</td></tr>
+    <tr><td><strong>求解</strong></td><td>顺序冲量：法向 + 双切向库仑摩擦，静 / 动摩擦分离与滚动阻力，热启动，恢复系数偏置，分裂冲量修正位置，距离关节</td></tr>
+    <tr><td><strong>休眠</strong></td><td>速度阈值 + 时间阈值自动休眠；动态 / 运动学刚体接触时唤醒；关闭休眠时立即唤醒全部休眠动态刚体</td></tr>
   </tbody>
 </table>
 </div>
@@ -107,20 +107,23 @@ j_n  ← max(j_n + Δj_n, 0)</code></pre>
   <li><strong>恢复速度阈值</strong>：初始接近速度不到 1 m/s 时不反弹，避免低速接触持续抖动；</li>
   <li><strong>系数混合</strong>：恢复系数取 <code>max(e_A, e_B)</code>，摩擦系数取 <code>√(μ_A μ_B)</code>；</li>
   <li><strong>分裂冲量</strong>：位置修正使用伪速度，只参与位置积分，不向真实速度注入能量；</li>
-  <li><strong>迭代次数</strong>：默认速度 10 次、位置 4 次，可通过 <code>rime_world_set_solver</code> 调整。</li>
+  <li><strong>迭代次数</strong>：默认速度 10 次、位置 4 次，可通过 <code>rime_world_set_solver</code> 调整；</li>
+  <li><strong>热启动</strong>（0.2.0）：缓存上一子步的接触冲量并按法线方向、接触质心与接触点匹配后预施加，8 层盒堆叠稳定；0.4.0 起可在运行时关闭；</li>
+  <li><strong>静 / 动摩擦分离与滚动阻力</strong>（0.3.0）：静摩擦可锁住低速滑移，超限后降级为动摩擦；滚动阻力按 <code>c = Crr · r</code> 施加角冲量；</li>
+  <li><strong>连续碰撞检测与距离关节</strong>（0.3.0）：CCD 按首次 TOI 递归切分子步，200 m/s 小球不穿透 0.2 m 薄壁；距离关节支持局部锚点、柔度与阻尼。</li>
 </ul>
 <p>为什么不用听起来更“高级”的求解器？因为对球和盒子、几十到几百个刚体来说，顺序冲量已经足够稳定，而且行为可预测、容易调试。工程上，“知道它为什么稳定”比“理论上更高级”重要。</p>
 
 <h2 id="sec-4">句柄、内存与事件：为跨语言调用留余地</h2>
-<p>C ABI 的调用方可能是 Python 的 <code>ctypes</code>，也可能是 Lua 或 JNI。对象生命周期一旦跨语言，悬空指针就会变成灾难。Rime 在内部使用槽位池，句柄上带代数（generation）：槽位被回收后代数自增，旧句柄再传进来会被直接拒绝。稳态运行时无需堆分配，<code>memory_usage()</code> 可以查询当前占用。</p>
+<p>C ABI 的调用方可能是 Python 的 <code>ctypes</code>，也可能是 Lua 或 JNI。对象生命周期一旦跨语言，悬空指针就会变成灾难。Rime 在内部使用槽位池，句柄上带代数（generation）：槽位被回收后代数自增，旧句柄再传进来会被直接拒绝。稳态运行时无需堆分配，<code>memory_usage()</code> 可以查询当前占用。v0.4.0 起 C ABI 还可在运行时开关休眠与热启动，关闭休眠会立即唤醒已休眠动态刚体。</p>
 <p>事件系统也尽量简单：每个子步记录“新接触对”，带上法向 / 切向冲量、接触点和法线；步末提供接触快照。游戏里的碰撞音效、粒子、计分都可以挂在这里，而不用读引擎内部状态。每个刚体还可以独立设置 <code>friction</code>、<code>restitution</code>、阻尼与 <code>gravity_scale</code>。</p>
 
 <h2 id="sec-5">一份 ABI，五种语言</h2>
 <p>跨语言绑定如果各自维护一套逻辑，迟早会漂移。Rime 的做法是只认 <code>rime.h</code>：C++ 封装是 header-only 的 RAII，Python 用 <code>ctypes</code> 直接调用动态库，Java 通过 JNI 封装 <code>RimeWorld</code> 与 <code>RimeContact</code>，Lua 是一个 C 模块。核心更新一次，绑定不需要跟着改语义。</p>
-<p>为了反向验证引擎，我又用同一个核心做了 Android 游戏 <a href="android-dual-renderer.html">Rime Breakout 3D</a>：Rust 核心编译成 JNI 库（arm64-v8a 约 1.14 MB），球在真实重力下滚动，挡板是运动学刚体，碰撞与摩擦全部交给引擎，游戏层只负责规则和渲染。能跑起来、能玩、手感对，才算真的通过验收。</p>
+<p>为了反向验证引擎，我又用同一个核心做了 Android 游戏 <a href="android-dual-renderer.html">Rime Breakout 3D</a>：Rust 核心编译成 JNI 库（arm64-v8a 约 1.16 MB），球在真实重力下滚动，挡板是运动学刚体，碰撞与摩擦全部交给引擎；v4.0 起游戏核心状态机与关卡生成也改为 Rust 并直接调用引擎实例。能跑起来、能玩、手感对，才算真的通过验收。</p>
 
 <h2 id="sec-6">还缺什么</h2>
-<p>Rime 目前只覆盖球体与长方体，单线程，偏向“小而确定”的场景。复杂三角网格、连续碰撞检测、关节约束这些更重的东西还没有放进去。这不是假装它们不重要，而是希望在需要的时候，再以不破坏现有清晰度的方式加进来。</p>
+<p>Rime 目前只覆盖球体与长方体，单线程，偏向“小而确定”的场景。连续碰撞检测与距离关节已在 0.3.0 加入，0.4.0 又把休眠 / 热启动开关开放到 C ABI，当前版本 0.4.0 的 24 项 Rust 测试全部通过；复杂三角网格、多线程与复合形状等更重的东西还没有放进去。这不是假装它们不重要，而是希望在需要的时候，再以不破坏现有清晰度的方式加进来。</p>
 <p>源码、头文件、各语言示例与测试都在 <a href="https://github.com/WHTZwsh/rime-physics-engine" target="_blank" rel="noopener">GitHub 仓库</a>，以 MIT 许可开源；在 <a href="../projects.html#rime-physics">项目页</a> 可以看到特性清单与版本信息。</p>
 </div>
     </div>

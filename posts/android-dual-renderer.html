@@ -56,8 +56,8 @@
         <h1>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</h1>
         <p class="post-lead">真实重力下的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
         <figure class="post-cover">
-          <img src="../assets/img/rime-opengl.png" alt="Rime Breakout 3D v4.1 场景预览：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720">
-          <figcaption>OpenGL ES 3.0 渲染路径 · v4.1 关卡 1 在离屏软件渲染器下的场景预览（Mesa llvmpipe）</figcaption>
+          <img src="../assets/img/rime-opengl.png" alt="Rime Breakout 3D 场景预览：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720">
+          <figcaption>OpenGL ES 3.0 渲染路径 · 关卡 1 在离屏软件渲染器下的场景预览（Mesa llvmpipe）</figcaption>
         </figure>
       </div>
     </header>
@@ -67,7 +67,7 @@
         <a class="toc-h2" href="#sec-3">热切换的坑不在渲染，在状态</a>
         <a class="toc-h2" href="#sec-4">两套后端，同一份场景</a></aside>
       <div class="prose">
-<p>《Rime Breakout 3D》是我用自己写的 <a href="rime-physics-engine.html">Rime Physics Engine</a> 做的 Android 3D 打砖块游戏。它不是套壳 demo：球在真实重力下沿桌面滚动，撞击砖块、运动学挡板和墙壁时会带上库仑摩擦、恢复系数与角动量传递。引擎内部以 120 Hz 子步运行，并用顺序冲量求解接触；v4.1 同步 Rime Physics Engine 0.4.0，游戏核心状态机自 v4.0 起也在 Rust（core-rs）中实现并直接调用引擎实例。</p>
+<p>《Rime Breakout 3D》是我用自己写的 <a href="rime-physics-engine.html">Rime Physics Engine</a> 做的 Android 3D 打砖块游戏。它不是套壳 demo：球在真实重力下沿桌面滚动，撞击砖块、运动学挡板和墙壁时会带上库仑摩擦、恢复系数与角动量传递。引擎内部以 120 Hz 子步运行，并用顺序冲量求解接触；v4.2 同步 Rime Physics Engine 0.5.0（经典物理定律套件，默认关闭）并把全部界面重构为 Clean Material 3，游戏核心状态机自 v4.0 起也在 Rust（core-rs）中实现并直接调用引擎实例。</p>
 
 <h2 id="sec-1">先把物理放进手机</h2>
 <p>游戏逻辑里几乎没有“假的物理”。球的材质是 restitution 0.05、friction 0.03；砖块 restitution 1.0、friction 0.15；挡板 restitution 1.0、friction 0.7；桌面 friction 0.01。恢复系数混合取 max，摩擦取平方根，全部由引擎完成。</p>
@@ -93,13 +93,13 @@
 <p>兼容性也做了兜底：启动时检查 <code>FEATURE_VULKAN_HARDWARE_VERSION</code>；设备不支持、初始化失败或连续渲染失败时自动回退到 OpenGL，并记住选择。对玩家来说，最差的结果也应该是“画面不够新”，而不是“游戏打不开”。</p>
 
 <h2 id="sec-4">两套后端，同一份场景</h2>
-<p>下面的两张图来自离屏软件渲染器（Mesa llvmpipe / lavapipe），是随 v4.1 刷新后的关卡 1 预览：随机彩色砖块、空位，以及击中砖块时与砖块同色的粒子。同一相机、同一份网格与同一套着色逻辑分别走 OpenGL 与 Vulkan 路径，用来核对构图、配色与两套后端的一致性。切换到 Vulkan 时，画面几乎看不出差别，这正是我想要的结果。</p>
+<p>下面的两张图来自离屏软件渲染器（Mesa llvmpipe / lavapipe），自 v4.1 起沿用（v4.2 只重构 UI 层，场景与物理未变），是关卡 1 预览：随机彩色砖块、空位，以及击中砖块时与砖块同色的粒子。同一相机、同一份网格与同一套着色逻辑分别走 OpenGL 与 Vulkan 路径，用来核对构图、配色与两套后端的一致性。切换到 Vulkan 时，画面几乎看不出差别，这正是我想要的结果。</p>
 <figure>
-  <img src="../assets/img/rime-vulkan.png" alt="Rime Breakout 3D v4.1 的 Vulkan 渲染路径预览，画面构图与 OpenGL 版本一致" width="1600" height="720" loading="lazy">
-  <figcaption>Vulkan 1.0 渲染路径 · v4.1 离屏软件渲染器（Mesa lavapipe）</figcaption>
+  <img src="../assets/img/rime-vulkan.png" alt="Rime Breakout 3D 的 Vulkan 渲染路径预览，画面构图与 OpenGL 版本一致" width="1600" height="720" loading="lazy">
+  <figcaption>Vulkan 1.0 渲染路径 · 离屏软件渲染器（Mesa lavapipe）</figcaption>
 </figure>
 <p>游戏里的模型全部程序化生成：立方体砖块、球体、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
-<p>游戏内也做了“检查新版本”：启动时静默请求 GitHub Release，在「关于」页也能手动检测，有新版本时提示跳转；v3.4 起在 GitHub API 限流时自动回退网页跳转解析，v3.5 将「检测新版本」按钮固定在「关于」标题同排并显示实时状态。最新版本是 v4.1，APK（Android 7.0+，arm64-v8a / x86_64，约 1.91 MB）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.1" target="_blank" rel="noopener">GitHub Releases · v4.1</a>；想直接看项目概览，可以去 <a href="../projects.html#rime-breakout">项目页</a>。</p>
+<p>游戏内也做了“检查新版本”：启动时静默请求 GitHub Release，在「关于」页也能手动检测，有新版本时提示跳转；v3.4 起在 GitHub API 限流时自动回退网页跳转解析，v3.5 将「检测新版本」按钮固定在「关于」标题同排并显示实时状态。最新版本是 v4.2（同步 Rime 0.5.0 并采用 Clean Material 3 界面），APK（Android 7.0+，arm64-v8a / x86_64，约 1.92 MB）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.2" target="_blank" rel="noopener">GitHub Releases · v4.2</a>；想直接看项目概览，可以去 <a href="../projects.html#rime-breakout">项目页</a>。</p>
 </div>
     </div>
     <div class="container narrow">

@@ -11,8 +11,8 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "0.5.0",
-      "release": "v0.5.0",
+      "version": "0.6.0",
+      "release": "v0.6.0",
       "bindings": [
         "C",
         "C++",
@@ -20,10 +20,10 @@
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.5.0",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.5.0/rime-physics-engine-0.5.0-source.zip",
-      "source_zip_bytes": 84094,
-      "tests": 30,
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.6.0",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.6.0/rime-physics-engine-0.6.0-source.zip",
+      "source_zip_bytes": 84084,
+      "tests": 43,
       "features": [
         "warm starting",
         "CCD",
@@ -33,25 +33,28 @@
         "Newtonian gravity",
         "Coulomb and Lorentz forces",
         "quadratic air drag",
-        "Archimedes buoyancy"
+        "Archimedes buoyancy",
+        "raycast and point query",
+        "sensor bodies",
+        "collision filters"
       ]
     },
     "rime-breakout-3d": {
       "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
-      "version": "4.2",
-      "version_code": 24,
-      "release": "v4.2",
-      "engine": "0.5.0",
-      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.2/RimeBreakout3D.apk",
-      "apk_sha256": "9b7f9fd2fa038fd847163bbb932bd1e59615a1d147dc292bcfedc86032677dd9",
-      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.2/RimeBreakout3D-v4.2-source.zip",
+      "version": "4.3",
+      "version_code": 25,
+      "release": "v4.3",
+      "engine": "0.6.0",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.3/RimeBreakout3D.apk",
+      "apk_sha256": "b6091c09e214723d633f427361afe960a171cd7a79abe6952dd78d64e4553119",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.3/RimeBreakout3D-v4.3-source.zip",
       "screenshots": {
         "assets/img/rime-opengl.png": "2ac2a3dfa477967aba574f89cddd22e7f94594bc8cf7e19219ea29771f93ac3e",
         "assets/img/rime-vulkan.png": "39b2c48908052927e3ad56ca63337fda84138035a847020b1784f86b1806ad53"
       },
-      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.2",
-      "apk_bytes": 2008334,
-      "source_zip_bytes": 679420
+      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.3",
+      "apk_bytes": 2024718,
+      "source_zip_bytes": 689312
     },
     "miniml": {
       "repo": "https://github.com/WHTZwsh/miniml",

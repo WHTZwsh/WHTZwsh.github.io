@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Breakout 3D — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 的项目简介：用 Rime 引擎跑物理的 Android 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/projects/rime-breakout-3d.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Breakout 3D — wsh.dev">
+<meta property="og:description" content="用 Rime 引擎跑物理的 Android 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端。">
+<meta property="og:url" content="https://whtzwsh.github.io/projects/rime-breakout-3d.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html" class="active" aria-current="page">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <p class="back"><a href="../projects.html">← 全部项目</a></p>
+  <h1>Rime Breakout 3D</h1>
+  <p class="meta">v5.8 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
+</section>
+
+<section class="project">
+  <p>一个用来给 Rime 引擎找问题的 Android 3D 打砖块。球、挡板和砖块都交给引擎按 120 Hz 子步求碰撞，重力是 <code>(0, −9.81, 0) m/s²</code>，球撞到砖和挡板时带摩擦与角动量传递。玩法保持简单：3 条命，砖块 1–3 点耐久，每关随机留几个空位，关卡按 8 种图案母版程序化生成。</p>
+  <p>游戏状态在 Rust 里（<code>core-rs/src/core.rs</code>），<code>GameCore</code> 直接持有一个 <code>Box&lt;World&gt;</code>，连分数、生命、跳字、关卡随机数生成器和墙角停滞救援都放在这一侧；Java 层只管界面和渲染。这么分是因为早期逐次跨 JNI 操作刚体既啰嗦又容易把 UI 线程和渲染线程搅到一起，后来把所有 native Session 调用收敛到渲染线程，长时游玩的闪退也跟着消失了。</p>
+  <p>渲染同时有 OpenGL ES 3.0 和 Vulkan 1.0 两套后端，设置里可以带着当前关卡和分数即时切换，Vulkan 初始化失败时退回 GLES。界面提供 Hyper UI、Clean Material 3 和 Inked comic panels 三套风格、五种主题色，设置面板是左右双栏，右下角常驻原版 RIME 引擎矢量标识；画面设置里能调帧率上限和四档渲染清晰度。</p>
+  <p>模组系统从 v5.5 起换到 API v2，清单支持 KV 与 JSON，加载器做依赖拓扑排序、冲突和循环检测、资源装载、热重载与卸载，仓库里不再内置示例模组。v5.8 把 Java 绑定和双 ABI 原生库同步到引擎 0.8.0 的 140 个 C ABI 入口，模组清单里的 <code>CURRENT_ENGINE</code> 也一起更新。</p>
+  <div class="shots">
+    <div class="shot-tabs" role="tablist" aria-label="渲染后端截图">
+      <button type="button" class="active" data-target="shot-gl" aria-selected="true">OpenGL ES 3.0</button>
+      <button type="button" data-target="shot-vk" aria-selected="false">Vulkan 1.0</button>
+    </div>
+    <div class="shot-pane active" id="shot-gl"><figure>
+      <img src="../assets/img/rime-opengl.png" alt="OpenGL ES 3.0 路径的关卡画面" width="1600" height="720" loading="lazy">
+      <figcaption>OpenGL ES 3.0 路径 · 关卡 1，Mesa llvmpipe 离屏软件渲染</figcaption>
+    </figure></div>
+    <div class="shot-pane" id="shot-vk"><figure>
+      <img src="../assets/img/rime-vulkan.png" alt="Vulkan 1.0 路径的同一关卡画面" width="1600" height="720" loading="lazy">
+      <figcaption>Vulkan 1.0 路径 · 同一场景与粒子颜色，Mesa lavapipe 离屏软件渲染</figcaption>
+    </figure></div>
+  </div>
+  <p class="meta">两张图用来核对构图、配色与两套后端的输出一致性；真机画面还包含 HUD、右上角菜单和模组绘制的场景表面。</p>
+  <div class="links">
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D.apk">下载 APK v5.8</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8">Release v5.8</a>
+    <a href="../posts/android-dual-renderer.html">双渲染后端实现</a>
+    <a href="rime-physics-engine.html">它用的物理引擎</a>
+  </div>
+  <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">v5.8</span><span>同步引擎 0.8.0，Java 绑定与双 ABI 原生库升级到 140 个 C ABI 入口。</span></li>
+<li><span class="tag">v5.7</span><span>按 Material 3 规范细化开关：开态无描边、thumb 阴影、40dp 态层、48dp 热区、整行 ripple。</span></li>
+<li><span class="tag">v5.6</span><span>修开关按压越界灰圈、轨道竖条与跳位，统一轨道 Path 裁剪与 210ms 插值。</span></li>
+<li><span class="tag">v5.5</span><span>同步引擎 0.7.1，模组加载器 API v2，设置模组分区可折叠。</span></li>
+<li><span class="tag">v5.4</span><span>修球在墙角卡住、灵敏度上限 4.0×、挡板颜色自定义与真实残影。</span></li>
+<li><span class="tag">v5.3</span><span>修右下角标识裁切、积分跳字选项换行与帧率调节精度。</span></li>
+<li><span class="tag">v5.2</span><span>矢量高清化标识，新增帧率显示 / 帧率上限 / 渲染清晰度设置与性能优化。</span></li>
+<li><span class="tag">v5.1</span><span>native Session 调用收敛到渲染线程，修长时游玩闪退；关于与检测更新并入设置列表。</span></li>
+<li><span class="tag">v5.0</span><span>采用官方游戏商标 SVG 作为启动图标与仓库 README 展示图。</span></li>
+<li><span class="tag">v4.12</span><span>修横屏风格预览缩略图被卡片圆角裁切的问题。</span></li>
+<li><span class="tag">v4.11</span><span>修横屏设置高度上限与底部操作栏被挤出的问题。</span></li>
+<li><span class="tag">v4.8–4.10</span><span>双栏设置、右上角三横杠、灵动视效、右下角不可遮挡的原版 RIME 引擎标识。</span></li>
+<li><span class="tag">v4.3–4.7</span><span>三套 UI 风格与主题色、进入游戏检测更新开关、移除内置模组、动效竞态修复。</span></li>
+<li><span class="tag">v4.0</span><span>游戏核心下沉到 Rust（core-rs），直接调用 Rime 引擎实例。</span></li>
+</ul></details>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

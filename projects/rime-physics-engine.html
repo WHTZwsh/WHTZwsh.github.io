@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 的项目简介：零第三方依赖的 Rust 3D 刚体物理引擎，一份 C ABI 对应六套语言入口。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/projects/rime-physics-engine.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine — wsh.dev">
+<meta property="og:description" content="零第三方依赖的 Rust 3D 刚体物理引擎，一份 C ABI 对应六套语言入口。">
+<meta property="og:url" content="https://whtzwsh.github.io/projects/rime-physics-engine.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html" class="active" aria-current="page">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <p class="back"><a href="../projects.html">← 全部项目</a></p>
+  <h1>Rime Physics Engine</h1>
+  <p class="meta">0.8.0 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
+</section>
+
+<section class="project">
+  <p>这是一个 3D 刚体物理引擎，核心只有 4885 行 Rust，没有引入任何第三方 crate。它只处理球体和长方体，动态、静态、运动学三类刚体，但这个范围是按自己的需要划定的：够用来做确定性的刚体仿真，又能把整套求解流程放进一个文件里读懂。</p>
+  <p>代码的主线在 <code>src/world.rs</code>。每一步从宽相的 X 轴 Sweep-and-Prune 开始，球-球、球-盒和 15 轴 SAT 盒-盒各自生成接触流形，高速球体另有扫掠 CCD 补首次碰撞时间；之后是顺序冲量求解，法向冲量和双切向库仑摩擦分开迭代，热启动会按接触点和法线匹配上一子步的冲量。位置误差用分裂冲量修正，不往真实速度里灌能量。所有遍历顺序都是固定的，同一份输入会得到同一份输出，包括接触事件的顺序。</p>
+  <p>句柄设计偏保守：刚体存在槽位池里，句柄带代数，槽位回收后旧句柄直接失效，跨语言调用时不会因为复用而误操作别的刚体。稳态运行不需要堆分配。默认参数是 10 次速度迭代、4 次位置迭代、最大 8 个子步、单子步上限 1/120 秒，热启动和休眠开着。</p>
+  <p>0.8.0 加的动作优化器在 <code>src/optimizer.rs</code>，思路不是给运动补插值动画，而是按 CFL 条件根据速度和角速度估算安全子步数，对 <code>dv/dt = a − kv</code> 用解析解积分，对二次阻力用隐式稳定因子，再按动能判断休眠。新增的欧拉角动量守恒、伯努利压差升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射分摊在 <code>optimizer.rs</code>、<code>thermal.rs</code> 和 <code>world.rs</code> 里，全部默认关闭或为 0，老场景的行为不变。</p>
+  <p>对外只维护一份 <code>rime.h</code>，140 个 C ABI 函数对应 C++ RAII 封装、Python <code>ctypes</code>、Java/JNI 和 Lua 5.4 五套绑定。改引擎时先改 Rust 与头文件，五套示例共用 <code>make test</code> 核对版本和物理输出，避免绑定各自漂移。目前 63 项 Rust 测试覆盖基本碰撞、求解算法、物理定律、空间查询、真实物理效应和 0.8.0 的动作优化。</p>
+  <div class="links">
+    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0">Release v0.8.0</a>
+    <a href="../posts/rime-physics-engine.html">实现解读</a>
+    <a href="rime-breakout-3d.html">看它在游戏里的用法</a>
+  </div>
+  <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">0.8.0</span><span>动作优化器与 5 个新定律（欧拉角动量、伯努利、理想气体、牛顿冷却、斯特藩-玻尔兹曼辐射），C ABI 140 个函数，63 项测试。</span></li>
+<li><span class="tag">0.7.1</span><span>恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与所有权判定。</span></li>
+<li><span class="tag">0.7.0</span><span>12 种材料预设、Stribeck 摩擦、风场与马格努斯效应、流体与旋转参考系、弹簧-阻尼关节、固定子步。</span></li>
+<li><span class="tag">0.6.0</span><span>射线投射、点查询、传感器、碰撞过滤；修 step 后 AABB 滞后与槽位复用事件丢失。</span></li>
+<li><span class="tag">0.5.0</span><span>万有引力、库仑与洛伦兹力、二次空气阻力、阿基米德浮力，默认关闭。</span></li>
+<li><span class="tag">0.4.0</span><span>热启动与休眠运行时开关，关闭休眠立即唤醒。</span></li>
+<li><span class="tag">0.3.0</span><span>静 / 动摩擦分离、滚动阻力、扫掠球 CCD、距离关节。</span></li>
+<li><span class="tag">0.2.0</span><span>接触冲量热启动缓存，8 层盒堆叠稳定。</span></li>
+</ul></details>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -78,7 +78,7 @@
   <figcaption>Vulkan 1.0 渲染路径 · 离屏软件渲染器（Mesa lavapipe）</figcaption>
 </figure>
 <p>游戏里的模型全部程序化生成：立方体砖块、球体、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
-<p>游戏内也做了「检查新版本」：启动时静默请求 GitHub Release，在设置左侧的「关于」分区也能手动检测；API 限流时会回退到网页解析。最新一次同步是 v5.8，把引擎升到 0.8.0 并更新了双 ABI 原生库与 Java 绑定，目前 Robolectric 43 项测试全部通过；更早的界面与稳定性修复记在 <a href="../projects.html#rime-breakout">项目页</a> 的版本记录里。</p>
+<p>游戏内也做了「检查新版本」：启动时静默请求 GitHub Release，在设置左侧的「关于」分区也能手动检测；API 限流时会回退到网页解析。最新一次同步是 v5.8，把引擎升到 0.8.0 并更新了双 ABI 原生库与 Java 绑定，目前 Robolectric 43 项测试全部通过；更早的界面与稳定性修复记在 <a href="../projects/rime-breakout-3d.html">项目页</a> 的版本记录里。</p>
 <p>APK（Android 7.0+，arm64-v8a / x86_64，约 2.06 MB）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8" target="_blank" rel="noopener">GitHub Releases · v5.8</a>。</p>
   </div>
   <div class="article-foot">写于 2026-11-26。<a href="../blog.html">← 回到全部笔记</a></div>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 的项目简介：一个纯前端的服务器入口页，重点是添加服务器弹窗与键盘可访问的交互。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/projects/whtzminecraftserver.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web — wsh.dev">
+<meta property="og:description" content="一个纯前端的服务器入口页，重点是添加服务器弹窗与键盘可访问的交互。">
+<meta property="og:url" content="https://whtzwsh.github.io/projects/whtzminecraftserver.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html" class="active" aria-current="page">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <p class="back"><a href="../projects.html">← 全部项目</a></p>
+  <h1>WHTZ Minecraft Server Web</h1>
+  <p class="meta">HTML5 / CSS3 / 原生 JS · <a class="ext" href="https://github.com/WHTZwsh/whtzminecraftserver">GitHub</a> · <a class="ext" href="https://whtzwsh.github.io/whtzminecraftserver/">在线页面</a></p>
+</section>
+
+<section class="project">
+  <p>给 Minecraft 服务器做的一个入口页，界面是英文的，直接打开 <code>index.html</code> 就能用，没有后端和打包步骤。页面主体是一张介绍卡、四个统计格和两个弹窗：Add Server 给出只读的 IP 与端口输入框和复制按钮，Help 目前是占位内容。</p>
+  <p>真正花时间的是交互细节。<code>js/main.js</code> 里给弹窗写了焦点管理：打开时记住触发元素并把焦点移进弹窗，Tab 在首尾可聚焦元素之间循环，Esc 或点击遮罩关闭，关闭后焦点回到原来的按钮。复制同时走 Clipboard API 和 <code>execCommand</code> 回退，成功后按钮短暂显示 Copied 并弹出提示。统计数字在元素进入视口时才由 <code>IntersectionObserver</code> 触发递增。</p>
+  <p><code>js/logo.js</code> 处理 logo 回退：依次尝试 <code>logo.png</code>、<code>logo.svg</code>、<code>logo.jpg</code>、<code>logo.webp</code> 及 <code>assets/</code> 下的同名文件，也支持在 <code>&lt;img&gt;</code> 上用 <code>data-logo</code> 指定路径，全部失败就显示旁边的 WHTZ 文字。</p>
+  <p>需要留意的是，页面上的在线人数、在线率、延迟和 IP 目前都是写死的展示值（IP 还是 <code>xxx.xxx.xxx</code>，端口 19083），没有接服务器状态查询；接真实数据时改 <code>index.html</code> 里的对应字段即可，弹窗和复制逻辑不用动。</p>
+  <div class="links">
+    <a class="ext" href="https://whtzwsh.github.io/whtzminecraftserver/">打开在线页面</a>
+    <a href="site.html">本站</a>
+  </div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

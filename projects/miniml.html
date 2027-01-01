@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML — wsh.dev</title>
+<meta name="description" content="MiniML 的项目简介：一个 Python 文件里的函数式语言，从词法分析到 Hindley–Milner 类型推断与字节码虚拟机。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/projects/miniml.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="MiniML — wsh.dev">
+<meta property="og:description" content="一个 Python 文件里的函数式语言，从词法分析到 Hindley–Milner 类型推断与字节码虚拟机。">
+<meta property="og:url" content="https://whtzwsh.github.io/projects/miniml.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html" class="active" aria-current="page">项目</a>
+        <a href="../blog.html">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <p class="back"><a href="../projects.html">← 全部项目</a></p>
+  <h1>MiniML</h1>
+  <p class="meta">Python 3 · 单文件 2493 行 · <a class="ext" href="https://github.com/WHTZwsh/miniml">GitHub</a></p>
+</section>
+
+<section class="project">
+  <p>一个塞在 <code>miniml.py</code> 里的函数式语言。从 <code>tokenize()</code> 到 <code>Parser</code>、<code>TypeChecker</code>、<code>FnCompiler</code> 和 <code>run_code()</code>，整条链路按执行顺序排在一个文件中，没有第三方依赖，直接 <code>python3 miniml.py</code> 就进入 REPL。</p>
+  <p>类型部分用 Hindley–Milner 推断：<code>unify()</code> 做合一，<code>occurs()</code> 拦住无限类型，<code>generalize()</code> / <code>instantiate()</code> 处理 let 多态。代数数据类型、元组、列表和模式匹配共用同一套类型检查；错误信息会带源码位置，可以直接指到对应的 <code>行:列</code>。</p>
+  <p>编译阶段把 AST 编成栈式字节码，再用 <code>run_code()</code> 解释执行。编译器在尾位置 emit <code>OP_TAILCALL</code> 而不是 <code>OP_CALL</code>，因此尾递归不会一层层堆 Python 调用栈；自检里 <code>sum 100000 0</code> 这类用例就是用来验证这一点的。<code>Session</code> 保存跨行输入的类型环境和值环境，所以 REPL 里可以分次定义类型、函数和表达式。</p>
+  <p><code>--test</code> 跑内置的 147 项断言（正确表达式的类型与值、类型错误、模式匹配和尾递归），<code>--disasm</code> 打印字节码，<code>--demo</code> 跑一段示例，也可以直接传 <code>.ml</code> 文件执行。写它的目的不是替代现成语言，而是让类型推断、模式匹配和字节码执行这几件事在一个文件里全部能对照着看。</p>
+  <div class="repl"><div><span class="p">&gt;&gt;&gt;</span> type Option a = None | Some a;</div>
+<div><span class="p">&gt;&gt;&gt;</span> let map_opt = fn f -&gt; fn o -&gt; match o with | Some x -&gt; Some (f x) | None -&gt; None;</div>
+<div>val map_opt : ('a -&gt; 'b) -&gt; Option 'a -&gt; Option 'b = &lt;fun&gt;</div>
+<div><span class="p">&gt;&gt;&gt;</span> map_opt (fn n -&gt; n * 2) (Some 21)</div>
+<div>val it : Option int = Some 42</div></div>
+  <div class="links">
+    <a href="../posts/miniml.html">实现解读</a>
+    <a class="ext" href="https://github.com/WHTZwsh/miniml/tree/main/examples">示例 .ml 文件</a>
+  </div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

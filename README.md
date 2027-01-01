@@ -43,6 +43,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-01（三）**：按公开设计规范重做 Rime Breakout 3D **v4.5**（versionCode 27）三套界面主题（Clean Material 3 浅色 Material You / Inked comic panels 印刷漫画 / Hyper UI Tailwind 风格），修复主题切换按钮点击无响应与界面打不开（同一对话框内重建内容）；APK / 源码归档链接、大小与 SHA-256 更新为 v4.5。
 - **2027-01-01（续）**：修复 Rime Breakout 3D **v4.4**（versionCode 26）主题切换问题——重做三套风格预览缩略图、修复强调色对比色计算、切换改为先断开旧面板引用再同步重建（不再依赖 dismiss 异步回调，修复切换后 UI 打不开）；APK / 源码归档链接、大小与 SHA-256 更新为 v4.4。
 - **2027-01-01**：同步 Rime Physics Engine **0.6.0**（43 项测试；新增射线投射 / 点查询 / 传感器刚体 / 碰撞过滤，修复 step 后 AABB 滞后、槽位复用事件丢失、TOI 空子步与关节热启动开关，接触事件查重与 CCD 粗扫优化）与 Rime Breakout 3D **v4.3**（versionCode 25，同步引擎 0.6.0，移除全部内置模组，新增 Hyper UI / Clean Material 3 / Inked comic panels 三套界面主题 + 5 种主题色与「进入游戏时检测更新」开关，更新光影模型）——APK / 源码归档链接、大小与 SHA-256 更新为 v4.3；项目页与文章补充相应事实（截图场景未变，沿用 v4.1 预览）。
 - **2026-12-30（续）**：同步 Rime Physics Engine **0.5.0**（30 项测试；经典物理定律套件——牛顿万有引力、库仑定律 / 洛伦兹力、牛顿二次空气阻力、阿基米德浮力，默认关闭，C ABI 新增 16 个函数）与 Rime Breakout 3D **v4.2**（versionCode 24，同步引擎 0.5.0 并按 Clean Material 3 重构全部界面）——APK / 源码归档链接、大小与 SHA-256 更新为 v4.2；项目页与文章补充定律 API 与 Clean Material 3 说明；截图场景未变，沿用 v4.1 预览。

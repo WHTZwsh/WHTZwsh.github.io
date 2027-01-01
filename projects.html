@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>项目 — wsh.dev</title>
-<meta name="description" content="wsh_dev 的开源项目：Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web 与这个博客本身。">
+<meta name="description" content="Rime 3D 物理引擎、Rime Breakout 3D 双后端 Android 游戏、MiniML 函数式语言与 Minecraft 服务器页面。">
 <meta name="author" content="wsh_dev">
-<meta name="theme-color" content="#070a10">
+<meta name="theme-color" content="#191a1c">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="canonical" href="https://whtzwsh.github.io/projects.html">
@@ -14,233 +14,146 @@
 <meta property="og:site_name" content="wsh.dev">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="项目 — wsh.dev">
-<meta property="og:description" content="wsh_dev 的开源项目：Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web 与这个博客本身。">
+<meta property="og:description" content="Rime 3D 物理引擎、Rime Breakout 3D 双后端 Android 游戏、MiniML 函数式语言与 Minecraft 服务器页面。">
 <meta property="og:url" content="https://whtzwsh.github.io/projects.html">
 <meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="项目 — wsh.dev">
-<meta name="twitter:description" content="wsh_dev 的开源项目：Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web 与这个博客本身。">
 <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
-<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
-<header class="site-header" id="siteHeader">
-  <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="wsh.dev 首页">
-      <span class="brand-mark" aria-hidden="true">w</span>
-      <span class="brand-text">wsh<span>.dev</span></span>
-    </a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">wsh_dev<small>/ wsh.dev</small></a>
     <nav class="nav" id="primaryNav" aria-label="主导航">
-        <a class="nav-link" href="index.html">首页</a>
-        <a class="nav-link active" href="projects.html" aria-current="page">项目</a>
-        <a class="nav-link" href="blog.html">文章</a>
-        <a class="nav-link" href="about.html">关于</a>
-        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
-    </nav>
-    <div class="header-actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
-      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</header>
-<div class="nav-backdrop" id="navBackdrop"></div>
-<main id="main">
-  <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow reveal">PROJECTS / 从零实现</p>
-      <h1 class="reveal" style="--delay:.05s">造过的<span class="hl">轮子</span>。</h1>
-      <p class="lead reveal" style="--delay:.1s">几个公开项目，分别关于物理仿真、Android 渲染、编程语言与 Web。共同点是：都从零开始，都尽量小，而且都能真的跑起来。</p>
-      <div class="projects-index reveal" style="--delay:.15s">
-        <a class="pill" href="#rime-physics"><span>01</span> Rime Physics Engine</a>
-        <a class="pill" href="#rime-breakout"><span>02</span> Rime Breakout 3D</a>
-        <a class="pill" href="#miniml"><span>03</span> MiniML</a>
-        <a class="pill" href="#minecraft"><span>04</span> WHTZ Minecraft Server</a>
-        <a class="pill" href="#this-site"><span>05</span> 本站</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="container">
-    <!-- 01 Rime Physics Engine -->
-    <section class="project-detail" id="rime-physics">
-      <div class="detail-head reveal">
-        <div class="detail-title">
-          <p class="eyebrow">01 / PHYSICS ENGINE</p>
-          <h2>Rime Physics Engine</h2>
-          <p class="detail-tagline">从零实现的跨平台 3D 刚体物理引擎。Rust 核心、零第三方依赖、稳定的 C ABI，一份实现同时服务 C、C++、Python、Java / Android 与 Lua。</p>
-        </div>
-        <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/rime-physics-engine" target="_blank" rel="noopener">GitHub 源码 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-          <a class="btn btn-ghost btn-sm" href="#rime-breakout">看它在游戏里的表现</a>
-        </div>
-      </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>语言 / 许可</dt><dd>Rust · MIT<small>核心零第三方 crate</small></dd></div><div class="fact"><dt>核心动态库</dt><dd>≈ 400 KB<small>Linux x86_64 · -O3 + LTO + strip</small></dd></div><div class="fact"><dt>版本</dt><dd>v0.8.0<small>63 项物理回归测试通过</small></dd></div><div class="fact"><dt>平台 / 绑定</dt><dd>全平台 + Android<small>Rust · C · C++ · Python · Java · Lua 5.4</small></dd></div></dl>
-      <div class="detail-body reveal">
-        <p><strong>Rime</strong> 的几何覆盖球体（Sphere）与长方体（Box），支持动态、静态、运动学三类刚体。碰撞检测从球-球、球-盒一直做到盒-盒：15 轴 SAT 找到分离轴，参考面 / 入射面裁剪生成接触流形，再用棱-棱最近点补齐边界情况。</p>
-        <p>求解器采用<strong>顺序冲量</strong>，法向冲量与两条正交切线上的库仑摩擦分别迭代；v0.2.0 起支持热启动接触缓存，v0.3.0 加入静 / 动摩擦分离、滚动阻力、连续碰撞检测（CCD / TOI 子步切分）与距离关节；v0.4.0 起热启动与休眠开关可通过 C ABI 与各语言绑定在运行时切换，关闭休眠时立即唤醒已休眠刚体；v0.5.0 加入<strong>经典物理定律套件</strong>：牛顿万有引力（N 体平方反比）、库仑定律、洛伦兹力、牛顿二次空气阻力与阿基米德浮力（球冠体积 / 盒体 AABB 浸没比例），全部默认关闭；v0.6.0 加入<strong>空间查询</strong>（射线投射与点查询）、传感器刚体与碰撞过滤（group / mask 双向掩码），并修复 step 后 AABB 滞后、槽位复用事件丢失、TOI 空子步与关节热启动开关不一致，接触事件查重改为有序对 + 二分；v0.7.0 加入<strong>真实世界物理套件</strong>：12 种真实材料预设、塑性冲击阈值与恢复衰减、Stribeck 摩擦曲线、风场与空气粘滞 / 指数大气 / 马格努斯效应、流体流动 / 粘滞 / 附加质量、旋转参考系科里奥利与离心力、弹簧-阻尼关节与固定子步，全部默认关闭或为 0，旧场景行为完全兼容；0.7.1 补丁恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与 <code>ownsHandle</code> 所有权标记，物理核心与 0.7.0 一致；0.8.0 加入<strong>移动实体动作优化器</strong>（CFL 自适应子步、解析粘性积分与隐式二次阻力稳定、动能感知休眠、速度上限与非有限值守卫）与 5 个新增物理定律——欧拉刚体旋转方程 / 角动量守恒（RK4 姿态积分）、伯努利压差升力、理想气体状态方程温度修正空气密度、牛顿冷却定律与斯特藩-玻尔兹曼热辐射定律；C ABI 增至 140 个导出函数，六套语言绑定与示例全部同步，全部默认关闭或为 0，旧场景行为完全兼容。位置误差通过分裂冲量修正，不向真实速度注入能量。宽相沿 X 轴做 Sweep-and-Prune，遍历顺序固定，因此单线程运行完全确定。每个子步会记录新接触对事件，步末提供接触快照。</p>
-        <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>刚体与窄相</h4><p>球体、长方体；动态 / 静态 / 运动学刚体；球-球、球-盒、15 轴 SAT 盒-盒与 Sutherland–Hodgman 裁剪；扫掠球 CCD（球体 / 旋转盒）防高速隧穿。</p></div><div class="feature-item"><span class="f-index">02</span><h4>求解与稳定</h4><p>顺序冲量求解法向与双切向库仑摩擦；静 / 动摩擦分离、滚动阻力与热启动；恢复系数偏置；分裂冲量位置修正；距离关节；速度 + 时间阈值自动休眠，关闭休眠立即唤醒。</p></div><div class="feature-item"><span class="f-index">03</span><h4>宽相与事件</h4><p>沿 X 轴的 Sweep-and-Prune，O(n log n + k)；每子步记录“新接触对”，包含法向 / 切向冲量、接触点与法线。</p></div><div class="feature-item"><span class="f-index">04</span><h4>跨语言与内存</h4><p>一份 rime.h 作为唯一 ABI 契约；C ABI 可在运行时开关休眠 / 热启动；槽位池 + 句柄代数防悬空句柄；稳态运行无堆分配，可查询内存占用。</p></div><div class="feature-item"><span class="f-index">05</span><h4>经典物理定律（0.5.0）</h4><p>牛顿万有引力、库仑定律、洛伦兹力、二次空气阻力与阿基米德浮力，按真实常量与浸没体积计算，默认关闭；距离关节柔度提供胡克弹性。</p></div><div class="feature-item"><span class="f-index">06</span><h4>空间查询与过滤（0.6.0）</h4><p>射线投射（球解析 + 盒 slab，t 为真实距离）、点查询（有符号距离）、传感器刚体（只报事件不阻挡）、碰撞过滤（group / mask 双向掩码，宽相与 CCD 同步生效）；接触事件查重 O(n²) → O(n log n)，CCD 粗扫 32 样本。</p></div><div class="feature-item"><span class="f-index">07</span><h4>真实世界物理与动作优化（0.7.0–0.8.0）</h4><p>12 种材料预设一键套用密度 / 摩擦 / 恢复 / 迎风面积；Stribeck 摩擦、塑性冲击与恢复衰减；风场、空气粘滞、指数大气与马格努斯升力；流体流动 / 粘滞 / 附加质量；旋转参考系科里奥利与离心力；弹簧-阻尼关节与固定子步；0.8.0 新增 CFL 自适应子步、解析粘性积分、欧拉角动量守恒、伯努利升力、理想气体温度修正、牛顿冷却与斯特藩-玻尔兹曼辐射；C ABI 140 个导出函数，全语言绑定同步，测试增至 63 项；0.7.1 修复 Java 绑定外部指针包装与所有权判定。</p></div></div>
-        <div class="detail-quote">Rust 核心 0 个第三方 crate，<code>cargo build --release</code> 约 1 秒；单线程确定性运行，稳态无堆分配。它已经作为物理核心跑在下面这款 Android 游戏里。</div>
-        <div class="detail-tags">
-          <span class="chip">Rust</span><span class="chip">C ABI</span><span class="chip">JNI</span><span class="chip">Lua 5.4</span><span class="chip">Android NDK</span><span class="chip">MIT</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 Rime Breakout 3D -->
-    <section class="project-detail" id="rime-breakout">
-      <div class="detail-head reveal">
-        <div class="detail-title">
-          <p class="eyebrow">02 / ANDROID GAME</p>
-          <h2>Rime Breakout 3D</h2>
-          <p class="detail-tagline">用 Rime Physics Engine 0.8.0 驱动的 Android 3D 打砖块：真实重力、库仑摩擦、Rust 游戏核心、三套可切换界面主题（Hyper UI / Clean Material 3 / Inked comic panels）、OpenGL ES 3.0 与 Vulkan 1.0 双渲染后端即时切换、无尽程序化关卡、外部模组与游戏内更新检测。</p>
-        </div>
-        <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 下载 APK v5.8</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D-v5.8-source.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> 源码归档 v5.8</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/rime-breakout-3d" target="_blank" rel="noopener">GitHub 源码 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        </div>
-      </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>平台</dt><dd>Android 7.0+<small>arm64-v8a / x86_64</small></dd></div><div class="fact"><dt>语言</dt><dd>Java + C++ + Rust<small>Rust 游戏核心 + 物理引擎</small></dd></div><div class="fact"><dt>渲染</dt><dd>OpenGL ES 3.0 / Vulkan 1.0<small>设置内即时切换并持久化</small></dd></div><div class="fact"><dt>版本</dt><dd>v5.8<small>versionCode 43 · APK 约 2.06 MB</small></dd></div></dl>
-      <div class="detail-body reveal">
-        <p>球在真实重力 <code>(0, -9.81, 0) m/s²</code> 下沿桌面滚动，与砖块、运动学挡板、侧壁及后壁发生带库仑摩擦、恢复系数与角动量传递的碰撞；引擎内部以 120 Hz 子步 + 顺序冲量求解。<strong>v4.0</strong> 起游戏核心（物理状态机、无尽关卡生成、挡板残影、粒子特效与场景打包）改用 Rust 实现，直接在 Rust 内部调用 Rime Physics Engine 实例；<strong>v4.1</strong> 同步引擎 0.4.0，Java 绑定新增休眠 / 热启动运行时开关；<strong>v4.2</strong> 同步引擎 0.5.0 并按 <strong>Clean Material 3</strong> 重构界面；<strong>v4.3</strong> 同步引擎 0.6.0，移除全部内置模组（模组系统保留 zip / 目录导入），新增界面主题系统与「进入游戏时检测更新」开关，并更新光影模型；v4.4 修复主题切换时序；<strong>v4.5</strong> 按 Hyper UI / Clean Material 3 / Inked comic panels 公开设计规范重做三套界面（M3 粉调 Material You、印刷漫画网点墨线硬阴影、Tailwind 白卡片风格），风格卡片改两列网格，主题切换改为同一对话框内重建内容，修复按钮点击无响应；<strong>v4.6</strong> 将设置入口改为右上角纯三横杠菜单（无背景），并新增「灵动视效」开关；<strong>v4.7</strong> 修复 UI 与动效的动画状态竞态、触摸监听覆盖、主题连点闪白、HUD 高频抖动与菜单按下对比度问题，重写动效生命周期管理并扩充至 12 项自动化回归测试；<strong>v4.8</strong> 将设置面板改为左右双栏（左侧分类列表 + 右侧选项内容），并在右下角常驻显示引擎 logo +「RIME / 霜砖 · BREAKOUT」字样；<strong>v4.9</strong> 将右下角标识替换为资料库原版 <code>rime-logo-dark.svg</code>（RIME 图形 +「RIME」+「PHYSICS ENGINE」），以独立顶层面板窗口挂载，层级高于 Activity、全部应用内 Dialog 及其变暗遮罩，常驻不可遮挡、不可关闭、触摸穿透；<strong>v4.10</strong> 将该原版标识缩小至 108dp 宽并移除背景底衬（透明背景），自动化测试扩充至 17 项并新增无背景断言；<strong>v4.11</strong> 修复横屏 / 小高度下「外观与显示」UI 风格预览卡片裁剪穿模与底部「关于 / 关闭」操作栏被挤出的问题，外壳与左右两栏共用父级高度上限，新增横屏专项回归，测试扩充至 19 项；<strong>v4.12</strong> 修复「外观与显示」三张风格预览缩略图左上角 / 左下角被选项卡片大圆角轮廓裁切的问题（卡片圆角按风格收敛、内边距增至 6dp、预览自身圆角裁剪），新增圆角安全几何断言，测试扩充至 20 项；<strong>v5.0</strong> 采用资料库提供的官方游戏商标 SVG（深色砖块 + 蓝色球体 + 橙色挡板 + RIME 徽记），设为 Android 全密度启动图标并在仓库 README 顶部展示；<strong>v5.1</strong> 修复长时游玩闪退隐患（native Session 调用全部收敛到渲染线程，消除 UI 与渲染线程的无锁并发；共享集合同步、FFI 边界防御、单帧异常兜底与显式释放），收尾 Comic 角部黑块与底纹断层细节，并把「关于」与检测更新并入设置左侧列表（右侧上方官方 logo+字样、下方关于内容与检测更新），Rust 7 项 + UI 23 项测试全部通过；<strong>v5.2</strong> 右下角常驻引擎标识改为原版 SVG 的 Android VectorDrawable 矢量渲染、关于页官方商标改用 1024×1024 高清 PNG 解决模糊，画面设置新增「显示帧率」「帧率上限（30 / 45 / 60 / 不限）」「渲染清晰度（0.65× / 0.80× / 1.00× / 1.25×）」，并接入双后端帧槽节流、低辉光着色器短路、跳字 ticker 节流与无三角函数背景抖动哈希以缓解卡顿，Rust 7 项 + UI 27 项测试全部通过；<strong>v5.3</strong> 修复右下角引擎标识被屏幕边缘裁切（`Gravity.BOTTOM|END` 窗口内缩方向修正、移除 `FLAG_LAYOUT_NO_LIMITS`）、积分跳字字体 / 描边颜色 chip 换行裁切（改为等分单行布局）与帧率调节精度 / 线程安全（帧槽容差与相位对齐、跨线程同步、HUD 占位文本），Rust 7 项 + UI 29 项测试及三风格视觉截图自检全部通过；<strong>v5.4</strong> 修复球在墙角 / 挡板夹缝偶尔卡住（低速与非有限速度主动救援 + 连续位移停滞检测，不扣生命），灵敏度上限由 2.5× 提升至 4.0×，「操控」新增 6 色挡板颜色自定义（持久化并联动 GLES / Vulkan 挡板本体、点光源与残影），残影改为 10 时间片按扫过距离拉伸、继承挡板色与二次衰减的真实运动模糊，README 顶部展示游戏商标与引擎标识图片，并全仓修复 `clampf` 非有限输入、NaN 灵敏度、`VulkanView` 线程重启竞态、`UpdateChecker` 资源关闭与版本解析溢出等隐患，Rust 10 项 + UI 32 项测试、桌面回归与三风格视觉截图自检全部通过；<strong>v5.5</strong> 同步引擎 0.7.1（真实世界物理套件与全语言绑定、修复 Java <code>RimeWorld.wrap(long)</code> 所有权包装），模组加载器实质重构为 API v2（清单 v2 KV / JSON、依赖拓扑排序、冲突与循环检测、版本约束、assets 资源、热重载、卸载、诊断报告与折叠持久化），设置模组分区改为可折叠卡片（全部展开 / 收起、分组设置、choice 自动换行），大幅扩充 <code>game</code> / <code>scene</code> / <code>mod</code> 脚本接口与内置函数并修复 <code>Md3.chip()</code> 文本为空等缺陷，Rust 10 项 + Robolectric 40 项测试、桌面回归与三风格 × 折叠/展开视觉截图自检全部通过。；<strong>v5.6</strong> 修复设置开关按钮在按压与切换动画期间的越界灰圈、轨道竖条畸变、边框闪烁与瞬间跳位，三套风格统一圆角轨道 Path 裁剪与色彩平滑插值、M3 state layer 限制在轨道内且位于 thumb 下方、210ms 减速插值且整行可点，新增 <code>V56SwitchTest</code> 2 项与 Robolectric 全量 43 项测试全部通过。；<strong>v5.7</strong> 按原生 Material 3 规范细化开关：开态轨道去描边、thumb 1dp elevation 阴影、40dp 强调色态层、48dp 触摸热区、Hyper 轨道淡描边与 Comic 阴影居中、开关行整行 ripple，Robolectric 全量 43 项与三风格状态截图核验通过；<strong>v5.8</strong> 同步引擎 0.8.0（移动实体动作优化器与 5 个新增物理定律，C ABI 140 个导出函数，Java 绑定与 Android 双 ABI 原生库同步，<code>ModManifest.CURRENT_ENGINE = 0.8.0</code>），引擎 Rust 63 项 + 五语言示例、游戏 Rust 10 项、Robolectric 43 项与桌面 <code>RimeGameTest</code>（<code>rime version 0.8.0</code>）全部通过。</p>
-        <p>玩法保持克制：3 条命，砖块 1–3 点耐久；v3.3 起关卡由 8 种图案母版程序化生成，可无尽递进，行数最多 5 排，球速从 8.0 m/s 起逐关提高并封顶 12 m/s；每次命中 +10、击碎额外 <code>40 × 最大耐久</code>，清空砖块过关。每关仍随机替换 3–5 个砖位为空位（每行至多一个），砖块颜色按关卡种子随机生成，耐久以亮度与自发光区分。</p>
-        <div class="shot-box reveal">
-          <div class="shot-tabs" role="tablist" aria-label="切换渲染后端预览">
-            <button type="button" class="shot-tab active" data-target="shot-gl" role="tab" aria-selected="true" aria-controls="shot-gl">OpenGL ES 3.0</button>
-            <button type="button" class="shot-tab" data-target="shot-vk" role="tab" aria-selected="false" aria-controls="shot-vk">Vulkan 1.0</button>
-          </div>
-          <figure class="shot-pane active" id="shot-gl" role="tabpanel">
-            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D 的 OpenGL ES 3.0 渲染预览：随机彩色砖块、空位、白色球体与青色挡板，橙色砖块被击中并产生同色粒子" width="1600" height="720" loading="lazy">
-            <figcaption>OpenGL ES 3.0 路径 · 关卡 1：随机砖块颜色与空位，Mesa llvmpipe 离屏软件渲染</figcaption>
-          </figure>
-          <figure class="shot-pane" id="shot-vk" role="tabpanel">
-            <img src="assets/img/rime-vulkan.png" alt="Rime Breakout 3D 的 Vulkan 渲染预览：与 OpenGL 版本一致的随机彩色砖块、空位与青色粒子" width="1600" height="720" loading="lazy">
-            <figcaption>Vulkan 1.0 路径 · 同一场景与粒子颜色，Mesa lavapipe 离屏软件渲染</figcaption>
-          </figure>
-        </div>
-        <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>真实物理</h4><p>Rime 引擎 0.8.0：重力、球 / 盒碰撞、库仑摩擦、静 / 动摩擦分离与滚动阻力、CCD、距离关节、热启动、休眠与接触事件，经典物理定律套件与射线投射 / 点查询 / 传感器 / 碰撞过滤，以及 12 种材料预设、Stribeck 摩擦、风场 / 马格努斯 / 指数大气、流体粘滞、旋转参考系、弹簧-阻尼关节与固定子步，以及 0.8.0 的移动实体动作优化器（CFL 自适应子步、解析粘性积分、动能感知休眠与速度守卫）和 5 个新增物理定律（欧拉角动量守恒与自由进动、伯努利压差升力、理想气体温度修正空气密度、牛顿冷却与斯特藩-玻尔兹曼热辐射），全部由引擎计算。</p></div><div class="feature-item"><span class="f-index">02</span><h4>双渲染后端</h4><p>OpenGL ES 3.0（VAO / VBO / IBO 与 glDrawElementsInstanced 实例化合批）与 Vulkan 1.0（4 条图形管线、128 字节 push constants、288 字节相机 / 光源 UBO、SPIR-V）。</p></div><div class="feature-item"><span class="f-index">03</span><h4>无损热切换</h4><p>切换渲染器只重建视图，GameSession 保留关卡、分数、生命、球与挡板状态；设置弹窗打开期间物理暂停。</p></div><div class="feature-item"><span class="f-index">04</span><h4>自动回退</h4><p>设备不支持 Vulkan、初始化失败或连续渲染失败时自动回退 OpenGL 并记住选择，避免“游戏打不开”。</p></div><div class="feature-item"><span class="f-index">05</span><h4>无尽程序化关卡</h4><p>v3.3 起 8 种图案母版循环演化，叠加旋转 / 镜像 / 错位扰动与最多 5 行扩展；同一关卡布局与配色可复现，随机替换 3–5 个空位（每行至多 1 个）。</p></div><div class="feature-item"><span class="f-index">06</span><h4>模组与积分跳字</h4><p>v2.0 / v2.1 起支持扩展模组、zip 模组包导入与脚本钩子（v4.3 起不再内置示例模组）；积分跳字打包三款开源圆润 TTF，支持字体、描边与颜色实时预览；v5.5 起模组 API v2 支持清单 JSON、依赖拓扑、资产打包、热重载与卸载，设置中模组卡片可折叠。</p></div><div class="feature-item"><span class="f-index">07</span><h4>Rust 游戏核心</h4><p>v4.0 起物理状态机、无尽关卡生成、挡板残影、粒子特效与场景打包全部下沉到 core-rs（0 第三方 crate），直接调用引擎实例，不再逐次跨 JNI 操作刚体。</p></div><div class="feature-item"><span class="f-index">08</span><h4>游戏内更新检测</h4><p>启动时自动检查 GitHub 最新 Release，v5.1 起在设置左侧列表「关于」分区右侧显示官方商标、版本说明与「检测新版本」按钮及实时状态；v3.4 起 API 限流时回退网页跳转解析。</p></div><div class="feature-item"><span class="f-index">09</span><h4>三套界面主题、双栏设置与灵动视效（v5.7）</h4><p>Clean Material 3（浅色 Material You，accent 生成粉调表面）、Inked comic panels（新闻纸网点 + 墨线 + 硬阴影 + 方形控件）、Hyper UI（Tailwind 白卡片 + 1px 灰边 + 圆角）各配 5 种强调色；两列风格卡片带预览缩略图与勾选角标，切换在原对话框内即时重建且无闪白；设置面板左右双栏（左侧 7 分类 + 右侧选项，v4.11 起横屏下预览卡片不穿模、底部操作栏完整可见，v4.12 起风格预览缩略图四角完整不裁切，v5.1 起 Comic 左栏透明共享纸张网点、半透明墨色硬阴影且「关于」与检测更新移入左侧列表），右上角纯三横杠菜单，右下角顶层常驻小尺寸无背景原版 RIME 引擎矢量标识（不可关闭、不可遮挡，v5.2 起按目标尺寸矢量光栅化保持清晰，v5.3 修正窗口内缩避免边缘裁切），以及可开关的弹性 UI 动效（按压不抢占触摸监听、动画结束强制归位、HUD 脉冲节流；v5.6 起开关按压态层裁剪在轨道内、轨道 Path 裁剪消除竖条畸变、210ms 平滑插值且整行可点；v5.7 按 M3 规范进一步细化开态无描边、thumb 1dp elevation 阴影、40dp 态层、48dp 触摸热区与整行 ripple）；画面设置提供帧率显示、帧率上限与四档渲染清晰度。</p></div></div>
-        <p>设置里还可以切换 English / 中文（默认 English）与 0.5×–2.5× 灵敏度；灵敏度会同步缩放触摸映射与挡板最大速度。渲染视图重建、语言切换、更新检测与游戏状态相互解耦，是这个小项目里最值得保留的工程决定；v5.8 已同步 Rime 0.8.0 的 JNI 库与 Java 绑定（140 个 C ABI 导出函数），模组列表不再内置任何示例。</p>
-        <div class="detail-quote">截图来自离屏软件渲染器，自 v4.1 起沿用（v4.2 仅重构 UI 层，场景与物理未变）；两张图用来核对构图、配色与两套后端的一致性，真机画面另有顶部 HUD、右上角三横杠菜单与模组绘制的场景表面。完整实现细节见文章 <a href="posts/android-dual-renderer.html">《让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存》</a>。</div>
-        <div class="detail-tags">
-          <span class="chip">Java</span><span class="chip">Rust</span><span class="chip">Android</span><span class="chip">OpenGL ES 3.0</span><span class="chip">Vulkan 1.0</span><span class="chip">SPIR-V</span><span class="chip">JNI</span><span class="chip">Rime</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 MiniML -->
-    <section class="project-detail" id="miniml">
-      <div class="detail-head reveal">
-        <div class="detail-title">
-          <p class="eyebrow">03 / PROGRAMMING LANGUAGE</p>
-          <h2>MiniML</h2>
-          <p class="detail-tagline">用一个 Python 文件实现的函数式编程语言：无第三方依赖，带 Hindley–Milner 类型推断、代数数据类型、模式匹配、字节码 VM 与尾调用优化。</p>
-        </div>
-        <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/miniml" target="_blank" rel="noopener">GitHub 源码 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-          <a class="btn btn-ghost btn-sm" href="posts/miniml.html">阅读实现解读</a>
-        </div>
-      </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>语言</dt><dd>Python 3<small>单个文件 · 无第三方依赖</small></dd></div><div class="fact"><dt>类型系统</dt><dd>Hindley–Milner<small>算法 W · let 多态 · occurs check</small></dd></div><div class="fact"><dt>执行</dt><dd>字节码 + 栈式 VM<small>闭包 upvalue · 尾调用复用帧</small></dd></div><div class="fact"><dt>自检</dt><dd>147 项断言<small>--test 一键运行</small></dd></div></dl>
-      <div class="detail-body reveal">
-        <p><strong>MiniML</strong> 把一条完整的编译器链路塞进了一个文件：源码 → 词法分析 → 递归下降解析 → Hindley–Milner 类型推断 → 字节码编译 → 栈式虚拟机。支持代数数据类型（ADT）、模式匹配、闭包（upvalue 捕获）、尾调用优化，并自带反汇编器。</p>
-        <div class="code-block reveal">
-          <span class="code-label">miniml.repl</span>
-          <pre><code><span class="c-p">&gt;&gt;&gt;</span> type Option a = None | Some a;
-type Option a = None | Some a
-<span class="c-p">&gt;&gt;&gt;</span> let map_opt = fn f -&gt; fn o -&gt; match o with | Some x -&gt; Some (f x) | None -&gt; None;
-val map_opt : ('a -&gt; 'b) -&gt; Option 'a -&gt; Option 'b = &lt;fun&gt;
-<span class="c-p">&gt;&gt;&gt;</span> map_opt (fn n -&gt; n * 2) (Some 21)
-val it : Option int = Some 42</code></pre>
-        </div>
-        <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>手写前端</h4><p>记录 行:列 的 Lexer、递归下降 Parser、运算符优先级与行注释；错误信息带精确源码位置。</p></div><div class="feature-item"><span class="f-index">02</span><h4>类型推断</h4><p>算法 W：unification、occurs check、let 多态、类型方案泛化与实例化，以及 ADT 类型构造器。</p></div><div class="feature-item"><span class="f-index">03</span><h4>模式匹配</h4><p>字面量、变量、通配符、元组、列表（[] / ::）、构造器、嵌套模式与 when 守卫；支持 let 解构。</p></div><div class="feature-item"><span class="f-index">04</span><h4>字节码与工具</h4><p>独立调用帧、闭包 upvalue 描述表、尾调用复用帧；--disasm 反汇编、--test 自检、--demo 交互演示。</p></div></div>
-        <div class="detail-quote">“源码 → 词法分析 → 递归下降解析 → Hindley–Milner 类型推断 → 字节码编译 → 栈式虚拟机。” 不是为生产准备的语言，但把函数式语言最核心的几件事串成了一条完整闭环。</div>
-        <div class="detail-tags">
-          <span class="chip">Python 3</span><span class="chip">Hindley–Milner</span><span class="chip">ADT</span><span class="chip">Pattern Matching</span><span class="chip">Bytecode VM</span><span class="chip">TCO</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 Minecraft server -->
-    <section class="project-detail" id="minecraft">
-      <div class="detail-head reveal">
-        <div class="detail-title">
-          <p class="eyebrow">04 / MINECRAFT SERVER PAGE</p>
-          <h2>WHTZ Minecraft Server Web</h2>
-          <p class="detail-tagline">一个 Minecraft 风格的服务器网页：像素化 UI、添加服务器弹窗、IP / 端口复制、服务器状态栏与响应式布局，打开 HTML 即可运行。</p>
-        </div>
-        <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://whtzwsh.github.io/whtzminecraftserver/" target="_blank" rel="noopener">在线体验 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/WHTZwsh/whtzminecraftserver" target="_blank" rel="noopener">GitHub 源码 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        </div>
-      </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>类型</dt><dd>静态网页<small>无后端 · 无构建步骤</small></dd></div><div class="fact"><dt>技术</dt><dd>HTML5 + CSS3 + JS<small>原生 ES6+</small></dd></div><div class="fact"><dt>界面</dt><dd>Minecraft 像素风<small>方块感面板与按钮</small></dd></div><div class="fact"><dt>交互</dt><dd>弹窗 / 状态栏 / 复制<small>键盘可访问 · 响应式设计</small></dd></div></dl>
-      <div class="detail-body reveal">
-        <p>这是为 Minecraft 服务器做的一个轻量入口页面。它不依赖任何框架或打包工具，直接打开 <code>index.html</code> 就能使用。页面把“查看服务器、复制地址、添加服务器”这几件小事收在一个像素风界面里，操作路径足够短。</p>
-        <h3>核心特性</h3>
-        <div class="feature-grid reveal"><div class="feature-item"><span class="f-index">01</span><h4>像素化界面</h4><p>按钮、面板与弹窗都采用 Minecraft 式的像素视觉语言，整体风格统一。</p></div><div class="feature-item"><span class="f-index">02</span><h4>添加服务器</h4><p>弹窗内展示 IP 与端口并支持一键复制，减少手动输入出错的机会。</p></div><div class="feature-item"><span class="f-index">03</span><h4>服务器状态</h4><p>服务器状态栏展示当前状态；帮助弹窗为后续内容预留了位置。</p></div><div class="feature-item"><span class="f-index">04</span><h4>可访问性</h4><p>交互元素支持键盘聚焦与操作，布局在窄屏下自动调整。</p></div></div>
-        <div class="detail-quote">HTML5 + CSS3 + JavaScript ES6+ · 无需构建步骤，适合作为轻量服务器入口页或 GitHub Pages 静态站点。</div>
-        <div class="detail-tags">
-          <span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">JavaScript</span><span class="chip">Responsive</span><span class="chip">Accessible</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 this site -->
-    <section class="project-detail" id="this-site">
-      <div class="detail-head reveal">
-        <div class="detail-title">
-          <p class="eyebrow">05 / THIS SITE</p>
-          <h2>wsh.dev 本站</h2>
-          <p class="detail-tagline">你正在看的这个博客：手写 HTML、CSS 与 JavaScript，没有框架、没有打包步骤，也没有外部字体或 CDN 依赖。</p>
-        </div>
-        <div class="detail-links">
-          <a class="btn btn-primary btn-sm" href="https://github.com/WHTZwsh/WHTZwsh.github.io" target="_blank" rel="noopener">GitHub 仓库 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-          <a class="btn btn-ghost btn-sm" href="index.html">回到首页</a>
-        </div>
-      </div>
-      <dl class="fact-grid reveal"><div class="fact"><dt>技术</dt><dd>原生 HTML / CSS / JS<small>零框架 · 零构建</small></dd></div><div class="fact"><dt>主题</dt><dd>深色 / 浅色<small>跟随系统并记住选择</small></dd></div><div class="fact"><dt>部署</dt><dd>GitHub Pages<small>main 分支根目录</small></dd></div><div class="fact"><dt>图片资源</dt><dd>头像 + 两张预览图<small>无外部字体与 CDN</small></dd></div></dl>
-      <div class="detail-body reveal">
-        <p>旧站点被完整清空后重写成现在这个样子：多页面静态站、响应式布局、深浅两套主题、滚动显现、文章目录与阅读进度、代码复制、项目截图切换与标签筛选，全部由一份原生 JS 完成。构建脚本只负责把重复的头尾与文章模板生成静态 HTML，浏览器拿到的就是纯静态文件。</p>
-        <p>首页的“物理演示”是用原生 Canvas 写的一个二维球体碰撞小演示，用来示意碰撞与冲量，并不是 Rime 引擎本身运行在浏览器里。它和这个站点一样：小、透明、可以打开源码看每一行。</p>
-        <div class="detail-quote">不用框架也能把页面做得完整：少一层依赖，就少一层需要理解的东西。项目地址 <a href="https://github.com/WHTZwsh/WHTZwsh.github.io" target="_blank" rel="noopener">WHTZwsh/WHTZwsh.github.io</a>。</div>
-        <div class="detail-tags">
-          <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Canvas</span><span class="chip">GitHub Pages</span>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-cta reveal">
-      <div>
-        <p class="eyebrow">LET'S TALK</p>
-        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
-      </div>
-      <div class="footer-actions">
-        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
-        <a class="btn btn-ghost" href="projects.html">看看项目</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <a class="brand footer-brand" href="index.html" aria-label="wsh.dev 首页">
-        <span class="brand-mark" aria-hidden="true">w</span>
-        <span class="brand-text">wsh<span>.dev</span></span>
-      </a>
-      <nav class="footer-nav" aria-label="页脚导航">
         <a href="index.html">首页</a>
-        <a href="projects.html">项目</a>
+        <a href="projects.html" class="active" aria-current="page">项目</a>
         <a href="blog.html">文章</a>
         <a href="about.html">关于</a>
         <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <h1>项目</h1>
+  <p>几个公开仓库，分别关于物理仿真、Android 渲染、编程语言和 Web。版本与下载链接随 GitHub Release 同步。</p>
+</section>
+
+<section class="project" id="rime-physics">
+  <h2>Rime Physics Engine</h2>
+  <p class="meta">0.8.0 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
+  <p>一个从零写的 3D 刚体物理引擎。Rust 核心不依赖任何第三方 crate，Linux x86_64 上编译产物约 400 KB，单线程确定性运行。对外只维护一份 <code>rime.h</code> 作为 ABI 契约，C、C++、Python、Java/Android 与 Lua 5.4 绑定都从它生成，共 140 个导出函数；63 项 Rust 测试与五套语言示例全部通过。</p>
+  <p>几何覆盖球体与长方体，动态 / 静态 / 运动学三类刚体。窄相包含球-球、球-盒、15 轴 SAT 盒-盒加参考面 / 入射面裁剪与棱-棱最近点，扫掠球 CCD 处理高速隧穿。宽相沿 X 轴做 Sweep-and-Prune，遍历顺序固定，所以同样的输入总得到同样的输出。</p>
+  <ul>
+    <li>求解：顺序冲量，法向冲量与双切向库仑摩擦分别迭代；热启动缓存、静 / 动摩擦分离、滚动阻力、分裂冲量位置修正与距离关节。</li>
+    <li>查询：射线投射、点查询、传感器刚体与 group / mask 双向碰撞过滤。</li>
+    <li>物理模型：万有引力、库仑与洛伦兹力、二次空气阻力、阿基米德浮力；12 种材料预设、Stribeck 摩擦、风场、指数大气、马格努斯效应、流体粘滞与附加质量、旋转参考系科里奥利 / 离心力、弹簧-阻尼关节。</li>
+    <li>0.8.0 动作优化：CFL 自适应子步、<code>dv/dt = a − kv</code> 解析粘性积分、二次阻力隐式稳定、动能感知休眠与速度守卫；新增欧拉角动量守恒、伯努利升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射。所有新增项默认关闭或为 0，旧场景行为不变。</li>
+  </ul>
+  <div class="links">
+    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0">Release v0.8.0</a>
+    <a href="posts/rime-physics-engine.html">实现解读</a>
+    <a href="#rime-breakout">看它在游戏里的表现</a>
+  </div>
+  <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">0.8.0</span><span>动作优化器与 5 个新定律（欧拉角动量、伯努利、理想气体、牛顿冷却、斯特藩-玻尔兹曼辐射），C ABI 140 个函数，63 项测试。</span></li>
+<li><span class="tag">0.7.1</span><span>恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与所有权判定。</span></li>
+<li><span class="tag">0.7.0</span><span>12 种材料预设、Stribeck 摩擦、风场与马格努斯效应、流体与旋转参考系、弹簧-阻尼关节、固定子步。</span></li>
+<li><span class="tag">0.6.0</span><span>射线投射、点查询、传感器、碰撞过滤；修 step 后 AABB 滞后与槽位复用事件丢失。</span></li>
+<li><span class="tag">0.5.0</span><span>万有引力、库仑与洛伦兹力、二次空气阻力、阿基米德浮力，默认关闭。</span></li>
+<li><span class="tag">0.4.0</span><span>热启动与休眠运行时开关，关闭休眠立即唤醒。</span></li>
+<li><span class="tag">0.3.0</span><span>静 / 动摩擦分离、滚动阻力、扫掠球 CCD、距离关节。</span></li>
+<li><span class="tag">0.2.0</span><span>接触冲量热启动缓存，8 层盒堆叠稳定。</span></li>
+</ul></details>
+</section>
+
+<section class="project" id="rime-breakout">
+  <h2>Rime Breakout 3D</h2>
+  <p class="meta">v5.8 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
+  <p>用 Rime 0.8.0 驱动的 Android 3D 打砖块。球在 <code>(0, −9.81, 0) m/s²</code> 下沿桌面滚动，与砖块、运动学挡板、侧壁和后壁发生带库仑摩擦与角动量传递的碰撞，引擎内部按 120 Hz 子步求解。物理状态机、关卡生成、粒子与挡板残影从 v4.0 起都放在 Rust 游戏核心里，直接调用引擎实例，不再逐次跨 JNI 操作刚体。</p>
+  <p>渲染有 OpenGL ES 3.0 与 Vulkan 1.0 两套后端，可在设置里即时切换并保留当前关卡、分数与生命状态；设备不支持 Vulkan 或初始化失败时自动回退 GLES。界面有 Hyper UI、Clean Material 3 与 Inked comic panels 三套风格、五种主题色，设置面板为左右双栏，右下角常驻原版 RIME 引擎矢量标识，并支持帧率上限与四档渲染清晰度。</p>
+  <p>玩法保持简单：3 条命，砖块 1–3 点耐久，每关随机留 3–5 个空位；关卡由 8 种图案母版程序化生成，可无尽递进。模组系统从 v5.5 起升级为 API v2，支持 KV / JSON 清单、依赖拓扑、资产打包、热重载与卸载，不再内置示例模组。</p>
+  <div class="shots">
+    <div class="shot-tabs" role="tablist" aria-label="渲染后端截图">
+      <button type="button" class="active" data-target="shot-gl" aria-selected="true">OpenGL ES 3.0</button>
+      <button type="button" data-target="shot-vk" aria-selected="false">Vulkan 1.0</button>
     </div>
+    <div class="shot-pane active" id="shot-gl"><figure>
+      <img src="assets/img/rime-opengl.png" alt="OpenGL ES 3.0 路径的关卡画面" width="1600" height="720" loading="lazy">
+      <figcaption>OpenGL ES 3.0 路径 · 关卡 1，Mesa llvmpipe 离屏软件渲染</figcaption>
+    </figure></div>
+    <div class="shot-pane" id="shot-vk"><figure>
+      <img src="assets/img/rime-vulkan.png" alt="Vulkan 1.0 路径的同一关卡画面" width="1600" height="720" loading="lazy">
+      <figcaption>Vulkan 1.0 路径 · 同一场景与粒子颜色，Mesa lavapipe 离屏软件渲染</figcaption>
+    </figure></div>
+  </div>
+  <p class="meta">两张图从 v4.1 沿用至今，用来核对构图、配色与两套后端的一致性；真机画面另有 HUD、右上角菜单与模组绘制的场景表面。</p>
+  <div class="links">
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D.apk">下载 APK v5.8</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8">Release v5.8</a>
+    <a href="posts/android-dual-renderer.html">双渲染后端实现</a>
+  </div>
+  <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">v5.8</span><span>同步引擎 0.8.0，Java 绑定与双 ABI 原生库升级到 140 个 C ABI 入口。</span></li>
+<li><span class="tag">v5.7</span><span>按 Material 3 规范细化开关：开态无描边、thumb 阴影、40dp 态层、48dp 热区、整行 ripple。</span></li>
+<li><span class="tag">v5.6</span><span>修开关按压越界灰圈、轨道竖条与跳位，统一轨道 Path 裁剪与 210ms 插值。</span></li>
+<li><span class="tag">v5.5</span><span>同步引擎 0.7.1，模组加载器 API v2，设置模组分区可折叠。</span></li>
+<li><span class="tag">v5.4</span><span>修球在墙角卡住、灵敏度上限 4.0×、挡板颜色自定义与真实残影。</span></li>
+<li><span class="tag">v5.3</span><span>修右下角标识裁切、积分跳字选项换行与帧率调节精度。</span></li>
+<li><span class="tag">v5.2</span><span>矢量高清化标识，新增帧率显示 / 帧率上限 / 渲染清晰度设置与性能优化。</span></li>
+<li><span class="tag">v5.1</span><span>native Session 调用收敛到渲染线程，修长时游玩闪退；关于与检测更新并入设置列表。</span></li>
+<li><span class="tag">v5.0</span><span>采用官方游戏商标 SVG 作为启动图标与仓库 README 展示图。</span></li>
+<li><span class="tag">v4.12</span><span>修横屏风格预览缩略图被卡片圆角裁切的问题。</span></li>
+<li><span class="tag">v4.11</span><span>修横屏设置高度上限与底部操作栏被挤出的问题。</span></li>
+<li><span class="tag">v4.8–4.10</span><span>双栏设置、右上角三横杠、灵动视效、右下角不可遮挡的原版 RIME 引擎标识。</span></li>
+<li><span class="tag">v4.3–4.7</span><span>三套 UI 风格与主题色、进入游戏检测更新开关、移除内置模组、动效竞态修复。</span></li>
+<li><span class="tag">v4.0</span><span>游戏核心下沉到 Rust（core-rs），直接调用 Rime 引擎实例。</span></li>
+</ul></details>
+</section>
+
+<section class="project" id="miniml">
+  <h2>MiniML</h2>
+  <p class="meta">Python 3 · 单文件 · <a class="ext" href="https://github.com/WHTZwsh/miniml">GitHub</a></p>
+  <p>把一条完整的编译器链路塞进一个 Python 文件：源码 → 词法分析 → 递归下降解析 → Hindley–Milner 类型推断 → 字节码编译 → 栈式虚拟机。支持代数数据类型、模式匹配、闭包 upvalue 捕获与尾调用优化，带 <code>--disasm</code> 反汇编和 <code>--test</code> 自检（147 项断言），无第三方依赖。</p>
+  <div class="repl"><div><span class="p">&gt;&gt;&gt;</span> type Option a = None | Some a;</div>
+<div>type Option a = None | Some a</div>
+<div><span class="p">&gt;&gt;&gt;</span> let map_opt = fn f -&gt; fn o -&gt; match o with | Some x -&gt; Some (f x) | None -&gt; None;</div>
+<div>val map_opt : ('a -&gt; 'b) -&gt; Option 'a -&gt; Option 'b = &lt;fun&gt;</div>
+<div><span class="p">&gt;&gt;&gt;</span> map_opt (fn n -&gt; n * 2) (Some 21)</div>
+<div>val it : Option int = Some 42</div></div>
+  <p>不是为了拿去写生产代码，而是想让函数式语言最核心的几件事在一个文件里全部闭环，包括把类型错误信息指到准确的 <code>行:列</code>。</p>
+  <div class="links">
+    <a href="posts/miniml.html">实现解读</a>
+  </div>
+</section>
+
+<section class="project" id="whtzminecraftserver">
+  <h2>WHTZ Minecraft Server Web</h2>
+  <p class="meta">HTML5 / CSS3 / JS · 无构建步骤 · <a class="ext" href="https://github.com/WHTZwsh/whtzminecraftserver">GitHub</a> · <a class="ext" href="https://whtzwsh.github.io/whtzminecraftserver/">在线页面</a></p>
+  <p>给 Minecraft 服务器做的一个轻量入口页。把查看地址、一键复制 IP / 端口、添加服务器弹窗和状态栏收在一个像素风界面里，不需要后端或打包工具，直接打开 <code>index.html</code> 就能用。交互元素支持键盘聚焦，窄屏下布局自动收拢。</p>
+</section>
+
+<section class="project" id="site">
+  <h2>本站</h2>
+  <p class="meta">原生 HTML / CSS / JavaScript · <a class="ext" href="https://github.com/WHTZwsh/WHTZwsh.github.io">GitHub</a></p>
+  <p>你正在看的这个站：多页面静态 HTML，主题切换跟随系统并记住选择，文章支持代码复制与标签筛选，项目截图可切换两套渲染后端对比。没有前端框架、没有构建产物、没有外部字体和 CDN，浏览器拿到的就是仓库里的文件。</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 手写静态页面，托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="index.html">首页</a>
+      <a href="projects.html">项目</a>
+      <a href="blog.html">文章</a>
+      <a href="about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
   </div>
 </footer>
 <script src="assets/js/main.js"></script>

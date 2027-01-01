@@ -14,7 +14,7 @@
 ├── posts/                  4 篇技术文章
 ├── assets/
 │   ├── css/style.css       全部样式（深色 / 浅色主题）
-│   ├── js/main.js          主题、导航、滚动显现、Canvas 演示等交互
+│   ├── js/main.js          主题、导航、代码复制、标签筛选与截图切换
 │   └── img/                头像、项目截图与 favicon
 ├── sitemap.xml / robots.txt
 ├── sync-state.json         已同步的项目版本、Release 与截图校验值（供定期检查比对）
@@ -36,13 +36,14 @@ python3 -m http.server 8000
 
 ## 说明
 
-- 首页 Canvas 是原生 JS 写的二维球体碰撞小演示，用于示意碰撞与冲量，并非 Rime 引擎本身。
-- 截图来自 Rime Breakout 3D 仓库（Mesa 离屏软件渲染预览）。
+- 站点采用纸感浅色 / 墨色深色两套配色、系统衬线标题与窄栏单列排版，没有外部字体、CDN 或装饰性滚动动效。
+- 截图来自 Rime Breakout 3D 仓库（Mesa 离屏软件渲染预览），项目页可切换 OpenGL ES 与 Vulkan 两张图。
 - `sync-state.json` 记录各公开项目已同步到本站的版本、Release 资产与截图 SHA-256，更新时先读取它再与 GitHub 仓库比对。
 - 站点由每周一 00:30 的「Rime 引擎周更与游戏同步」任务在游戏发布后自动同步；没有真实变化不产生提交。
 
 ## 更新记录
 
+- **2027-01-02**：整体重做站点视觉与文案，去掉霓虹光晕、跑马灯、滚动显现、统计卡、假终端与口号式 CTA，改为纸感窄栏的工程笔记排版；首页改为「最近 / 项目 / 笔记」日志式列表，版本变更日志收进项目页折叠区，文章正文去掉逐版本流水账；样式表由 2186 行缩至 512 行，交互脚本由 440 行缩至 121 行，9 个页面共 94 KB，桌面与移动端、深浅主题和全部交互回归通过。
 - **2027-01-01（二十二）**：Rime Breakout 3D **v5.8**（versionCode 43）同步 Rime Physics Engine **0.8.0**：`RimeNative.java` / `RimeWorld.java` 与 Android 双 ABI `librime_jni.so` 同步至 140 个 C ABI 入口，`ModManifest.CURRENT_ENGINE` 升至 `0.8.0`，`core-rs` 升版 `5.8.0` 并编译引擎 0.8.0 物理核心；引擎 Rust 63 项 + C / C++ / Python / Java / Lua 示例与 Android 双 ABI 构建、游戏 Rust 10 项、Robolectric 43 项与桌面 `RimeGameTest`（`rime version 0.8.0`）全部通过；APK / 源码归档链接、大小与 SHA-256 更新为 v5.8。
 - **2027-01-01（二十一）**：同步 Rime Physics Engine **0.8.0**（Release `v0.8.0`，63 项 Rust 测试；新增移动实体动作优化器——CFL 自适应子步、解析粘性积分、隐式二次阻力稳定、动能感知休眠、速度上限与非有限值守卫，以及 5 个物理定律：欧拉刚体旋转方程/角动量守恒、伯努利压差升力、理想气体状态方程温度修正空气密度、牛顿冷却定律、斯特藩-玻尔兹曼热辐射定律；C ABI 增至 140 个导出函数，Rust / C / C++ / Python / Java(JNI) / Lua 六套入口与示例全部同步并通过回归）——首页、项目页、引擎专题文章与 `sync-state.json` 均已更新；源码归档链接、大小与 SHA-256 更新为 v0.8.0。
 - **2027-01-01（二十）**：Rime Breakout 3D **v5.7**（versionCode 42）按原生 Material 3 规范进一步打磨开关细节：M3 开态轨道去除多余描边（消除白色 thumb 周围偏厚的深棕环）、关态 1dp outline 随过渡平滑淡出；thumb 增加 1dp elevation 柔和阴影，态层改为以 thumb 为中心的 40dp 强调色圆并裁剪在 View 边界内；三套风格 View 统一扩展至 48dp 最小触摸目标，Hyper 轨道补淡描边、Comic 阴影居中，设置开关行新增整行 ripple 反馈；`V56SwitchTest` 新增 48dp 热区与 ripple 断言，Robolectric 全量 43 项 + Rust + 桌面回归通过，APK / 源码归档链接与 SHA-256 更新为 v5.7。

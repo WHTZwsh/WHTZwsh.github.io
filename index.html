@@ -3,288 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>wsh.dev — 把东西从零造一遍</title>
-<meta name="description" content="wsh_dev 的个人博客：Rust 3D 物理引擎 Rime、Android 双渲染后端游戏 Rime Breakout 3D、单文件函数式语言 MiniML，以及关于底层技术的实践笔记。">
+<title>wsh.dev — 自己写的东西和笔记</title>
+<meta name="description" content="wsh_dev 的个人站点：Rime 3D 物理引擎、Rime Breakout 3D 双渲染后端游戏、MiniML 函数式语言，以及底层技术笔记。">
 <meta name="author" content="wsh_dev">
-<meta name="theme-color" content="#070a10">
+<meta name="theme-color" content="#191a1c">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="canonical" href="https://whtzwsh.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="wsh.dev">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="wsh.dev — 把东西从零造一遍">
-<meta property="og:description" content="wsh_dev 的个人博客：Rust 3D 物理引擎 Rime、Android 双渲染后端游戏 Rime Breakout 3D、单文件函数式语言 MiniML，以及关于底层技术的实践笔记。">
+<meta property="og:title" content="wsh.dev — 自己写的东西和笔记">
+<meta property="og:description" content="wsh_dev 的个人站点：Rime 3D 物理引擎、Rime Breakout 3D 双渲染后端游戏、MiniML 函数式语言，以及底层技术笔记。">
 <meta property="og:url" content="https://whtzwsh.github.io/">
 <meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="wsh.dev — 把东西从零造一遍">
-<meta name="twitter:description" content="wsh_dev 的个人博客：Rust 3D 物理引擎 Rime、Android 双渲染后端游戏 Rime Breakout 3D、单文件函数式语言 MiniML，以及关于底层技术的实践笔记。">
 <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
-<div class="bg-decor" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
-<header class="site-header" id="siteHeader">
-  <div class="container header-inner">
-    <a class="brand" href="index.html" aria-label="wsh.dev 首页">
-      <span class="brand-mark" aria-hidden="true">w</span>
-      <span class="brand-text">wsh<span>.dev</span></span>
-    </a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">wsh_dev<small>/ wsh.dev</small></a>
     <nav class="nav" id="primaryNav" aria-label="主导航">
-        <a class="nav-link active" href="index.html" aria-current="page">首页</a>
-        <a class="nav-link" href="projects.html">项目</a>
-        <a class="nav-link" href="blog.html">文章</a>
-        <a class="nav-link" href="about.html">关于</a>
-        <a class="nav-link nav-github" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub</a>
-    </nav>
-    <div class="header-actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换配色主题" title="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg></button>
-      <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</header>
-<div class="nav-backdrop" id="navBackdrop"></div>
-<main id="main">
-  <section class="hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow reveal">WHTZwsh / wsh_dev</p>
-          <h1 class="reveal" style="--delay:.06s">把东西<span class="hl">从零造一遍</span><br>才算真的懂它。</h1>
-          <p class="hero-lead reveal" style="--delay:.12s">我是 <strong>wsh_dev</strong>，一名喜欢往底层钻的全栈开发者。用 Rust 写 3D 物理引擎，用 Python 写函数式语言，在 Android 上同时折腾 OpenGL 与 Vulkan，也做 Web 和工具。<br>这里是我的项目档案，以及折腾过程中的技术笔记。</p>
-          <div class="hero-actions reveal" style="--delay:.18s">
-            <a class="btn btn-primary" href="projects.html">看看项目 <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost" href="blog.html">阅读文章</a>
-            <a class="icon-btn" href="https://github.com/WHTZwsh" target="_blank" rel="noopener" aria-label="访问我的 GitHub 主页" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
-          </div>
-          <div class="hero-stack reveal" style="--delay:.24s">
-            <span class="hero-stack-label">STACK</span>
-            <span class="chip">Rust</span>
-            <span class="chip">Python</span>
-            <span class="chip">Java / Android</span>
-            <span class="chip">OpenGL / Vulkan</span>
-            <span class="chip">JavaScript</span>
-          </div>
-        </div>
-        <div class="hero-visual reveal" style="--delay:.15s">
-          <div class="float-badge badge-a">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <div><strong>Rime Physics Engine</strong><small>Rust · 0 deps · ≈400 KB</small></div>
-          </div>
-          <div class="terminal" aria-hidden="true">
-            <div class="terminal-bar">
-              <span class="dots"><i></i><i></i><i></i></span>
-              <span class="terminal-title">wsh@dev — ~/miniml</span>
-              <span class="terminal-tag">python 3</span>
-            </div>
-            <div class="terminal-body"><div class="t-line"><span class="t-prompt">$</span> python3 miniml.py</div><div class="t-line t-dim">MiniML 0.1 · one file, no dependencies</div><div class="t-line"><span class="t-prompt">&gt;&gt;&gt;</span> <span class="t-pink">let</span> id = <span class="t-cyan">fn</span> x -&gt; x</div><div class="t-line t-cyan">val id : 'a -&gt; 'a = &lt;fun&gt;</div><div class="t-line"><span class="t-prompt">&gt;&gt;&gt;</span> pair (id <span class="t-amber">1</span>) (id <span class="t-amber">true</span>)</div><div class="t-line t-cyan">val it : (int, bool) = (1, true)</div><div class="t-line"><span class="t-prompt">&gt;&gt;&gt;</span> <span class="cursor"></span></div></div>
-          </div>
-          <div class="float-badge badge-b">
-            <span class="badge-dot" aria-hidden="true"></span>
-            <div><strong>Rime Breakout 3D</strong><small>OpenGL ES × Vulkan · Android</small></div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-stats reveal">
-        <div class="stat"><div class="stat-value">4</div><div class="stat-label">个从零实现的开源项目</div></div>
-        <div class="stat"><div class="stat-value">0</div><div class="stat-label">核心第三方依赖</div></div>
-        <div class="stat"><div class="stat-value">400<em>KB</em></div><div class="stat-label">物理引擎核心动态库体积</div></div>
-        <div class="stat"><div class="stat-value">120<em>Hz</em></div><div class="stat-label">物理引擎子步频率</div></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="ticker" aria-hidden="true">
-  <div class="ticker-inner">
-    <div class="ticker-track"><span>Rust · 3D Physics <i></i></span><span>Sequential Impulses <i></i></span><span>OpenGL ES <i></i></span><span>Vulkan 1.0 <i></i></span><span>Hindley–Milner <i></i></span><span>Bytecode VM <i></i></span><span>Single-file Language <i></i></span><span>Vanilla Web <i></i></span><span>Deterministic Simulation <i></i></span></div>
-    <div class="ticker-track"><span>Rust · 3D Physics <i></i></span><span>Sequential Impulses <i></i></span><span>OpenGL ES <i></i></span><span>Vulkan 1.0 <i></i></span><span>Hindley–Milner <i></i></span><span>Bytecode VM <i></i></span><span>Single-file Language <i></i></span><span>Vanilla Web <i></i></span><span>Deterministic Simulation <i></i></span></div>
-  </div>
-</div>
-
-  <section class="section" id="work">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="section-head-copy">
-          <p class="eyebrow">01 / SELECTED WORK</p>
-          <h2>最近在造的东西</h2>
-        </div>
-        <a class="text-link" href="projects.html">全部项目 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="work-grid">
-        <article class="project-card featured reveal">
-          <div class="project-body">
-            <div class="project-top"><span class="project-index">01 — PHYSICS ENGINE</span><span class="badge badge-rust">Rust</span></div>
-            <h3><a href="projects.html#rime-physics">Rime Physics Engine</a></h3>
-            <p class="project-desc">一个<strong>从零实现的跨平台 3D 刚体物理引擎</strong>。核心用 Rust 编写且没有任何第三方依赖，暴露稳定的 C ABI，并提供 C、C++、Python、Java / Android 与 Lua 绑定，单线程确定性运行。</p>
-            <ul class="mini-features">
-              <li>球体 / 长方体碰撞、SAT 与顺序冲量、静 / 动摩擦、热启动、CCD 与距离关节</li>
-              <li>沿 X 轴的 Sweep-and-Prune 宽相，自动休眠与运行时开关、新接触事件</li>
-              <li>0.5.0 经典物理定律套件；0.6.0 射线投射 / 点查询 / 传感器 / 碰撞过滤</li>
-              <li>0.7.0 真实世界物理：12 种材料预设、Stribeck 摩擦、风场 / 马格努斯 / 指数大气、流体粘滞、旋转参考系、弹簧-阻尼关节与固定子步</li>
-              <li>0.7.1 补丁：恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与所有权判定，全语言版本输出同步至 0.7.1</li>
-              <li>0.8.0 动作优化与 5 个新定律：CFL 自适应子步、解析粘性积分、欧拉角动量守恒、伯努利升力、理想气体温度修正、牛顿冷却与斯特藩-玻尔兹曼辐射</li>
-              <li>核心动态库约 400 KB，稳态运行无堆分配</li>
-            </ul>
-            <div class="project-foot">
-              <div class="tag-row"><span class="chip">Rust</span><span class="chip">C ABI</span><span class="chip">JNI</span><span class="chip">MIT</span></div>
-              <a class="project-link" href="projects.html#rime-physics">查看详情 <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-          <div class="project-visual physics-demo">
-            <canvas id="physicsCanvas" aria-hidden="true"></canvas>
-            <span class="visual-caption"><i></i> 实时演示 · 2D 碰撞与冲量（示意）</span>
-          </div>
-        </article>
-
-        <article class="project-card reveal" style="--delay:.06s">
-          <div class="card-media">
-            <img src="assets/img/rime-opengl.png" alt="Rime Breakout 3D 游戏画面：随机彩色砖块、空位、白色球体、青色挡板与网格桌面" width="1600" height="720" loading="lazy">
-            <span class="media-label"><i></i> OpenGL ES / Vulkan</span>
-          </div>
-          <div class="project-body">
-            <div class="project-top"><span class="project-index">02 — ANDROID GAME</span><span class="badge badge-java">Java / Android</span></div>
-            <h3><a href="projects.html#rime-breakout">Rime Breakout 3D</a></h3>
-            <p class="project-desc">基于 Rime 引擎的 Android 3D 打砖块游戏。球在真实重力下滚动，碰撞携带库仑摩擦与角动量；<strong>OpenGL ES 3.0 与 Vulkan 1.0 两套渲染后端</strong>可在设置里即时切换，v5.0 采用官方游戏商标与全密度启动图标，v5.1 修复长时游玩稳定性隐患并把关于与检测更新并入设置左侧列表，v5.2 矢量高清化 logo 并加入帧率显示、帧率上限与渲染清晰度设置及性能优化，v5.3 修复右下角 logo 裁切、积分跳字颜色选项与帧率调节精度，v5.4 修复球偶尔卡住、灵敏度提升至 4.0×、新增 6 色挡板颜色自定义与真实运动模糊残影，v5.5 同步引擎 0.7.1 并重构模组加载器为 API v2（可折叠模组设置、依赖拓扑、JSON 清单、资产与热重载），v5.6 修复设置开关按钮的按压越界灰圈、轨道竖条畸变与瞬间跳位并支持整行点击，v5.7 按原生 Material 3 规范细化开关（开态无描边、thumb 阴影与 40dp 态层、48dp 触摸热区、整行 ripple），v5.8 同步引擎 0.8.0（动作优化器与 5 个新物理定律，140 个 C ABI 入口），提供左右双栏设置（横屏下风格预览不穿模、底部操作栏完整可见，风格预览缩略图四角完整不裁切）、右上角三横杠菜单、右下角顶层常驻不可遮挡且无背景的小尺寸原版 RIME 引擎标识与「灵动视效」动效，三种可切换界面主题（Hyper UI / Clean Material 3 / Inked comic panels）同步 Rime 0.8.0，支持无尽程序化关卡与外部模组。</p>
-            <div class="project-foot">
-              <div class="tag-row"><span class="chip">OpenGL ES</span><span class="chip">Vulkan</span><span class="chip">JNI</span></div>
-              <a class="project-link" href="projects.html#rime-breakout">查看详情 <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="project-card reveal" style="--delay:.12s">
-          <div class="code-visual" aria-hidden="true">
-            <div class="code-visual-bar"><span>miniml.repl</span><span>Hindley–Milner</span></div>
-            <pre><span class="c-p">&gt;&gt;&gt;</span><span class="c-k">let</span> twice = <span class="c-k">fn</span> f -&gt; <span class="c-k">fn</span> x -&gt; f (f x);
-<span class="c-t">val twice : ('a -&gt; 'a) -&gt; 'a -&gt; 'a = &lt;fun&gt;</span>
-<span class="c-p">&gt;&gt;&gt;</span>twice (<span class="c-k">fn</span> n -&gt; n * <span class="c-a">2</span>) <span class="c-a">21</span>;
-<span class="c-t">val it : int = 84</span></pre>
-          </div>
-          <div class="project-body">
-            <div class="project-top"><span class="project-index">03 — LANGUAGE</span><span class="badge badge-python">Python</span></div>
-            <h3><a href="projects.html#miniml">MiniML</a></h3>
-            <p class="project-desc">用一个 Python 文件实现的函数式语言，没有任何第三方依赖。从词法分析、递归下降、<strong>Hindley–Milner 类型推断</strong>一路做到字节码编译与栈式虚拟机。</p>
-            <div class="project-foot">
-              <div class="tag-row"><span class="chip">HM 类型推断</span><span class="chip">字节码 VM</span><span class="chip">TCO</span></div>
-              <a class="project-link" href="projects.html#miniml">查看详情 <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div class="more-work reveal">
-        <div><span class="project-index">ALSO /</span> <strong>WHTZ Minecraft Server Web</strong> — 像素风 Minecraft 服务器页面，原生 HTML / CSS / JS，无构建步骤。</div>
-        <a class="text-link" href="projects.html#minecraft">看看这个项目 <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="writing">
-    <div class="container">
-      <div class="section-head reveal">
-        <div class="section-head-copy">
-          <p class="eyebrow">02 / WRITING</p>
-          <h2>最近写下的笔记</h2>
-          <p>关于物理引擎、编程语言与图形渲染的实践记录，尽量讲清楚“为什么”。</p>
-        </div>
-        <a class="text-link" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="post-list">
-      <a class="post-row reveal" href="posts/rime-physics-engine.html" style="--delay:0.00s">
-        <span class="post-row-index">01</span>
-        <div class="post-row-main">
-          <div class="post-meta"><span class="tag">物理引擎</span><span class="sep"></span><span>2026-12-18</span><span class="sep"></span><span>13 分钟阅读</span></div>
-          <h3>从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么</h3>
-          <p>从积分器、Sweep-and-Prune 到顺序冲量与分裂冲量：拆开 Rime 这个零依赖、单线程确定性的 3D 刚体物理引擎，看看 400 KB 里到底装了什么。</p>
-        </div>
-        <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
-      </a>
-      <a class="post-row reveal" href="posts/miniml.html" style="--delay:0.05s">
-        <span class="post-row-index">02</span>
-        <div class="post-row-main">
-          <div class="post-meta"><span class="tag">语言实现</span><span class="sep"></span><span>2026-12-08</span><span class="sep"></span><span>12 分钟阅读</span></div>
-          <h3>用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</h3>
-          <p>词法分析、递归下降、Hindley–Milner 类型推断、字节码与栈式虚拟机——一个 Python 文件如何串起函数式语言的完整链路。</p>
-        </div>
-        <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
-      </a>
-      <a class="post-row reveal" href="posts/android-dual-renderer.html" style="--delay:0.10s">
-        <span class="post-row-index">03</span>
-        <div class="post-row-main">
-          <div class="post-meta"><span class="tag">图形渲染</span><span class="sep"></span><span>2026-11-26</span><span class="sep"></span><span>10 分钟阅读</span></div>
-          <h3>让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</h3>
-          <p>真实重力下的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 两套后端即时切换：哪些是渲染问题，哪些其实是状态管理问题。</p>
-        </div>
-        <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
-      </a>
-      <a class="post-row reveal" href="posts/why-build-from-scratch.html" style="--delay:0.15s">
-        <span class="post-row-index">04</span>
-        <div class="post-row-main">
-          <div class="post-meta"><span class="tag">随笔</span><span class="sep"></span><span>2026-11-12</span><span class="sep"></span><span>6 分钟阅读</span></div>
-          <h3>为什么我总在重造轮子</h3>
-          <p>从零实现物理引擎、语言和游戏之后，我对“重造轮子”这件事的看法：它不是低效，而是一种理解与掌控的方式。</p>
-        </div>
-        <span class="post-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
-      </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="about">
-    <div class="container">
-      <div class="about-strip reveal">
-        <div class="profile-card">
-          <div class="avatar-wrap"><img src="assets/img/avatar.png" alt="wsh_dev 的 GitHub 头像" width="400" height="400" loading="lazy"></div>
-          <div>
-            <div class="profile-name">wsh_dev</div>
-            <div class="profile-handle">@WHTZwsh · GitHub</div>
-            <div class="profile-status"><i></i>正在折腾下一个轮子</div>
-          </div>
-        </div>
-        <div class="about-copy">
-          <p class="eyebrow">03 / ABOUT</p>
-          <h2>喜欢把黑盒拆开，再亲手拼回去。</h2>
-          <p>我相信理解一件事最可靠的方式，就是把它重新实现一遍。所以这里既有 <strong>Rust 物理引擎</strong>，也有 <strong>单文件函数式语言</strong>，还有一个同时支持 OpenGL 与 Vulkan 的 Android 游戏。它们不一定立刻有用，但每一个都让我离“知道它为什么能跑”更近一步。</p>
-          <div class="about-tags">
-            <span class="chip">Rust / C / C++</span>
-            <span class="chip">Python</span>
-            <span class="chip">Java / Android</span>
-            <span class="chip">OpenGL ES / Vulkan</span>
-            <span class="chip">JavaScript</span>
-          </div>
-          <a class="text-link" href="about.html">更多关于我 <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-cta reveal">
-      <div>
-        <p class="eyebrow">LET'S TALK</p>
-        <h2>有个有趣的问题？<br>或者你也在<span>造什么轮子</span>？</h2>
-      </div>
-      <div class="footer-actions">
-        <a class="btn btn-primary" href="https://github.com/WHTZwsh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> 在 GitHub 找到我</a>
-        <a class="btn btn-ghost" href="projects.html">看看项目</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <a class="brand footer-brand" href="index.html" aria-label="wsh.dev 首页">
-        <span class="brand-mark" aria-hidden="true">w</span>
-        <span class="brand-text">wsh<span>.dev</span></span>
-      </a>
-      <nav class="footer-nav" aria-label="页脚导航">
-        <a href="index.html">首页</a>
+        <a href="index.html" class="active" aria-current="page">首页</a>
         <a href="projects.html">项目</a>
         <a href="blog.html">文章</a>
         <a href="about.html">关于</a>
         <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <p class="footer-note">© <span data-year>2026</span> wsh_dev · 用 HTML、CSS 与 JavaScript 手写 · 托管于 GitHub Pages</p>
-    </div>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="intro">
+  <h1>自己写的东西，和写的时候记下的笔记</h1>
+  <p>我是 wsh_dev（GitHub：<a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">@WHTZwsh</a>）。主要写 Rust、Python 和 Android，平时折腾物理仿真、编程语言实现和图形渲染。这个站是手写的静态 HTML，没有框架，也没有构建步骤。</p>
+</section>
+
+<section class="section">
+  <h2 class="section-title">最近</h2>
+  <ul class="log-list">
+    <li><span class="date">2027-01-01</span><p>引擎 <strong>0.8.0</strong> 和游戏 <strong>v5.8</strong> 发布。给移动刚体加了动作优化器（CFL 自适应子步、解析粘性积分、动能感知休眠、速度守卫），补上欧拉角动量守恒、伯努利升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射五条定律，C ABI 到 140 个函数；游戏的 Java 绑定与 Android 双 ABI 原生库同步。<a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0">引擎 Release</a> · <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8">游戏 Release</a></p></li>
+    <li><span class="date">2026-12-30</span><p>修游戏设置开关在按压态与切换动画里的越界灰圈、轨道竖条和瞬间跳位，按 Material 3 规范统一态层、thumb 阴影与 48dp 触摸热区，发布 <strong>v5.6 / v5.7</strong>。</p></li>
+    <li><span class="date">2026-12-24</span><p>模组加载器重写到 API v2：清单支持 KV / JSON，做依赖拓扑排序、冲突与循环检测、assets 打包、热重载与卸载；设置里的模组分区改成可折叠卡片，发布 <strong>v5.5</strong>。</p></li>
+    <li><span class="date">2026-12-18</span><p>写完 <a href="posts/rime-physics-engine.html">《从零写一个 3D 物理引擎》</a>，把子步顺序、顺序冲量与跨语言 ABI 的取舍整理成一篇笔记。</p></li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 class="section-title">项目</h2>
+  <ul class="entry-list">
+    <li><div class="entry-head"><h3><a href="projects.html#rime-physics">Rime Physics Engine</a></h3><span class="meta">0.8.0 · Rust · MIT</span></div><p>零第三方依赖的 3D 刚体引擎，一份 C ABI 供 Rust / C / C++ / Python / Java / Lua 调用，63 项回归测试。</p></li>
+    <li><div class="entry-head"><h3><a href="projects.html#rime-breakout">Rime Breakout 3D</a></h3><span class="meta">v5.8 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，带三套界面主题与模组 API v2。</p></li>
+    <li><div class="entry-head"><h3><a href="projects.html#miniml">MiniML</a></h3><span class="meta">Python 3 · 单文件</span></div><p>一个 Python 文件里的函数式语言：Hindley–Milner 类型推断、ADT、模式匹配、字节码 VM 与尾调用优化，147 项断言。</p></li>
+    <li><div class="entry-head"><h3><a href="projects.html#whtzminecraftserver">WHTZ Minecraft Server Web</a></h3><span class="meta">HTML / CSS / JS</span></div><p>像素风的 Minecraft 服务器入口页，包含添加服务器弹窗、地址复制与状态栏，直接打开 HTML 即可使用。</p></li>
+    <li><div class="entry-head"><h3><a href="projects.html#site">本站</a></h3><span class="meta">静态 HTML</span></div><p>这个博客本身，纯 HTML / CSS / JavaScript，深浅主题切换与代码复制由不到 100 行脚本完成。</p></li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 class="section-title">笔记</h2>
+  <ul class="post-list">
+    <li><div class="post-line"><span class="date">2026-12-18</span><h3><a href="posts/rime-physics-engine.html">从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么</a></h3></div><p>积分器、Sweep-and-Prune、顺序冲量与分裂冲量，以及为什么要维护一份稳定的 C ABI。</p></li>
+    <li><div class="post-line"><span class="date">2026-12-08</span><h3><a href="posts/miniml.html">用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</a></h3></div><p>从词法分析到类型推断再到字节码虚拟机，把一条完整的编译器链路压进一个文件。</p></li>
+    <li><div class="post-line"><span class="date">2026-11-26</span><h3><a href="posts/android-dual-renderer.html">让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</a></h3></div><p>两套渲染后端即时切换，最麻烦的地方其实不是渲染，而是状态管理。</p></li>
+    <li><div class="post-line"><span class="date">2026-11-12</span><h3><a href="posts/why-build-from-scratch.html">为什么我总在重造轮子</a></h3></div><p>「会用」和「知道为什么」之间的差距，以及约束如何逼出设计。</p></li>
+  </ul>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 手写静态页面，托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="index.html">首页</a>
+      <a href="projects.html">项目</a>
+      <a href="blog.html">文章</a>
+      <a href="about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
   </div>
 </footer>
 <script src="assets/js/main.js"></script>

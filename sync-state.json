@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "site": "https://whtzwsh.github.io/",
-  "last_checked": "2026-12-30",
+  "last_checked": "2027-01-01",
   "note": "每周同步时先读取本文件，再与各 GitHub 公开仓库的 Release、README 与截图比对；不包含任何凭据。",
   "automation": {
     "name": "Rime 引擎周更与游戏同步",
@@ -41,20 +41,20 @@
     },
     "rime-breakout-3d": {
       "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
-      "version": "4.10",
-      "version_code": 32,
-      "release": "v4.10",
+      "version": "4.11",
+      "version_code": 33,
+      "release": "v4.11",
       "engine": "0.6.0",
-      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.10/RimeBreakout3D.apk",
-      "apk_sha256": "2a13e404c3f42651b829fd5b02210ab50dc2b4a6ab6fe7b6de2ef843e86e853e",
-      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.10/RimeBreakout3D-v4.10-source.zip",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.11/RimeBreakout3D.apk",
+      "apk_sha256": "e55d057f3770f74f823c3a63fd0dabc24a67302cce5a6da1d50da82836d89215",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v4.11/RimeBreakout3D-v4.11-source.zip",
       "screenshots": {
         "assets/img/rime-opengl.png": "2ac2a3dfa477967aba574f89cddd22e7f94594bc8cf7e19219ea29771f93ac3e",
         "assets/img/rime-vulkan.png": "39b2c48908052927e3ad56ca63337fda84138035a847020b1784f86b1806ad53"
       },
-      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.10",
+      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v4.11",
       "apk_bytes": 2065744,
-      "source_zip_bytes": 735376
+      "source_zip_bytes": 736796
     },
     "miniml": {
       "repo": "https://github.com/WHTZwsh/miniml",

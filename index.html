@@ -124,6 +124,7 @@
               <li>0.5.0 经典物理定律套件；0.6.0 射线投射 / 点查询 / 传感器 / 碰撞过滤</li>
               <li>0.7.0 真实世界物理：12 种材料预设、Stribeck 摩擦、风场 / 马格努斯 / 指数大气、流体粘滞、旋转参考系、弹簧-阻尼关节与固定子步</li>
               <li>0.7.1 补丁：恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与所有权判定，全语言版本输出同步至 0.7.1</li>
+              <li>0.8.0 动作优化与 5 个新定律：CFL 自适应子步、解析粘性积分、欧拉角动量守恒、伯努利升力、理想气体温度修正、牛顿冷却与斯特藩-玻尔兹曼辐射</li>
               <li>核心动态库约 400 KB，稳态运行无堆分配</li>
             </ul>
             <div class="project-foot">
@@ -145,7 +146,7 @@
           <div class="project-body">
             <div class="project-top"><span class="project-index">02 — ANDROID GAME</span><span class="badge badge-java">Java / Android</span></div>
             <h3><a href="projects.html#rime-breakout">Rime Breakout 3D</a></h3>
-            <p class="project-desc">基于 Rime 引擎的 Android 3D 打砖块游戏。球在真实重力下滚动，碰撞携带库仑摩擦与角动量；<strong>OpenGL ES 3.0 与 Vulkan 1.0 两套渲染后端</strong>可在设置里即时切换，v5.0 采用官方游戏商标与全密度启动图标，v5.1 修复长时游玩稳定性隐患并把关于与检测更新并入设置左侧列表，v5.2 矢量高清化 logo 并加入帧率显示、帧率上限与渲染清晰度设置及性能优化，v5.3 修复右下角 logo 裁切、积分跳字颜色选项与帧率调节精度，v5.4 修复球偶尔卡住、灵敏度提升至 4.0×、新增 6 色挡板颜色自定义与真实运动模糊残影，v5.5 同步引擎 0.7.1 并重构模组加载器为 API v2（可折叠模组设置、依赖拓扑、JSON 清单、资产与热重载），v5.6 修复设置开关按钮的按压越界灰圈、轨道竖条畸变与瞬间跳位并支持整行点击，v5.7 按原生 Material 3 规范细化开关（开态无描边、thumb 阴影与 40dp 态层、48dp 触摸热区、整行 ripple），提供左右双栏设置（横屏下风格预览不穿模、底部操作栏完整可见，风格预览缩略图四角完整不裁切）、右上角三横杠菜单、右下角顶层常驻不可遮挡且无背景的小尺寸原版 RIME 引擎标识与「灵动视效」动效，三种可切换界面主题（Hyper UI / Clean Material 3 / Inked comic panels）同步 Rime 0.7.1，支持无尽程序化关卡与外部模组。</p>
+            <p class="project-desc">基于 Rime 引擎的 Android 3D 打砖块游戏。球在真实重力下滚动，碰撞携带库仑摩擦与角动量；<strong>OpenGL ES 3.0 与 Vulkan 1.0 两套渲染后端</strong>可在设置里即时切换，v5.0 采用官方游戏商标与全密度启动图标，v5.1 修复长时游玩稳定性隐患并把关于与检测更新并入设置左侧列表，v5.2 矢量高清化 logo 并加入帧率显示、帧率上限与渲染清晰度设置及性能优化，v5.3 修复右下角 logo 裁切、积分跳字颜色选项与帧率调节精度，v5.4 修复球偶尔卡住、灵敏度提升至 4.0×、新增 6 色挡板颜色自定义与真实运动模糊残影，v5.5 同步引擎 0.7.1 并重构模组加载器为 API v2（可折叠模组设置、依赖拓扑、JSON 清单、资产与热重载），v5.6 修复设置开关按钮的按压越界灰圈、轨道竖条畸变与瞬间跳位并支持整行点击，v5.7 按原生 Material 3 规范细化开关（开态无描边、thumb 阴影与 40dp 态层、48dp 触摸热区、整行 ripple），v5.8 同步引擎 0.8.0（动作优化器与 5 个新物理定律，140 个 C ABI 入口），提供左右双栏设置（横屏下风格预览不穿模、底部操作栏完整可见，风格预览缩略图四角完整不裁切）、右上角三横杠菜单、右下角顶层常驻不可遮挡且无背景的小尺寸原版 RIME 引擎标识与「灵动视效」动效，三种可切换界面主题（Hyper UI / Clean Material 3 / Inked comic panels）同步 Rime 0.8.0，支持无尽程序化关卡与外部模组。</p>
             <div class="project-foot">
               <div class="tag-row"><span class="chip">OpenGL ES</span><span class="chip">Vulkan</span><span class="chip">JNI</span></div>
               <a class="project-link" href="projects.html#rime-breakout">查看详情 <span aria-hidden="true">→</span></a>

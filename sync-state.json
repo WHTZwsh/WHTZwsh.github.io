@@ -11,8 +11,8 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "0.7.1",
-      "release": "v0.7.1",
+      "version": "0.8.0",
+      "release": "v0.8.0",
       "bindings": [
         "Rust",
         "C",
@@ -21,11 +21,11 @@
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.7.1",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.7.1/rime-physics-engine-0.7.1-source.zip",
-      "source_zip_bytes": 106065,
-      "source_zip_sha256": "8cc535532448c7dd814495cdf2440617c452437e6f5cdf308a4ea97c8a32a18c",
-      "tests": 53,
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.8.0/rime-physics-engine-0.8.0-source.zip",
+      "source_zip_bytes": 126503,
+      "source_zip_sha256": "01a25fb433f4b6a4bfa0dfdfb916f4ca399e2d1fcf946fcfebbbc684c48b9235",
+      "tests": 63,
       "features": [
         "warm starting",
         "CCD",
@@ -47,25 +47,31 @@
         "fluid flow, viscosity and added mass",
         "rotating frame Coriolis and centrifugal forces",
         "spring-damper joints",
-        "fixed substeps"
+        "fixed substeps",
+        "motion optimizer (CFL substeps, analytic viscous integration, implicit quadratic drag, energy-aware sleep, speed guard)",
+        "Euler rigid-body rotation and angular momentum conservation",
+        "Bernoulli pressure gradient lift",
+        "ideal gas temperature-corrected air density",
+        "Newton cooling law",
+        "Stefan-Boltzmann thermal radiation"
       ]
     },
     "rime-breakout-3d": {
       "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
-      "version": "5.7",
-      "version_code": 42,
-      "release": "v5.7",
-      "engine": "0.7.1",
-      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.7/RimeBreakout3D.apk",
-      "apk_sha256": "5b0fc624caee8b482f0cd0015b36f8f32d411908561b6aef6ff1757cd333a8a8",
-      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.7/RimeBreakout3D-v5.7-source.zip",
+      "version": "5.8",
+      "version_code": 43,
+      "release": "v5.8",
+      "engine": "0.8.0",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D.apk",
+      "apk_sha256": "8ea787df93b7a12463ed04298064b6c6527971bcea4f6eab14eb8519fe90baae",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.8/RimeBreakout3D-v5.8-source.zip",
       "screenshots": {
         "assets/img/rime-opengl.png": "2ac2a3dfa477967aba574f89cddd22e7f94594bc8cf7e19219ea29771f93ac3e",
         "assets/img/rime-vulkan.png": "39b2c48908052927e3ad56ca63337fda84138035a847020b1784f86b1806ad53"
       },
-      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.7",
-      "apk_bytes": 2135922,
-      "source_zip_bytes": 819850
+      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8",
+      "apk_bytes": 2164594,
+      "source_zip_bytes": 821330
     },
     "miniml": {
       "repo": "https://github.com/WHTZwsh/miniml",

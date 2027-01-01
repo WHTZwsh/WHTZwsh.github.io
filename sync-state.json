@@ -11,19 +11,21 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "0.6.0",
-      "release": "v0.6.0",
+      "version": "0.7.0",
+      "release": "v0.7.0",
       "bindings": [
+        "Rust",
         "C",
         "C++",
         "Python",
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.6.0",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.6.0/rime-physics-engine-0.6.0-source.zip",
-      "source_zip_bytes": 84084,
-      "tests": 43,
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.7.0",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.7.0/rime-physics-engine-0.7.0-source.zip",
+      "source_zip_bytes": 105572,
+      "source_zip_sha256": "c22654c5dfd4a124fea69580210c41814bd79bcb2419d15de7020cb0cb2177f5",
+      "tests": 53,
       "features": [
         "warm starting",
         "CCD",
@@ -36,7 +38,16 @@
         "Archimedes buoyancy",
         "raycast and point query",
         "sensor bodies",
-        "collision filters"
+        "collision filters",
+        "12 material presets",
+        "plastic impact threshold and restitution decay",
+        "Stribeck friction curve",
+        "wind, air viscosity and exponential atmosphere",
+        "Magnus effect",
+        "fluid flow, viscosity and added mass",
+        "rotating frame Coriolis and centrifugal forces",
+        "spring-damper joints",
+        "fixed substeps"
       ]
     },
     "rime-breakout-3d": {

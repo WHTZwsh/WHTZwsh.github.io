@@ -43,6 +43,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-01（七）**：Rime Breakout 3D **v4.9**（versionCode 31）右下角常驻标识换为资料库原版 `rime-logo-dark.svg`（RIME 图形 +「RIME」+「PHYSICS ENGINE」），改以独立顶层面板窗口挂载，层级高于 Activity、全部应用内 Dialog 及其变暗遮罩，常驻不可遮挡、不可关闭、触摸穿透；UI 自动化测试扩充至 17 项；APK / 源码归档链接、大小与 SHA-256 更新为 v4.9。
 - **2027-01-01（六）**：Rime Breakout 3D **v4.8**（versionCode 30）设置界面改为左右双栏（左侧分类列表 + 右侧选项内容），并在右下角常驻显示引擎 logo +「RIME / 霜砖 · BREAKOUT」字样（无关闭入口、触摸穿透、不受主题与动效影响）；UI 自动化测试扩充至 16 项；APK / 源码归档链接、大小与 SHA-256 更新为 v4.8。
 - **2027-01-01（五）**：Rime Breakout 3D **v4.7**（versionCode 29）修复 UI 与灵动视效的 8 类缺陷——重写 `ui/Motion.java` 动画生命周期（限幅、取消/结束/detach 强制归位、不抢占 `setOnTouchListener`、HUD 脉冲 240ms 节流），主题连点改为无延迟轻量过渡并合并重建请求，三横杠菜单按下改为提亮；新增 5 项动效回归测试（合计 12 项）；APK / 源码归档链接、大小与 SHA-256 更新为 v4.7。
 - **2027-01-01（四）**：Rime Breakout 3D **v4.6**（versionCode 28）将设置入口改为右上角纯三横杠菜单（无背景 / 圆底），「外观与显示」新增「灵动视效 / Lively motion」开关（默认关、持久化），开启后统一启用弹性按压、卡片交错入场、对话框弹性弹出、Switch 过冲过渡与 HUD / 跳字脉冲；APK / 源码归档链接、大小与 SHA-256 更新为 v4.6。

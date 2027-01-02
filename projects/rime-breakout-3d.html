@@ -41,7 +41,7 @@
 <section class="page-head">
   <p class="back"><a href="../projects.html">← 全部项目</a></p>
   <h1>Rime Breakout 3D</h1>
-  <p class="meta">v6.6 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
+  <p class="meta">v6.6.1 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
 </section>
 
 <section class="project">
@@ -66,12 +66,13 @@
   </div>
   <p class="meta">两张图用来核对构图、配色与两套后端的输出一致性；真机画面还包含 HUD、右上角菜单和模组绘制的场景表面。</p>
   <div class="links">
-    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.6/RimeBreakout3D.apk">下载 APK v6.6</a>
-    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.6">Release v6.6</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.6.1/RimeBreakout3D.apk">下载 APK v6.6.1</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.6.1">Release v6.6.1</a>
     <a href="../posts/android-dual-renderer.html">双渲染后端实现</a>
     <a href="rime-physics-engine.html">它用的物理引擎</a>
   </div>
   <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">v6.6.1</span><span>修复设置界面胶囊背景错位与切换分类滚动残留；APK versionCode 55。</span></li>
 <li><span class="tag">v6.6</span><span>UI 流畅化与界面插帧、独立「模型」设置分类、反光强度滑条（0%–200%）；APK versionCode 54。</span></li>
 <li><span class="tag">v6.5</span><span>新增抗锯齿开关与强度滑条（2× / 4× / 8× MSAA，默认 4×）；GLES 3.0 用多重采样 FBO + blit 解析，Vulkan 1.0 用多重采样附件与子通道 resolve，按设备采样能力自动回退；APK versionCode 53。</span></li>
 <li><span class="tag">v6.4</span><span>新增滑块长度（挡板半宽 0.55–1.55，默认 0.95）与发光强度（0%–200%，默认 100%）调节；挡板碰撞盒 / 活动范围 / 残影与关卡重载实时联动，场景尾槽扩到 4084 个 float 并驱动 GLES 与 Vulkan；新增 <code>v64_tests</code> 4 项回归（Rust 32 项），APK versionCode 52。</span></li>

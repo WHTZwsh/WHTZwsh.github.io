@@ -46,6 +46,7 @@
 <section class="section">
   <h2 class="section-title">最近</h2>
   <ul class="log-list">
+    <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.4</strong> 发布。「操控」设置新增滑块长度滑条（半宽 0.55–1.55，默认 0.95），改挡板会同步运动学刚体碰撞盒、活动范围、残影宽度与关卡重载；「画面」设置新增发光强度滑条（0%–200%，默认 100%），GLES 与 Vulkan 的点光源和自发光随之连续缩放；场景打包扩到 4084 个 float，新增 4 项 Rust 回归（全量 32 项）。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.4">Release v6.4</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.3</strong> 发布。应用图标换成自适应矢量图标，球体改为按位移积分的物理滚转；Vulkan 换用 FIFO 呈现并修复交换链每帧重建，消除卡顿与抽帧；设置新增「插帧」开关，60Hz 固定步长模拟配合渲染插值把画面补到显示刷新率；新增 2 项 Rust 回归（全量 28 项）。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.3">Release v6.3</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.2</strong> 发布。修掉三处球体手感问题——锁死球的高度不再被撞飞、清除角速度让球发射后不再自转、侧撞救援改为只改速度不搬位置所以不再瞬移；同时适配 120FPS：帧率设置新增 120 档，按屏幕刷新率申请高刷模式并收缩帧槽容差，新增 4 项 Rust 回归（全量 25 项）。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.2">Release v6.2</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.1</strong> 发布。同步 Rime Physics Engine 1.1.0：Java 绑定、双 ABI 原生库与 <code>CURRENT_ENGINE</code> 全部更新，开启 CCD 后高速球对三角网格地面、凸包与复合体目标都不再隧穿，新增 2 项 Rust 回归（全量 21 项）。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.1">Release v6.1</a> · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.1.0">引擎 v1.1.0</a></p></li>
@@ -69,7 +70,7 @@
   <h2 class="section-title">项目</h2>
   <ul class="entry-list">
     <li><div class="entry-head"><h3><a href="projects/rime-physics-engine.html">Rime Physics Engine</a></h3><span class="meta">1.1.0 · Rust · MIT</span></div><p>零第三方依赖的 3D 刚体引擎，一份 C ABI 供 Rust / C / C++ / Python / Java / Lua 调用，128 项回归测试，全形状族 CCD。</p></li>
-    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v6.3 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，10 种球体形状都是真实物理形状，接入引擎 1.1.0 的网格地面、全形状族 CCD、并行、快照与调试线框；球体恒高并物理滚转，自适应矢量图标，支持 120FPS 与内置插帧，带三套界面主题、模组 API v2 与 40+ 引擎脚本接口。</p></li>
+    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v6.4 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，10 种球体形状都是真实物理形状，接入引擎 1.1.0 的网格地面、全形状族 CCD、并行、快照与调试线框；球体恒高并物理滚转，自适应矢量图标，支持 120FPS 与内置插帧，挡板长度与发光强度可调，带三套界面主题、模组 API v2 与 40+ 引擎脚本接口。</p></li>
     <li><div class="entry-head"><h3><a href="projects/miniml.html">MiniML</a></h3><span class="meta">Python 3 · 单文件</span></div><p>一个 Python 文件里的函数式语言：Hindley–Milner 类型推断、ADT、模式匹配、字节码 VM 与尾调用优化，147 项断言。</p></li>
     <li><div class="entry-head"><h3><a href="projects/whtzminecraftserver.html">WHTZ Minecraft Server Web</a></h3><span class="meta">HTML / CSS / JS</span></div><p>纯前端的 Minecraft 服务器入口页，包含添加服务器弹窗、地址复制与状态栏，直接打开 HTML 即可使用。</p></li>
     <li><div class="entry-head"><h3><a href="projects/site.html">本站</a></h3><span class="meta">静态 HTML</span></div><p>这个博客本身，纯 HTML / CSS / JavaScript，深浅主题切换与代码复制由一份 121 行脚本完成。</p></li>

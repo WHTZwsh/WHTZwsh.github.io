@@ -77,9 +77,9 @@
   <img src="../assets/img/rime-vulkan.png" alt="Rime Breakout 3D 的 Vulkan 渲染路径预览，画面构图与 OpenGL 版本一致" width="1600" height="720" loading="lazy">
   <figcaption>Vulkan 1.0 渲染路径 · 离屏软件渲染器（Mesa lavapipe）</figcaption>
 </figure>
-<p>游戏里的模型全部程序化生成：立方体砖块、球体（v5.11 起可选立方体、八面体与圆环外观）、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
-<p>游戏内也做了「检查新版本」：启动时静默请求 GitHub Release，在设置左侧的「关于」分区也能手动检测；API 限流时会回退到网页解析。最新一次同步是 v5.11：「操控」设置新增球体外观（形状 / 颜色 / 大小），大小变化会同步物理球体并保留关卡进度，GLES 与 Vulkan 两端同步渲染；此前 v5.10 默认图标改为亮色、关于页文案随当前语言显示并新增「跟随系统」，v5.9 加入深色 / 浅色图标切换，v5.8 把引擎升到 0.8.0 并更新了双 ABI 原生库与 Java 绑定。目前 Robolectric 53 项测试全部通过；更早的界面与稳定性修复记在 <a href="../projects/rime-breakout-3d.html">项目页</a> 的版本记录里。</p>
-<p>APK（Android 7.0+，arm64-v8a / x86_64，约 2.14 MB）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.11" target="_blank" rel="noopener">GitHub Releases · v5.11</a>。</p>
+<p>游戏里的模型全部程序化生成：立方体砖块、球体（v5.11 起可选多种形状，v5.12 扩到 10 种：球体、立方体、八面体、圆环、圆柱体、圆锥体、胶囊体、星形、二十面体与钻石）、桌面网格、圆盘软阴影；着色器负责网格地面、背景渐变、聚光与边缘光；砖块击碎时会生成粒子。没有外部美术资源，好处是包体小、两套后端能共享同一份逻辑，坏处是……一切都得自己调。</p>
+<p>游戏内也做了「检查新版本」：启动时静默请求 GitHub Release，在设置左侧的「关于」分区也能手动检测；API 限流时会回退到网页解析。最新一次同步是 v5.12：球体形状从 4 种扩展到 10 种，新增圆柱体、圆锥体、胶囊体、星形（星形八面体）、正二十面体与钻石（双锥），GLES 与 Vulkan 两端各自补上程序化网格；v5.11 起「操控」设置加入球体外观（形状 / 颜色 / 大小），大小变化会同步物理球体并保留关卡进度；再往前的 v5.10 默认图标改为亮色、关于页文案随当前语言显示并新增「跟随系统」，v5.9 加入深色 / 浅色图标切换，v5.8 把引擎升到 0.8.0 并更新了双 ABI 原生库与 Java 绑定。目前 Robolectric 58 项测试全部通过；更早的界面与稳定性修复记在 <a href="../projects/rime-breakout-3d.html">项目页</a> 的版本记录里。</p>
+<p>APK（Android 7.0+，arm64-v8a / x86_64，约 2.15 MB）与源码归档都在 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.12" target="_blank" rel="noopener">GitHub Releases · v5.12</a>。</p>
   </div>
   <div class="article-foot">写于 2026-11-26。<a href="../blog.html">← 回到全部笔记</a></div>
 </article>

@@ -11,8 +11,8 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "1.0.0",
-      "release": "v1.0.0",
+      "version": "1.0.1",
+      "release": "v1.0.1",
       "bindings": [
         "Rust",
         "C",
@@ -21,11 +21,11 @@
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.0.0",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v1.0.0/rime-physics-engine-v1.0.0-source.zip",
-      "source_zip_bytes": 226963,
-      "source_zip_sha256": "0fbfb87cf2b8b6e5dea17ba082c67abaf6c7ca6660793214d35f72193ebf6bbc",
-      "tests": 121,
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.0.1",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v1.0.1/rime-physics-engine-v1.0.1-source.zip",
+      "source_zip_bytes": 228265,
+      "source_zip_sha256": "c3c8785cb24cc2230f6e2b467945be476914870efd925f6530341cb036e59706",
+      "tests": 122,
       "features": [
         "warm starting",
         "CCD",
@@ -60,25 +60,27 @@
         "hinge and slider joints with limits and motors",
         "deterministic contact-island parallel solver",
         "snapshot v4 with shape assets",
-        "debug line wireframe output and world rebase"
+        "debug line wireframe output and world rebase",
+        "compound vs triangle-mesh collision fix (compound narrow-phase routing)"
       ]
     },
     "rime-breakout-3d": {
       "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
-      "version": "5.12",
-      "version_code": 47,
-      "release": "v5.12",
-      "engine": "0.8.0",
-      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.12/RimeBreakout3D.apk",
-      "apk_sha256": "472bc1ad89678ef096d4435a1932dd703f5f5882865f5b6598cbceb4abddbfc9",
-      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.12/RimeBreakout3D-v5.12-source.zip",
+      "version": "6.0",
+      "version_code": 48,
+      "release": "v6.0",
+      "engine": "1.0.1",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.0/RimeBreakout3D.apk",
+      "apk_sha256": "c192a1cfc234be1060af9852cf83972ddcf66507ec0bf606db0dc9dab521f3db",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.0/RimeBreakout3D-v6.0-source.zip",
       "screenshots": {
         "assets/img/rime-opengl.png": "2ac2a3dfa477967aba574f89cddd22e7f94594bc8cf7e19219ea29771f93ac3e",
         "assets/img/rime-vulkan.png": "39b2c48908052927e3ad56ca63337fda84138035a847020b1784f86b1806ad53"
       },
-      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.12",
-      "apk_bytes": 2251477,
-      "source_zip_bytes": 926570
+      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.0",
+      "apk_bytes": 2947797,
+      "source_zip_bytes": 948184,
+      "source_zip_sha256": "65bdc12eb0f5b383b5566e6c7c46b9afdb9383b7cc033473bb805cbf159114e5"
     },
     "miniml": {
       "repo": "https://github.com/WHTZwsh/miniml",

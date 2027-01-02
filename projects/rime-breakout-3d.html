@@ -41,14 +41,14 @@
 <section class="page-head">
   <p class="back"><a href="../projects.html">← 全部项目</a></p>
   <h1>Rime Breakout 3D</h1>
-  <p class="meta">v5.9 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
+  <p class="meta">v5.10 · Android 7.0+（arm64-v8a / x86_64）· <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d">GitHub</a></p>
 </section>
 
 <section class="project">
   <p>一个用来给 Rime 引擎找问题的 Android 3D 打砖块。球、挡板和砖块都交给引擎按 120 Hz 子步求碰撞，重力是 <code>(0, −9.81, 0) m/s²</code>，球撞到砖和挡板时带摩擦与角动量传递。玩法保持简单：3 条命，砖块 1–3 点耐久，每关随机留几个空位，关卡按 8 种图案母版程序化生成。</p>
   <p>游戏状态在 Rust 里（<code>core-rs/src/core.rs</code>），<code>GameCore</code> 直接持有一个 <code>Box&lt;World&gt;</code>，连分数、生命、跳字、关卡随机数生成器和墙角停滞救援都放在这一侧；Java 层只管界面和渲染。这么分是因为早期逐次跨 JNI 操作刚体既啰嗦又容易把 UI 线程和渲染线程搅到一起，后来把所有 native Session 调用收敛到渲染线程，长时游玩的闪退也跟着消失了。</p>
   <p>渲染同时有 OpenGL ES 3.0 和 Vulkan 1.0 两套后端，设置里可以带着当前关卡和分数即时切换，Vulkan 初始化失败时退回 GLES。界面提供 Hyper UI、Clean Material 3 和 Inked comic panels 三套风格、五种主题色，设置面板是左右双栏，右下角常驻原版 RIME 引擎矢量标识；画面设置里能调帧率上限和四档渲染清晰度。</p>
-  <p>模组系统从 v5.5 起换到 API v2，清单支持 KV 与 JSON，加载器做依赖拓扑排序、冲突和循环检测、资源装载、热重载与卸载，仓库里不再内置示例模组。v5.8 把 Java 绑定和双 ABI 原生库同步到引擎 0.8.0 的 140 个 C ABI 入口，模组清单里的 <code>CURRENT_ENGINE</code> 也一起更新。v5.9 在「外观与显示」加入「应用图标」选项：深色与浅色两套图标各生成 5 档密度 mipmap，切换时由 <code>MainActivity</code> 通过 <code>setComponentEnabledSetting</code> 启用对应的 <code>activity-alias</code> 并记住选择，默认深色。</p>
+  <p>模组系统从 v5.5 起换到 API v2，清单支持 KV 与 JSON，加载器做依赖拓扑排序、冲突和循环检测、资源装载、热重载与卸载，仓库里不再内置示例模组。v5.8 把 Java 绑定和双 ABI 原生库同步到引擎 0.8.0 的 140 个 C ABI 入口，模组清单里的 <code>CURRENT_ENGINE</code> 也一起更新。v5.9 在「外观与显示」加入「应用图标」选项：深色与浅色两套图标各生成 5 档密度 mipmap，切换时由 <code>MainActivity</code> 通过 <code>setComponentEnabledSetting</code> 启用对应的 <code>activity-alias</code> 并记住选择（v5.10 起默认亮色，选项亮色在前）；关于页文案重写为分段结构并按当前语言显示，语言设置增加「跟随系统」（按系统 Locale 解析并兼容旧选择）。</p>
   <div class="shots">
     <div class="shot-tabs" role="tablist" aria-label="渲染后端截图">
       <button type="button" class="active" data-target="shot-gl" aria-selected="true">OpenGL ES 3.0</button>
@@ -65,12 +65,13 @@
   </div>
   <p class="meta">两张图用来核对构图、配色与两套后端的输出一致性；真机画面还包含 HUD、右上角菜单和模组绘制的场景表面。</p>
   <div class="links">
-    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.9/RimeBreakout3D.apk">下载 APK v5.9</a>
-    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.9">Release v5.9</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v5.10/RimeBreakout3D.apk">下载 APK v5.10</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.10">Release v5.10</a>
     <a href="../posts/android-dual-renderer.html">双渲染后端实现</a>
     <a href="rime-physics-engine.html">它用的物理引擎</a>
   </div>
   <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">v5.10</span><span>默认图标改为亮色，关于页文案分段并按当前语言显示，语言设置新增「跟随系统」。</span></li>
 <li><span class="tag">v5.9</span><span>设置「外观与显示」新增深色 / 浅色应用图标切换，通过 activity-alias 与首选项持久化。</span></li>
 <li><span class="tag">v5.8</span><span>同步引擎 0.8.0，Java 绑定与双 ABI 原生库升级到 140 个 C ABI 入口。</span></li>
 <li><span class="tag">v5.7</span><span>按 Material 3 规范细化开关：开态无描边、thumb 阴影、40dp 态层、48dp 热区、整行 ripple。</span></li>

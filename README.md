@@ -12,7 +12,7 @@
 ├── blog.html               文章列表（支持标签筛选）
 ├── about.html              关于
 ├── 404.html                404 页面
-├── posts/                  4 篇技术文章
+├── posts/                  5 篇技术文章
 ├── assets/
 │   ├── css/style.css       全部样式（深色 / 浅色主题）
 │   ├── js/main.js          主题、导航、代码复制、标签筛选与截图切换
@@ -44,6 +44,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-02（十七续）**：新增文章 <a href="posts/rime-mod-loader.html">《从零写一个模组加载器：清单、解释器与事件总线》</a>——拆解《Rime Breakout 3D》模组运行时（约 4,900 行纯 Java）：`mod.txt` / `mod.json` 双格式清单与校验、`mod.js` 树遍历解释器与 20,000 步 / 96 层递归预算、Rust 核心 16 位钩子掩码与场景 4,084 float 双派发路径、Kahn 依赖拓扑与 zip 导入防护，以及 API v3 帧末派发的事件总线（队列 64 / 每帧 16）；`blog.html` 篇数改为 5、首页「最近 / 笔记」、`sitemap.xml` 与站点说明同步更新。
 - **2027-01-02（十六续）**：Rime Breakout 3D **v6.7**（versionCode 56，APK 2,985,019 字节，SHA-256 `a6931b11…`；修复球体偶尔突然变向——限速渐进转向、停滞救援 0.55 s 且保留朝上方向；模组加载器 API v3——事件总线 broadcast/send、清单 permissions/homepage/license、场景 paddleHalfX/specular/ballRadius/ballShape/球色字段）上线——首页、项目索引、游戏项目页同步更新。
 - **2027-01-02（十五续）**：Rime Breakout 3D **v6.6**（versionCode 54，APK 2,980,923 字节，SHA-256 `a0accca6…`；UI 流畅化与「界面插帧」开关、独立「模型」设置分类（球体形状/颜色/大小与滑块长度/挡板颜色）、反光强度滑条（0%–200%，GLES/Vulkan 着色器统一镜面反射乘数））上线——首页、项目索引、游戏项目页同步更新。
 - **2027-01-02（十四续）**：Rime Breakout 3D **v6.5**（versionCode 53，APK 2,980,923 字节，SHA-256 `f33f7102…`；设置「画面」新增抗锯齿开关（默认关）与抗锯齿强度滑条（2× / 4× / 8× MSAA，默认 4×），GLES 3.0 用多重采样 FBO + `glBlitFramebuffer` 解析到默认帧缓冲，Vulkan 1.0 用多重采样颜色 / 深度附件与子通道 resolve 解析到交换链，按设备能力自动回退采样数；桌面回归新增抗锯齿常量与夹紧断言，Rust 32 项与 Vulkan 离屏 1×/4× 对比通过）上线——首页、项目索引、游戏项目页与双渲染文章、`sync-state.json` 同步更新。

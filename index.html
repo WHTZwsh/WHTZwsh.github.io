@@ -46,6 +46,7 @@
 <section class="section">
   <h2 class="section-title">最近</h2>
   <ul class="log-list">
+    <li><span class="date">2027-01-02</span><p>写完 <a href="posts/rime-mod-loader.html">《从零写一个模组加载器》</a>，把模组系统的清单、解释器与事件总线设计整理成一篇笔记。</p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.7</strong> 修复球体偶尔突然变向，模组加载器升级 API v3（事件总线、权限清单与场景 v6 字段）。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.7">Release v6.7</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.6.1</strong> 修复设置界面胶囊背景错位与切换分类滚动残留。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.6.1">Release v6.6.1</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v6.6</strong> 发布。UI 流畅化并新增「界面插帧」开关，设置新增独立「模型」分类管理球体外观与滑块，新增反光强度滑条（0%–200%），GLES 3.0 与 Vulkan 1.0 同步生效。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.6">Release v6.6</a></p></li>
@@ -74,7 +75,7 @@
   <h2 class="section-title">项目</h2>
   <ul class="entry-list">
     <li><div class="entry-head"><h3><a href="projects/rime-physics-engine.html">Rime Physics Engine</a></h3><span class="meta">1.1.0 · Rust · MIT</span></div><p>零第三方依赖的 3D 刚体引擎，一份 C ABI 供 Rust / C / C++ / Python / Java / Lua 调用，128 项回归测试，全形状族 CCD。</p></li>
-    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v6.7 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，10 种球体形状都是真实物理形状，接入引擎 1.1.0 的网格地面、全形状族 CCD、并行、快照与调试线框；球体恒高并物理滚转，自适应矢量图标，支持 120FPS 与内置插帧，挡板长度、发光强度、反光强度与抗锯齿（2×/4×/8× MSAA）可调，模组加载器 API v3，界面支持插帧，带三套界面主题、模组 API v2 与 40+ 引擎脚本接口。</p></li>
+    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v6.7 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，10 种球体形状都是真实物理形状，接入引擎 1.1.0 的网格地面、全形状族 CCD、并行、快照与调试线框；球体恒高并物理滚转，自适应矢量图标，支持 120FPS 与内置插帧，挡板长度、发光强度、反光强度与抗锯齿（2×/4×/8× MSAA）可调，模组加载器 API v3，界面支持插帧，带三套界面主题与 40+ 引擎脚本接口。</p></li>
     <li><div class="entry-head"><h3><a href="projects/miniml.html">MiniML</a></h3><span class="meta">Python 3 · 单文件</span></div><p>一个 Python 文件里的函数式语言：Hindley–Milner 类型推断、ADT、模式匹配、字节码 VM 与尾调用优化，147 项断言。</p></li>
     <li><div class="entry-head"><h3><a href="projects/whtzminecraftserver.html">WHTZ Minecraft Server Web</a></h3><span class="meta">HTML / CSS / JS</span></div><p>纯前端的 Minecraft 服务器入口页，包含添加服务器弹窗、地址复制与状态栏，直接打开 HTML 即可使用。</p></li>
     <li><div class="entry-head"><h3><a href="projects/site.html">本站</a></h3><span class="meta">静态 HTML</span></div><p>这个博客本身，纯 HTML / CSS / JavaScript，深浅主题切换与代码复制由一份 121 行脚本完成。</p></li>
@@ -84,6 +85,7 @@
 <section class="section">
   <h2 class="section-title">笔记</h2>
   <ul class="post-list">
+    <li><div class="post-line"><span class="date">2027-01-02</span><h3><a href="posts/rime-mod-loader.html">从零写一个模组加载器：清单、解释器与事件总线</a></h3></div><p>没有嵌入 Lua 或 QuickJS：纯 Java 的清单解析、依赖拓扑、树遍历解释器、单步预算与帧末派发的事件总线。</p></li>
     <li><div class="post-line"><span class="date">2026-12-18</span><h3><a href="posts/rime-physics-engine.html">从零写一个 3D 物理引擎：Rime 的 400 KB 里装了什么</a></h3></div><p>积分器、Sweep-and-Prune、顺序冲量与分裂冲量，以及为什么要维护一份稳定的 C ABI。</p></li>
     <li><div class="post-line"><span class="date">2026-12-08</span><h3><a href="posts/miniml.html">用一个 Python 文件实现函数式语言：MiniML 的 Hindley–Milner 之旅</a></h3></div><p>从词法分析到类型推断再到字节码虚拟机，把一条完整的编译器链路压进一个文件。</p></li>
     <li><div class="post-line"><span class="date">2026-11-26</span><h3><a href="posts/android-dual-renderer.html">让 OpenGL 与 Vulkan 在同一款 Android 游戏里共存</a></h3></div><p>两套渲染后端即时切换，最麻烦的地方其实不是渲染，而是状态管理。</p></li>

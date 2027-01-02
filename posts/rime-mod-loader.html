@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零写一个模组加载器：清单、解释器与事件总线 — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 的模组加载器没有嵌入 Lua 或 QuickJS，而是用约 4,900 行纯 Java 写完了清单解析、依赖拓扑、树遍历解释器与事件总线。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/posts/rime-mod-loader.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="从零写一个模组加载器：清单、解释器与事件总线 — wsh.dev">
+<meta property="og:description" content="Rime Breakout 3D 的模组加载器没有嵌入 Lua 或 QuickJS，而是用约 4,900 行纯 Java 写完了清单解析、依赖拓扑、树遍历解释器与事件总线。">
+<meta property="og:url" content="https://whtzwsh.github.io/posts/rime-mod-loader.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航">
+        <a href="../index.html">首页</a>
+        <a href="../projects.html">项目</a>
+        <a href="../blog.html" class="active" aria-current="page">文章</a>
+        <a href="../about.html">关于</a>
+        <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button>
+    </nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<article class="article">
+  <header class="article-head">
+    <a class="back" href="../blog.html">← 全部笔记</a>
+    <div class="meta" style="margin-top:14px">游戏模组 · <time datetime="2027-01-02">2027-01-02</time> · 11 分钟阅读</div>
+    <h1>从零写一个模组加载器：清单、解释器与事件总线</h1>
+    <p class="lead">《Rime Breakout 3D》从 v2.0 起支持玩家模组，到 v6.7 已经迭代到 API v3。它没有嵌入 Lua 或 QuickJS，而是用约 4,900 行纯 Java 写完了清单解析、依赖拓扑、树遍历解释器与事件总线——模组因此保持纯文本、单线程、零额外原生库。</p>
+  </header>
+  <div class="prose">
+<p>《Rime Breakout 3D》是我用自己写的 <a href="rime-physics-engine.html">Rime Physics Engine</a> 做的 Android 3D 打砖块，渲染有 OpenGL ES 3.0 与 Vulkan 1.0 两套后端（见 <a href="android-dual-renderer.html">另一篇笔记</a>）。游戏核心状态机在 Rust 里，Android 层是 Java。模组系统位于 <code>com.rimebreakout.mod</code>，六个文件、约 4,900 行：清单 <code>ModManifest</code> 558 行，脚本解释器 <code>Script</code> 1,698 行，运行时 <code>ModRuntime</code> 1,437 行，对象桥 <code>ScriptApi</code> 721 行，场景 <code>Scene</code> 316 行，JSON 解析 <code>MiniJson</code> 185 行。</p>
+<p>这份代码从 v2.0 的 KV 清单加十几个钩子起步，v5.5 扩成 API v2（JSON 清单、依赖拓扑、版本约束、资产、热重载），v6.7 升到 API v3（事件总线、权限与元数据、场景新字段）。把设计取舍摊开来写一遍，比单看 README 的接口表更有意思。</p>
+
+<h2 id="sec-1">为什么又造一个轮子</h2>
+<p>游戏本体很小：APK 约 2.85 MB，没有任何第三方 Java 依赖，原生部分只有 Rust 游戏核心和 C++ 的 Vulkan 渲染器。引入现成的脚本引擎会同时打破几件事：</p>
+<ul>
+  <li><strong>体积与 ABI</strong>：Lua、QuickJS、Duktape 都要带原生库，Android 上每个 ABI 多一份 <code>.so</code>，还要再写一层 JNI 把游戏对象模型搬到脚本栈上；</li>
+  <li><strong>线程模型</strong>：游戏的模拟与渲染各自固定，脚本只能在确定的时机运行，不能有独立的 GC 线程或异步回调；</li>
+  <li><strong>可控的预算</strong>：玩家写的死循环不能让游戏卡住，每一步都要能计数、能中断；</li>
+  <li><strong>可测试性</strong>：加载器不依赖 Android，在桌面 JVM 上就能跑完整的加载、派发与导入回归，不必开模拟器。</li>
+</ul>
+<p>更实际的原因是需求本身很窄：模组不是"运行一段通用程序"，而是"在固定的十几个时机改几个数值和一片场景"。为这种任务写一个很小的语言，比嵌入通用语言再裁剪要省心。代价同样明确：没有闭包、没有对象字面量、没有模块系统，这些是刻意不做的。</p>
+
+<h2 id="sec-2">一个模组长什么样</h2>
+<p>模组是纯文本，放在应用内部目录，也可以在设置里点「导入模组」装一个 zip 包：</p>
+<pre><code class="language-text">files/rime/
+├── mod_prefs.txt                 开关、折叠状态与设置值（自动生成）
+└── mods/
+    └── neon_relay/
+        ├── mod.txt               清单（或等价的 mod.json）
+        ├── mod.js                脚本（可选）
+        ├── state.txt             脚本 mod.set 写入的数据（自动生成）
+        └── assets/               文本资源（可选，最多 16 个文件）</code></pre>
+<p>一个同时用到设置项、计分钩子与自定义场景表面的模组，清单和脚本加起来不到 40 行：</p>
+<pre><code class="language-text"># mod.txt
+id = neon_relay
+name = "霓虹中继"
+name_en = "Neon Relay"
+version = 1.2
+author = "Player"
+api_version = 3
+permissions = ["events", "scene", "state"]
+homepage = "https://example.com/neon-relay"
+license = MIT
+
+declare {
+  settings.toggle#enabled { label = 启用 label_en = "Enable" default = true }
+  settings.slider#gain { label = 光强 min = 0 max = 2 step = 0.1 default = 1 }
+  settings.choice#palette {
+    label = 配色
+    options = ["青", "紫"]
+    options_en = ["Teal", "Violet"]
+    default = 0
+  }
+}</code></pre>
+<pre><code class="language-text"># mod.js
+on brick_hit(col, row, hp) {
+    let s = mod.get("streak", 0) + 1;
+    mod.set("streak", s);
+    if (s >= 4) {
+        mod.set("streak", 0);
+        mod.broadcast("combo", s);
+        return 1.5;
+    }
+    return 1.0;
+}
+
+on scene() {
+    if (!setting("enabled", 1)) { return; }
+    scene.glow = setting("gain", 1.0);
+    let a = tick * 0.5;
+    scene.addSurface(1, cos(a) * 3.0, 2.0, -5.0, 0.16, 0.16, 0.16,
+                     0.2, 0.9, 1.0, 2.0, 0.4, 0.0, 1.0);
+}</code></pre>
+<p>清单顶层的常用字段：</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>字段</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>必填，<code>a-z 0-9 _</code>，最长 32；决定目录名与设置键前缀</td></tr>
+    <tr><td><code>api_version</code></td><td>模组 API 版本，缺省按 1 处理，支持 1..3</td></tr>
+    <tr><td><code>permissions</code></td><td>从 7 个名字中声明：<code>events</code> <code>scene</code> <code>physics</code> <code>state</code> <code>settings</code> <code>hud</code> <code>store</code></td></tr>
+    <tr><td><code>engine_version</code> / <code>game_version</code></td><td>版本约束，如 <code>&gt;= 0.8.0</code>、<code>^5.5</code>；不满足则拒绝加载</td></tr>
+    <tr><td><code>requires</code> / <code>load_after</code> / <code>conflicts</code></td><td>依赖、建议顺序与互斥，参与拓扑排序与冲突检测</td></tr>
+    <tr><td><code>homepage</code> / <code>license</code> / <code>category</code> / <code>tags</code></td><td>元数据，用于展示与校验</td></tr>
+    <tr><td><code>declare { ... }</code></td><td>设置项与静态 HUD 文本，加载器自动渲染成设置卡片</td></tr>
+  </tbody>
+</table>
+</div>
+<p><code>declare</code> 里有六种设置项：<code>toggle</code>、<code>slider</code>（<code>min/max/step/default</code>，越界钳制并按步进对齐）、<code>choice</code>（选项文本可中英双份）、<code>text</code>、<code>button</code>（点击触发 <code>settings_&lt;key&gt;</code> 钩子）与 <code>label</code>。模组作者不需要写任何界面代码，设置值由加载器持久化到 <code>mod_prefs.txt</code>，脚本里用 <code>setting("gain", 1.0)</code> 读取。</p>
+
+<h2 id="sec-3">清单：两种格式，一个解析器</h2>
+<p><code>mod.txt</code> 用的是自写的 KV 语法：<code>key = value</code>、命名块 <code>key { ... }</code>、<code>#</code> 与 <code>//</code> 注释、数组 <code>[ ... ]</code>、裸值集合 <code>{ a, b }</code>。有一条限制值得说明：<strong>值按单个 token 读取，含空格或特殊字符的文本必须加引号</strong>。这换来了一个不到 300 行的解析器，报错能精确到字段。</p>
+<p>v5.5 起也接受 <code>mod.json</code>，由 185 行的 <code>MiniJson</code> 解析。为什么不直接用 Android 自带的 <code>org.json</code>：一来桌面回归环境里没有它，二来两套解析器对重复键、尾随逗号、数字格式的宽容度不同，会让"导入时校验"和"启动时加载"出现分叉。现在两条路径最终都汇入同一个 <code>ModManifest.validate()</code>：</p>
+<ul>
+  <li><code>id</code> 必须匹配 <code>[a-z0-9_]+</code> 且不超过 32 字符；</li>
+  <li><code>api_version</code> 必须在 1..3 之间；</li>
+  <li><code>permissions</code> 逐个对照白名单，未知项直接拒绝；</li>
+  <li><code>homepage</code> 只接受 <code>http://</code> 或 <code>https://</code>；</li>
+  <li><code>requires</code> / <code>conflicts</code> 也必须是合法 id，且不能和自己冲突。</li>
+</ul>
+<p>版本比较是自己写的：按点分段，能转整数的段按数值比，否则忽略大小写按字典序，缺段补 0。约束支持 <code>&gt;=</code> <code>&gt;</code> <code>&lt;=</code> <code>&lt;</code> <code>!=</code> <code>=</code> 与 <code>^</code>，缺省是 <code>&gt;=</code>；<code>^5.5</code> 的语义是"主版本相同且不低于 5.5"。</p>
+
+<h2 id="sec-4">脚本：树遍历解释器与执行预算</h2>
+<p><code>mod.js</code> 由一个自研的词法分析器加递归下降编译器处理，产物不是字节码，而是嵌套的 <code>Object[]</code> 操作数组：每条语句是 <code>{"let", 名字, 表达式}</code>、<code>{"if", 条件, 分支, 否则分支}</code>、<code>{"while", ...}</code>，每个表达式是 <code>{"bin", 运算符, 左, 右}</code>、<code>{"call", 名字, 参数}</code> 这样的数组。执行就是在一个方法里顺着数组走。选择树遍历而不是字节码虚拟机，理由很朴素：模组脚本都很短，省掉指令集、栈帧与反编译信息之后，实现小了一个量级，错误行号也能顺着 token 一路带到编译期错误里。</p>
+<p>语言本身的能力：</p>
+<ul>
+  <li><code>on 名称(参数...) { ... }</code>：钩子，最多 3 个参数；重复定义同名钩子会报错；</li>
+  <li><code>fn 名称(参数...) { ... }</code>：函数，按"名字 + 参数个数"存放，同名同参算重复定义；</li>
+  <li><code>action "名称" { ... }</code>：动作块，配合 <code>act.text</code> / <code>act."leftText"</code> 这类写法，供 HUD 覆盖与设置按钮使用；</li>
+  <li><code>let</code> / 赋值 / <code>+=</code>、<code>if / else</code>、<code>while</code>、<code>break / continue / return</code>；</li>
+  <li>算术、比较、<code>&amp;&amp; || !</code>、字符串拼接、下标与方法调用；数字统一是 double，返回多值用数组；</li>
+  <li>全局内建：<code>min max abs floor ceil round sqrt sin cos tan atan2 pow clamp lerp smoothstep</code>、字符串 <code>len upper lower trim contains starts ends substr replace split</code>、随机数、<code>setting()</code>、<code>mod.*</code>、<code>game.*</code>、<code>scene.*</code>、<code>act.*</code>。脚本里还有两个特殊变量：<code>tick</code>（帧计数秒，60 Hz 步进）与 <code>PI</code>。</li>
+</ul>
+<p>沙箱不靠权限提示，靠执行预算。解释器在每个语句和每次循环条件前调用 <code>tick()</code>，单次回调累计超过 <strong>20,000 步</strong>就抛 <code>step limit exceeded (infinite loop?)</code>；函数递归深度上限 <strong>96</strong>。运行期的 <code>ModException</code> 被 <code>ModRuntime</code> 捕获后记入该模组的诊断、重置解释器状态，这一帧继续执行其他模组，游戏不受影响。清单或脚本在加载期就通不过的模组，则直接置为 <code>failed</code> 隔离——两种失败的严重程度不同，处理方式也不同。</p>
+
+<h2 id="sec-5">两条派发路径</h2>
+<p>模组与游戏之间隔着两种完全不同的时序，代码里也是两条路。</p>
+<p><strong>第一条是 Rust 核心里的 16 个钩子</strong>，在物理与规则推进的关键点触发。每次模组集合变化，<code>GameCore.refreshHooks()</code> 会把"是否有启用模组注册了该钩子"压进一个 64 位掩码，连同激活标志通过 <code>nativeSetHooks</code> 写进 Rust。Rust 侧 <code>JniBridge</code> 在回调前先查 <code>mask &amp; (1 &lt;&lt; b)</code>，没注册就直接返回——不产生任何 JNI 调用。没装模组的玩家在这条路上是零开销的。已注册的钩子经 JNI 回调 Java 的 <code>Hooks.dispatch</code>，再按模组拓扑顺序逐个执行；第一个非空的返回值被写进 <code>float[3]</code> 交回 Rust。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>钩子</th><th>时机与返回值</th></tr></thead>
+  <tbody>
+    <tr><td><code>launch(speed, vx, vz)</code></td><td>发球前：返回新速度，或 <code>[速度, vx, vz]</code> 同时改方向</td></tr>
+    <tr><td><code>ball(vx, vy, vz)</code></td><td>每帧限速前：返回 <code>[vx, vy, vz]</code> 覆盖球速</td></tr>
+    <tr><td><code>paddle(dt, targetX, vx)</code></td><td>挡板移动前：返回目标位移，或 <code>[位移, 速度]</code></td></tr>
+    <tr><td><code>brick_hit(col, row, hp)</code></td><td>命中砖块：返回不小于 1 的得分倍率</td></tr>
+    <tr><td><code>brick_broken(col, row, maxHp)</code></td><td>击碎砖块：无返回值，用于联动效果</td></tr>
+    <tr><td><code>update(dt, targetX, action)</code></td><td>每帧：返回真则跳过内置更新，由脚本自行接管</td></tr>
+    <tr><td><code>load_level / level_start / level_ready</code></td><td>关卡加载前 / 开始时（可返回整数改关）/ 砖块生成完毕</td></tr>
+    <tr><td><code>restart()</code></td><td>重开：返回 <code>[score, lives, level]</code> 自定义初始状态</td></tr>
+    <tr><td><code>hud() / status()</code></td><td>取文本：写 <code>act.text</code> 覆盖，或直接返回字符串</td></tr>
+  </tbody>
+</table>
+</div>
+<p>这条路上有几处防重入的细节：脚本里改 <code>game.score / lives / state / paddleX</code> 是先写 Java 门面、由 Rust 回读；<code>game.loadLevel()</code> 不能在钩子里直接调 native——此时 Rust 的 <code>&amp;mut self</code> 正借在钩子调用栈上——所以它走延迟重载通道，在本次 <code>update</code> 结束后执行；<code>setBrick</code> 只打脏标记，回合结束统一回写。</p>
+<p><strong>第二条是场景路径</strong>，每帧打包画面时走一次。<code>packScene</code> 先由 Rust 把游戏状态写成 4,084 个 float（物体、砖块、粒子、残影参数、尾部设置槽），然后回到 Java：复制基础场景，按拓扑序让每个模组运行 <code>on scene()</code>，可以改背景渐变、发光、球与挡板的外观，也能用 <code>scene.addSurface</code> 最多加 96 个自定义表面（盒 / 球 / 平面 / 圆盘，各自带自发光、高光、边缘光与图案参数）；最后 Rust 再追加挡板残影与瞄准辅助线，拷回输出数组。GLES 3.0 与 Vulkan 1.0 两个渲染后端都只读这一份 float 数组，所以模组写一次，两套后端同时生效——模组作者不需要知道运行时用的是哪个渲染器。</p>
+<p>还有一小段在 Java 侧：<code>mod_enabled / mod_disabled</code>、<code>settings_changed / settings_&lt;key&gt;</code>，以及 v3 新增的事件回调。</p>
+
+<h2 id="sec-6">加载器：把不可信输入变成可解释的状态</h2>
+<p>加载器读的是"从聊天群下载的 zip"，所以每个入口都按不可信输入处理。启动时扫描 <code>files/rime/mods/</code> 下的目录，每个模组记录 <code>failed</code>、<code>loadStage</code> 与 <code>error</code> 三个字段，加载按固定阶段推进：</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>阶段</th><th>做什么</th><th>失败后果</th></tr></thead>
+  <tbody>
+    <tr><td><code>compat</code></td><td>检查 API 版本、引擎与游戏版本约束</td><td>该模组标记失败，附原因</td></tr>
+    <tr><td><code>deps</code></td><td>检查 <code>requires</code> 是否都在且未失败；检查 <code>conflicts</code></td><td>同上，其余模组继续</td></tr>
+    <tr><td><code>order</code></td><td>Kahn 拓扑排序：<code>requires</code> 与 <code>load_after</code> 都是边，同层按 <code>priority</code> 再按 <code>id</code> 排，保证每次顺序一致；环上的模组判失败</td><td>环上成员失败，环外正常加载</td></tr>
+    <tr><td><code>compile</code></td><td>清单解析与脚本编译</td><td>失败模组不进入运行时列表</td></tr>
+  </tbody>
+</table>
+</div>
+<p>失败是隔离的：一个模组坏了，游戏照常跑，其他模组照常加载，设置界面的卡片里直接显示它停在哪个阶段、错误是什么。这比"整个加载器抛异常"或者"悄悄忽略"都更省事——玩家能看懂，作者也能据此修。</p>
+<p>数量与资源都有硬上限：最多 32 个模组，单个模组的资产目录最多 16 个文件、每个 64 KB，脚本每次回调 20,000 步。zip 导入则是一条先校验、后落盘的流水线：整包不超过 2 MB、不超 64 个条目；找最浅层且唯一的清单文件（多个候选直接拒绝，防止 zip 里塞两套模组）；逐条过滤路径，<code>../</code>、绝对路径、<code>__MACOSX/</code> 与 <code>._*</code> 一律不进目标目录；单文件不超过 256 KB、全部读取不超过 1 MB；落盘前先用和启动时相同的 <code>ModManifest.parse</code> 与 <code>Script.compile</code> 校验一遍，通不过就弹错误，已经装好的模组一个字节都不动。同 <code>id</code> 再次导入视为更新：替换清单与脚本，旧的 <code>state.txt</code> 清掉，但 <code>mod_prefs.txt</code> 里键名仍存在的设置值会保留。</p>
+
+<h2 id="sec-7">API v3：让模组互相说话，但不能互相踩</h2>
+<p>v2 时代两个模组之间没有直接的通信方式：后加载的覆盖前者的场景修改，想协调只能靠共享的游戏状态去猜。v3 补上了事件总线，但设计上最关键的是一句话：<strong>事件入队，不当场派发</strong>。</p>
+<p>发送端写 <code>mod.broadcast("combo", n)</code> 或 <code>mod.send("neon_hud", "combo", n)</code>，调用时只做参数校验并把事件追加进 <code>ArrayDeque</code>；真正的派发发生在渲染帧末、<code>renderScene</code> 紧跟在所有 <code>scene</code> 钩子之后调用 <code>dispatchEvents()</code>。接收端写一个同名的钩子即可：</p>
+<pre><code class="language-text">on combo(n) {
+    mod.toast("COMBO ×" + n);
+}</code></pre>
+<p>三个理由支撑这个延迟：</p>
+<ul>
+  <li><strong>重入</strong>：如果 A 的钩子里直接调用 B，B 又触发 A，或者 B 在调用中途去改场景、调 <code>loadLevel</code>，就会重入正在借用的 Rust 状态。入队、帧末派发，保证所有事件都发生在没有钩子执行的时候。</li>
+  <li><strong>事件风暴</strong>：队列上限 64 条，每帧最多派发 16 条，超额在入队时直接丢弃并记一条警告；另有一个 <code>dispatchingEvents</code> 标志防止派发过程中再次进入。两个模组互相刷事件也只会被限速，不会卡死。</li>
+  <li><strong>确定性</strong>：事件按 FIFO 顺序、按模组拓扑序执行，同一帧里谁先收到、谁后收到是固定的。</li>
+</ul>
+<p>名字校验也在这里：事件名必须是标识符、不超过 32 字符，且不能与 17 个内置钩子名重名（<code>tick</code>、<code>update</code>、<code>brick_hit</code> 等 16 个核心钩子，加上只在 Java 侧派发的 <code>scene</code>）。否则一句 <code>broadcast("scene")</code> 就能偷偷触发别的模组的场景钩子。广播不会发给发送者自己；缺省的参数补 0，接收方声明的参数多于 3 个在编译期就会被拒。</p>
+<p>v3 其余的部分更轻：清单增加 <code>permissions</code>、<code>homepage</code>、<code>license</code> 三个字段。要诚实地说，<code>permissions</code> 目前只是声明与合法性校验，并不是运行时的能力门禁——脚本本来就没有文件、网络和反射入口，权限列表是留给设置界面展示、以及后续按权限提示用户预留的。真正改变能力的是场景字段：<code>scene.paddleHalfX</code>、<code>scene.specular</code>、<code>scene.ballRadius</code>、<code>scene.ballShape</code>、<code>scene.ballR/G/B</code> 把 v5.11 起的球体外观与 v6.4–v6.6 加入的挡板长度、反光强度开放给脚本，模组不用再去猜尾部设置槽的索引。</p>
+
+<h2 id="sec-8">验证与边界</h2>
+<p>加载器最大的工程收益是它能在没有 Android 的桌面 JVM 上被完整测试。回归里在临时目录造两个真实模组：一个 <code>sender</code> 在 <code>on tick</code> 里发广播和定向消息、在 <code>on scene</code> 里写场景字段，另一个 <code>receiver</code> 在事件回调里把收到的三个数加起来写进状态；用 <code>GameSession</code> 挂上运行时，跑一次 <code>tick</code> 加一次 <code>packScene</code>，断言广播和为 12、定向和为 9、场景尾槽的 <code>paddleHalfX</code> 是 1.4、<code>specular</code> 是 1.6。同一组测试里还验证了非法权限与非法 homepage 被清单拒绝。输出是一行：</p>
+<pre><code class="language-text">mod loader v3 OK: events queue, direct send, scene v6 fields, perms, api=3 game=6.7</code></pre>
+<p>边界也写清楚：解释执行适合短脚本，复杂算法会撞 20,000 步预算；数值只有 double，没有自定义结构体；没有文件与网络；权限暂不门控；多个模组按顺序叠加场景修改，后加载者覆盖先加载者，加载器不做冲突回滚。这些都是当前版本有意留下的取舍，与其堆功能，不如把"坏模组不影响游戏"这条底线守住。</p>
+<p>源码在 <a href="https://github.com/WHTZwsh/rime-breakout-3d" target="_blank" rel="noopener">GitHub 仓库</a>（模组运行时位于 <code>app/src/main/java/com/rimebreakout/mod/</code>），最新版本见 <a href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.7" target="_blank" rel="noopener">Release v6.7</a>，特性与版本记录见 <a href="../projects/rime-breakout-3d.html">项目页</a>。</p>
+  </div>
+  <div class="article-foot">写于 2027-01-02。<a href="../blog.html">← 回到全部笔记</a></div>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

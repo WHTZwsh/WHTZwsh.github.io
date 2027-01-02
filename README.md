@@ -9,6 +9,7 @@
 ├── index.html              首页
 ├── projects.html           项目索引
 ├── projects/               5 个项目的独立简介页
+├── deep/                   5 个项目 × 5 页的深度专题（入口 deep/index.html，共 26 页）
 ├── blog.html               文章列表（支持标签筛选）
 ├── about.html              关于
 ├── 404.html                404 页面
@@ -38,12 +39,14 @@ python3 -m http.server 8000
 ## 说明
 
 - 站点采用纸感浅色 / 墨色深色两套配色、系统衬线标题与窄栏单列排版，没有外部字体、CDN 或装饰性滚动动效。
+- `deep/` 下是本次新增的多页项目深度专题：每个项目 5 页（思路总览 / 架构流程 / 原理算法 / 设计取舍 / 优化创新），加 1 个入口页共 26 页；专题页共用页头与样式，带本页目录、5 页标签栏与上下页翻页，无 JS 也可完整阅读。
 - 截图来自 Rime Breakout 3D 仓库（Mesa 离屏软件渲染预览），游戏项目详情页可切换 OpenGL ES 与 Vulkan 两张图。
 - `sync-state.json` 记录各公开项目已同步到本站的版本、Release 资产与截图 SHA-256，更新时先读取它再与 GitHub 仓库比对。
 - 站点由每周一 00:30 的「Rime 引擎周更与游戏同步」任务在游戏发布后自动同步；没有真实变化不产生提交。
 
 ## 更新记录
 
+- **2027-01-02（十八续）**：新增「项目深度解析」多页专题 `deep/`（5 个项目 × 5 页 + 入口页，共 26 页）——每个项目按「01 思路总览 / 02 架构与流程 / 03 原理与算法 / 04 设计与取舍 / 05 优化与创新」组织，逐项拆解 Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web 与本站的定位、模块分层、核心算法、设计决策、真实缺陷复盘、性能与测试、创新点与边界；新增 `deep-head` / `deep-tabs` / `toc` / `deep-pager` / `deep-hub` 样式（`style.css` 512 → 582 行），全站导航与页脚加入「深度」入口，项目索引、五个项目简介页、`blog.html`、首页最近日志与 `sitemap.xml` 同步加入口与 40 条 URL；站点 HTML 页面由 15 增至 41。
 - **2027-01-02（十七续）**：新增文章 <a href="posts/rime-mod-loader.html">《从零写一个模组加载器：清单、解释器与事件总线》</a>——拆解《Rime Breakout 3D》模组运行时（约 4,900 行纯 Java）：`mod.txt` / `mod.json` 双格式清单与校验、`mod.js` 树遍历解释器与 20,000 步 / 96 层递归预算、Rust 核心 16 位钩子掩码与场景 4,084 float 双派发路径、Kahn 依赖拓扑与 zip 导入防护，以及 API v3 帧末派发的事件总线（队列 64 / 每帧 16）；`blog.html` 篇数改为 5、首页「最近 / 笔记」、`sitemap.xml` 与站点说明同步更新。
 - **2027-01-02（十六续）**：Rime Breakout 3D **v6.7**（versionCode 56，APK 2,985,019 字节，SHA-256 `a6931b11…`；修复球体偶尔突然变向——限速渐进转向、停滞救援 0.55 s 且保留朝上方向；模组加载器 API v3——事件总线 broadcast/send、清单 permissions/homepage/license、场景 paddleHalfX/specular/ballRadius/ballShape/球色字段）上线——首页、项目索引、游戏项目页同步更新。
 - **2027-01-02（十五续）**：Rime Breakout 3D **v6.6**（versionCode 54，APK 2,980,923 字节，SHA-256 `a0accca6…`；UI 流畅化与「界面插帧」开关、独立「模型」设置分类（球体形状/颜色/大小与滑块长度/挡板颜色）、反光强度滑条（0%–200%，GLES/Vulkan 着色器统一镜面反射乘数））上线——首页、项目索引、游戏项目页同步更新。

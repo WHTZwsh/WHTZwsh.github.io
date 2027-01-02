@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Breakout 3D 深度解析 · 设计与取舍 — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 设计与取舍：状态归属、场景协议、双后端策略、设置与主题、模组安全边界，以及 v6.2–v6.7 真实故障复盘。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-breakout-3d/design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Breakout 3D 深度解析 · 设计与取舍 — wsh.dev">
+<meta property="og:description" content="Rime Breakout 3D 设计与取舍：状态归属、场景协议、双后端策略、设置与主题、模组安全边界，以及 v6.2–v6.7 真实故障复盘。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-breakout-3d/design.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-breakout-3d.html">项目简介页</a></p>
+  <h1>Rime Breakout 3D <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">v6.7 · Android · 5 页深度专题 · 第 04 页 · 设计与取舍</p>
+  <nav class="deep-tabs" aria-label="Rime Breakout 3D 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html" class="active" aria-current="page"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">关键决策</a></li><li><a href="#s2">场景协议为什么值得</a></li><li><a href="#s3">双后端：同源数据，独立实现</a></li><li><a href="#s4">Vulkan 稳定性修复的经过</a></li><li><a href="#s5">手感修复：三个“看起来像物理 bug”的问题</a></li><li><a href="#s6">一次跨仓库缺陷：复合体穿过网格地面</a></li><li><a href="#s7">界面：三套风格、九个分类与自绘组件</a></li><li><a href="#s8">设置项与渲染的重建边界</a></li><li><a href="#s9">模组：高权限但可隔离</a></li><li><a href="#s10">其他故障与修复模式</a></li><li><a href="#s11">边界与不做的事</a></li></ol></nav>
+
+<p>游戏做了二十多个版本，真正花时间的往往不是新功能，而是“边界在哪里”：哪些状态归 Rust、哪些归 Java；场景数据怎么在三个运行时之间传；两套渲染怎么保证一致；模组能给多大权限；设置改了之后谁负责让谁生效。这一页把这些问题对应的选择、代价和踩过的坑列出来。</p>
+
+<h2 id="s1">关键决策</h2>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>选择</th><th>放弃的方案</th><th>代价与收益</th></tr>
+<tr><td>游戏状态放哪</td><td>Rust <code>core-rs</code> 持有引擎与规则</td><td>Java 逐次 JNI 操作刚体</td><td>需要一层 JNI 与会话镜像，但消除了线程争用与长时闪退</td></tr>
+<tr><td>跨层传数据</td><td>一块固定长度 float 数组</td><td>对象数组 / 每帧 JSON / 多个 getter</td><td>索引常量脆弱、扩展要同步两侧，但零分配、两后端可直接读</td></tr>
+<tr><td>渲染后端</td><td>GLES 与 Vulkan 两套独立实现，共享场景</td><td>只做一套 / 用第三方引擎抽象</td><td>维护两套网格与着色器，换来可控与可对照</td></tr>
+<tr><td>后端切换</td><td>重建视图、保留会话、失败自动回退</td><td>重启游戏 / 只允许启动时选</td><td>切换瞬间有重建开销，但不丢进度</td></tr>
+<tr><td>设置生效</td><td>落盘 → volatile 字段 → 渲染线程 <code>flushPending</code></td><td>UI 线程直接调用 native</td><td>多一层标志位，但线程安全且能即时预览</td></tr>
+<tr><td>模组脚本</td><td>纯 Java 树遍历解释器</td><td>内置 Lua / QuickJS / 直接 Java 类加载</td><td>自己实现语言与工具链，但零依赖、可限制步数与栈深</td></tr>
+<tr><td>界面风格</td><td>三套主题共用一套令牌与自绘组件</td><td>三份独立布局</td><td>组件代码复杂，但切换主题不重建业务逻辑</td></tr>
+<tr><td>可调参数</td><td>写入场景尾部槽位</td><td>每加参数就新增 native 调用链</td><td>槽位编号需两侧同步，但一次打包两后端同时生效</td></tr>
+</table></div>
+
+<h2 id="s2">场景协议为什么值得</h2>
+<p>如果 Java 逐字段问 Rust“球在哪、砖块几块、粒子几个、表面几个”，每帧就要几十到上百次 JNI 调用，参数类型多、扩展麻烦。改成一块 4,084 float 的数组后：Rust 一次写满，GLES 的 <code>FloatBuffer</code> 直接包住它上传，Vulkan 的 JNI 把指针与长度传进去；新增一个可调项，只需在尾部扩一个槽、两侧各加一个常量。</p>
+<p>代价也很明显：索引常量是隐式契约。v6.4 把 <code>FLOATS</code> 从 4,080 扩到 4,084，新增 <code>TAIL_PADDLE_HALF_X=16</code> 与 <code>TAIL_SPECULAR=17</code> 时，Rust <code>session.rs</code> 与 Java <code>Scene.java</code> 必须同步；任何一边错位，表现都是画面参数错乱而不是报错。为此每个版本都加一项回归检查尾部写入值，并让离屏渲染对比同一场景的输出。</p>
+
+<h2 id="s3">双后端：同源数据，独立实现</h2>
+<ul>
+<li><strong>GLES 3.0</strong>：<code>GLSurfaceView</code> + 内嵌 GLSL；VAO / VBO / IBO + <code>glDrawElementsInstanced</code> 实例化合批，设备不支持实例化时回退逐对象绘制；球体 10 种形状用程序化网格生成；MSAA 走多重采样 FBO + <code>glBlitFramebuffer</code> 解析。</li>
+<li><strong>Vulkan 1.0</strong>：原生 C++，<code>VK_KHR_android_surface</code> + swapchain + 深度缓冲 + 4 条图形管线（背景 / 物体 / 地面 / 模组表面）；每个物体 128 字节 push constants 传变换与颜色，288 字节 UBO 传相机与 6 盏点光源；背景只传 64 字节 push constants（渐变、辉光、暗角、色调），无纹理采样；交换链使用 <code>VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR</code> 与 SurfaceView 横屏尺寸，避免 Android 预旋转导致 90° 画面旋转。</li>
+<li><strong>一致性来源</strong>：两边读同一份场景，颜色、耐久亮度、粒子颜色、透明度、发光与反光强度走同一公式；但网格生成与着色器分别实现，所以仍需离屏截图做目检与色彩对比。</li>
+</ul>
+
+<h2 id="s4">Vulkan 稳定性修复的经过</h2>
+<p>v6.2 前后 Vulkan 路径存在明显卡顿与抽帧。排查后有三处原因：交换链按每帧重建、呈现模式选择不当、<code>vkAcquireNextImage</code> 返回 <code>SUBOPTIMAL</code> 时处理过度。v6.3 改为：交换链只在尺寸真正变化（按 <code>caps.currentExtent</code> 与请求尺寸判定）时重建；使用 FIFO 呈现；忽略 <code>SUBOPTIMAL</code> 提示继续用当前链；复用 JNI 行缓冲；帧率限制用定时休眠而不是忙等。修复后卡顿消失，该版本也同时加入了 120 FPS 与插帧。</p>
+
+<h2 id="s5">手感修复：三个“看起来像物理 bug”的问题</h2>
+<div class="table-wrap"><table>
+<tr><th>现象</th><th>根因</th><th>修复</th></tr>
+<tr><td>球撞到砖块后被弹飞、高度乱跳</td><td>球只是被锁高，重力与垂直速度仍参与求解</td><td>v6.2 重力缩放为 0、每帧固定高度且垂直速度归零</td></tr>
+<tr><td>发射后球一直自转，停下也在转</td><td>角速度未清零且姿态被固定</td><td>v6.2 清除角速度并固定姿态；v6.3 改为按位移积分滚转</td></tr>
+<tr><td>球撞挡板侧面后瞬移一段</td><td>救援逻辑同时改位置和速度</td><td>v6.2 救援只改速度不搬位置；v6.7 进一步改为限速转向并收紧停滞判定</td></tr>
+</table></div>
+<p>这三个问题的共同点是：物理求解本身没错，错的是游戏层对刚体施加的约束与救援。也正因为游戏规则需要“球恒高但有滚转”“可调大小但碰撞真实”，才反过来推动了引擎的快照、形状与 CCD 能力。</p>
+
+<h2 id="s6">一次跨仓库缺陷：复合体穿过网格地面</h2>
+<p>v6.0 把圆环球体从“12 个球拼出的外观”换成引擎的 <code>Compound</code> 物理形状，并允许打开三角网格地面。结果开启后圆环球直接掉出场地。问题定位到引擎 1.0.0 的窄相路由：复合体对网格时被当成单一凸体送进解析三角形路径。修复在引擎侧完成（复合分支优先、逐部件分发），发布 1.0.1，游戏同步并补回归。这件事的价值在于：游戏作为真实使用方，能暴露单元测试没覆盖的组合路径。</p>
+
+<h2 id="s7">界面：三套风格、九个分类与自绘组件</h2>
+<p>三套风格按公开设计规范实现，全部原生 View，无第三方 UI 库：</p>
+<div class="table-wrap"><table>
+<tr><th>风格</th><th>视觉规则</th><th>典型组件</th></tr>
+<tr><td>Hyper UI</td><td>白卡片、1px 灰边、小圆角、Tailwind 式开关与 chip</td><td>浅灰分隔线、实心 / 描边按钮</td></tr>
+<tr><td>Clean Material 3</td><td>以强调色生成粉调 tonal 表面、16dp 圆角、无描边卡片</td><td>M3 Switch、4dp 轨道滑条、tonal HUD 胶囊</td></tr>
+<tr><td>Inked comic panels</td><td>新闻纸网点、3px 墨线、右下硬阴影、油墨色块</td><td>方框按钮、方形开关、`//` 分区标题</td></tr>
+</table></div>
+<p>设置共 9 个分类：外观与显示、画面、模型、操控、物理、通用、积分跳字、模组、关于。模型分类是 v6.6 从操控里独立出来的，集中放球体形状 / 颜色 / 大小与挡板颜色 / 长度，避免单页过长。可访问性上，开关、按钮、chip 统一 48dp 触摸热区，整行可点；M3 开关带 40dp 态层与 thumb 阴影，按压态裁剪在轨道路径内，解决了 v5.6–v5.7 的越界灰圈、竖条与跳位。</p>
+<p>「灵动视效」是独立开关：开启时按钮弹性按压、对话框弹出、开关弹性过渡、HUD 脉冲；关闭时全部归位并保持基础交互。动画由 <code>Motion</code> 统一管理，在视图 detach、取消或关闭开关时强制写回最终态（alpha=1、scale=1、translationY=0），避免半途状态残留。v6.6 起界面自身也有插帧：HUD 与跳字使用与帧率无关的指数插值，设置刷新合并到 VSync 帧。</p>
+
+<h2 id="s8">设置项与渲染的重建边界</h2>
+<p>需要区分“下一帧生效”和“必须重建”的参数：滑条与开关（灵敏度、球体大小、挡板长度、发光、反光、抗锯齿强度）走 <code>flushPending</code>，下一帧生效；渲染器切换、主题风格、强调色、语言、应用图标需要重建视图或组件，走主线程 post 到下一帧。主题切换只在同一个 Dialog 内重建内容，不关闭再打开，避免闪烁与点击失效；v6.6.1 修复了切换分类后滚动残留，做法是 <code>selectSection</code> 立即滚动并在 post 的下一帧再复位一次。</p>
+
+<h2 id="s9">模组：高权限但可隔离</h2>
+<p>模组能改球速、发射方向、挡板、分数、生命、关卡、砖块、状态机、HUD 文案、场景表面与背景，权限很高；因此边界必须写清楚：</p>
+<ul>
+<li>脚本由自研解释器执行，不能调用 Java 反射、文件系统或网络；能用的只有 <code>ScriptApi</code> 暴露的方法。</li>
+<li>导入 zip 限制：最大 2 MB、最多 64 个条目、单文件 256 KB、总读取 1 MB；拒绝 <code>../</code>、绝对路径、<code>__MACOSX/</code> 与 <code>._*</code>；只接受最浅层且唯一的清单。</li>
+<li>清单校验 API 版本、引擎版本、游戏版本、权限名与主页协议；不满足直接拒绝导入，不修改已安装模组。</li>
+<li>加载失败置为 <code>failed</code> 并展示原因；运行期异常记诊断并重置解释器，下一帧继续执行其他模组。</li>
+<li>仓库不内置示例模组，安装第三方模组需要用户自行判断来源。</li>
+</ul>
+
+<h2 id="s10">其他故障与修复模式</h2>
+<div class="table-wrap"><table>
+<tr><th>版本</th><th>问题</th><th>根因与修复</th></tr>
+<tr><td>v6.6.1</td><td>设置面板胶囊背景错位 / 拉伸</td><td><code>Md3</code> 让多个 chip 共享同一个 Drawable，列表回收与尺寸变化后边界互相影响；改为缓存 <code>ConstantState</code>，每个 chip 克隆独立 Drawable 再 mutate</td></tr>
+<tr><td>v6.6.1</td><td>切换分类后内容滚动残留</td><td>只调用一次 <code>scrollTo(0,0)</code> 时布局尚未完成；立即复位并 post 下一帧再复位</td></tr>
+<tr><td>v6.6</td><td>界面卡顿</td><td>设置刷新与语言重建在任意回调里执行；合并到 VSync 帧，HUD / 跳字改指数插值，提供「界面插帧」开关</td></tr>
+<tr><td>v6.5</td><td>高倍抗锯齿在低端设备失败</td><td>按设备能力查询最大采样数并自动回退，GLES 查 <code>GL_MAX_SAMPLES</code>，Vulkan 查颜色 / 深度采样计数</td></tr>
+<tr><td>v6.4</td><td>改挡板长度后残影与活动范围不一致</td><td>把长度变化联动到碰撞盒、惯量、AABB、活动范围、触摸映射、残影宽度与关卡重载</td></tr>
+<tr><td>v5.9–v5.10</td><td>应用图标无法切换 / 默认太暗</td><td>用 <code>activity-alias</code> + <code>setComponentEnabledSetting</code> 启用对应入口并持久化；默认改为亮色，选项亮色在前</td></tr>
+<tr><td>v5.6–v5.7</td><td>开关按压出现越界灰圈、轨道竖条、瞬间跳位</td><td>统一轨道路径裁剪、态层限制在轨道内且位于 thumb 下方、210ms 平滑插值、48dp 热区</td></tr>
+</table></div>
+
+<h2 id="s11">边界与不做的事</h2>
+<ul>
+<li>只支持 Android，没有 iOS / 桌面版；双 ABI 只含 arm64-v8a 与 x86_64。</li>
+<li>没有固定关卡表与本地排行榜，关卡完全程序化，数据只存首选项与模组状态。</li>
+<li>没有联机与云同步；模组数据存本地 <code>state.txt</code>。</li>
+<li>模组不是安全沙箱意义上的不可信代码隔离，只保证不因脚本错误拖垮主程序；安装需信任来源。</li>
+<li>渲染没有 PBR、阴影贴图与后处理链；画面依赖程序化网格、点光源、顶点色与简单高光。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="algorithms.html"><span class="dir">← 上一页 · 03</span>原理与算法</a><a class="next" href="optimization.html"><span class="dir">下一页 · 05 →</span>优化与创新</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web 深度解析 · 思路总览 — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 深度解析总览：纯前端服务器入口页的定位、设计目标、五条思路与关键数字。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/whtzminecraftserver/index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web 深度解析 · 思路总览 — wsh.dev">
+<meta property="og:description" content="WHTZ Minecraft Server Web 深度解析总览：纯前端服务器入口页的定位、设计目标、五条思路与关键数字。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/whtzminecraftserver/index.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/whtzminecraftserver.html">项目简介页</a></p>
+  <h1>WHTZ Minecraft Server Web <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JS · 5 页深度专题 · 第 01 页 · 思路总览</p>
+  <nav class="deep-tabs" aria-label="WHTZ Minecraft Server Web 深度专题页面"><a href="index.html" class="active" aria-current="page"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">项目定位：一张能直接打开的服务器名片</a></li><li><a href="#s2">设计目标与非目标</a></li><li><a href="#s3">五条设计思路</a></li><li><a href="#s4">关键数字与文件</a></li><li><a href="#s5">页面结构一览</a></li><li><a href="#s6">这组专题怎么读</a></li></ol></nav>
+
+<p>WHTZ Minecraft Server Web 是一个给 Minecraft 服务器做的纯前端入口页：一张介绍卡、四个统计格、两个弹窗（添加服务器与帮助）。打开 <code>index.html</code> 就能用，没有后端、没有打包步骤、没有第三方依赖。界面文案是英文的，视觉是浅灰网格底 + 白色圆角卡片，配方块堆装饰与柔和阴影。</p>
+<p>页面本身不大，真正花心思的是交互细节：弹窗打开后焦点怎么进入、Tab 怎么在首尾循环、Esc 与遮罩点击怎么关闭、关闭后焦点回到哪里、复制地址在旧浏览器上怎么降级、数字什么时候开始递增。这组 5 页专题把它们拆开讲，同时如实标出当前实现的边界与未接上的部分。</p>
+
+<h2 id="s1">项目定位：一张能直接打开的服务器名片</h2>
+<p>Minecraft 服务器通常需要一个“加入我们”的落地页：告诉玩家服务器地址、端口、在线状态，并让复制地址这件事尽量少几步。这个页面的目标就是把这件事做轻：单页静态文件，任意静态托管可放，手机与桌面都能开，键盘用户也能完整操作弹窗与复制。</p>
+<p>它不连接服务器查询接口，在线人数、在线率、延迟、版本和 IP 都是页面里的展示值；<code>xxx.xxx.xxx</code> 与端口 <code>19083</code> 是占位配置。所有交互逻辑都围绕“展示 + 复制”设计，接真实数据只需要替换 <code>index.html</code> 里的字段，弹窗与复制逻辑不用动。</p>
+
+<h2 id="s2">设计目标与非目标</h2>
+<div class="table-wrap"><table>
+<tr><th>维度</th><th>目标</th><th>非目标</th></tr>
+<tr><td>部署</td><td>纯静态，直接打开 HTML 或丢到任何静态托管</td><td>服务端渲染、状态查询 API、登录系统</td></tr>
+<tr><td>交互</td><td>添加服务器弹窗、IP / 端口复制、Help 弹窗、键盘可达</td><td>真实服务器列表管理、启动器集成</td></tr>
+<tr><td>视觉</td><td>浅灰网格背景、白色圆角卡片、方块堆装饰、响应式</td><td>完整游戏 UI 复刻、资源包系统</td></tr>
+<tr><td>依赖</td><td>HTML5 + CSS3 + 原生 JS，无框架无构建</td><td>React / Vue、CSS 预处理器、图标库</td></tr>
+<tr><td>数据</td><td>展示值写死，便于替换</td><td>实时在线人数、延迟探测</td></tr>
+</table></div>
+
+<h2 id="s3">五条设计思路</h2>
+<ul>
+<li><strong>弹窗自己管焦点。</strong> 不用 <code>&lt;dialog&gt;</code> 或第三方库，打开时记录触发元素、把焦点移进第一个可聚焦控件；Tab / Shift+Tab 在弹窗首尾循环；关闭后焦点回到原按钮。</li>
+<li><strong>关闭方式要全。</strong> 关闭按钮、Esc、点击遮罩三种路径都走同一个 <code>closeModal()</code>；遮罩点击只在事件目标就是遮罩本身时生效，避免点弹窗内容误关。</li>
+<li><strong>复制要有降级。</strong> 优先 <code>navigator.clipboard.writeText</code>，失败或不可用时退回隐藏 <code>textarea</code> + <code>execCommand('copy')</code>，两种路径都给出按钮与 toast 反馈。</li>
+<li><strong>动画只在需要时发生。</strong> 数字进入视口才递增（<code>IntersectionObserver</code>，阈值 0.5），不监听滚动；toast 重复触发时先移除类、强制回流再加回，保证每次都能重新淡入；CSS 层面对 <code>prefers-reduced-motion</code> 直接压掉动画时长。</li>
+<li><strong>渐进增强。</strong> 浏览器没有 <code>IntersectionObserver</code> 时直接显示 <code>data-count</code> 的最终值；没有 Clipboard API 时走回退；输入框只读，点击即全选，方便手动复制。</li>
+</ul>
+
+<h2 id="s4">关键数字与文件</h2>
+<div class="table-wrap"><table>
+<tr><th>文件</th><th>规模</th><th>作用</th></tr>
+<tr><td><code>index.html</code></td><td>106 行 · 4,221 字节</td><td>页面结构：背景层、顶栏、介绍卡、统计格、两个弹窗</td></tr>
+<tr><td><code>css/style.css</code></td><td>8,205 字节</td><td>全部样式（单行压缩风格），含 820px / 420px / print / reduced-motion 媒体查询</td></tr>
+<tr><td><code>js/main.js</code></td><td>189 行 · 6,874 字节</td><td>弹窗焦点管理、复制、toast、统计递增、事件绑定</td></tr>
+<tr><td><code>js/logo.js</code></td><td>46 行 · 1,335 字节</td><td>独立的 logo 多级回退脚本（当前 <code>index.html</code> 未引入）</td></tr>
+<tr><td><code>logo.png</code></td><td>69,546 字节</td><td>站点标识图片</td></tr>
+</table></div>
+<p>页面里的展示数据：顶栏 <code>Online · 42/100</code>；统计格为在线 128（带递增动画）、在线率 99.9%、延迟 1.21 ms、版本 v1.21；添加服务器弹窗中 IP 为 <code>xxx.xxx.xxx</code>、端口 <code>19083</code>。这些值目前没有接后端，且顶栏 42/100 与统计格 128 并不一致，属于待清理的占位数据。</p>
+
+<h2 id="s5">页面结构一览</h2>
+<pre><code>&lt;div class="bg"&gt; / &lt;div class="bg-grid"&gt;      背景色与网格
+&lt;header class="topbar"&gt;                    品牌（logo + WHTZ / Minecraft Server）与状态（Online 42/100）
+&lt;main class="stage"&gt;
+  ├─ section.hero.card                    标题、介绍、Add Server / Help 按钮、方块堆装饰
+  └─ section.stats                        四个统计格
+&lt;div class="modal-mask" id="addServerModal"&gt;   服务器信息弹窗（IP / 端口 / 复制 / toast）
+&lt;div class="modal-mask" id="helpModal"&gt;        Help 弹窗（Coming Soon 占位）
+&lt;script src="js/main.js"&gt;</code></pre>
+
+<h2 id="s6">这组专题怎么读</h2>
+<ul>
+<li><a href="architecture.html">02 架构与流程</a>：DOM 分层、CSS 变量与组件类、main.js 内部模块、弹窗与复制的事件流程。</li>
+<li><a href="algorithms.html">03 原理与算法</a>：焦点陷阱、剪贴板降级、toast 重触发、统计递增、logo 回退链的逐步逻辑。</li>
+<li><a href="design.html">04 设计与取舍</a>：为什么不用框架与 <code>&lt;dialog&gt;</code>，可访问性做了哪些、还缺哪些，数据与文案的边界。</li>
+<li><a href="optimization.html">05 优化与创新</a>：小体积、少请求、懒计算、降级策略、验证方式与改进清单。</li>
+</ul>
+<p>相关链接：<a href="../../projects/whtzminecraftserver.html">项目简介页</a>、<a class="ext" href="https://whtzwsh.github.io/whtzminecraftserver/">在线页面</a>、<a class="ext" href="https://github.com/WHTZwsh/whtzminecraftserver">GitHub 仓库</a>。</p>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="next" href="architecture.html"><span class="dir">下一页 · 02 →</span>架构与流程</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web 深度解析 · 架构与流程 — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 架构与流程：DOM 分层、CSS 变量与组件、main.js 模块、弹窗生命周期、复制与显示流程。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/whtzminecraftserver/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web 深度解析 · 架构与流程 — wsh.dev">
+<meta property="og:description" content="WHTZ Minecraft Server Web 架构与流程：DOM 分层、CSS 变量与组件、main.js 模块、弹窗生命周期、复制与显示流程。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/whtzminecraftserver/architecture.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/whtzminecraftserver.html">项目简介页</a></p>
+  <h1>WHTZ Minecraft Server Web <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JS · 5 页深度专题 · 第 02 页 · 架构与流程</p>
+  <nav class="deep-tabs" aria-label="WHTZ Minecraft Server Web 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html" class="active" aria-current="page"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">整体分层</a></li><li><a href="#s2">DOM 结构与职责</a></li><li><a href="#s3">CSS 组织</a></li><li><a href="#s4">main.js 的执行结构</a></li><li><a href="#s5">弹窗生命周期</a></li><li><a href="#s6">复制与提示流程</a></li><li><a href="#s7">统计递增与 logo 回退</a></li><li><a href="#s8">失败与边界</a></li></ol></nav>
+
+<p>页面只有三个文件参与运行：<code>index.html</code>、<code>css/style.css</code>、<code>js/main.js</code>。没有构建步骤，也没有运行时框架；结构、样式、行为各自只有一个入口，读任意一段都能直接对应到浏览器里的元素。</p>
+
+<h2 id="s1">整体分层</h2>
+<pre><code>index.html（结构与初始状态）
+  ├─ 背景层：.bg（渐变 / 底色）+ .bg-grid（网格纹理）
+  ├─ .topbar：品牌区（logo / 文字）+ 状态区（圆点 / Online / 42/100）
+  ├─ main.stage
+  │    ├─ .hero.card：文案 + 两个操作按钮 + 方块堆装饰
+  │    └─ .stats：四个 .stat.card
+  └─ 两个 .modal-mask（addServerModal / helpModal）+ 关闭按钮 + 输入框 + toast
+        │
+css/style.css（全部样式）
+  ├─ :root 变量：颜色、圆角、时长、缓动
+  ├─ 布局与组件：topbar / stage / hero / stats / modal / input-group / toast
+  └─ 媒体查询：820px、420px、print、prefers-reduced-motion
+        │
+js/main.js（单 IIFE，无模块打包）
+  ├─ 能力探测：supportsPassive
+  ├─ 弹窗管理：openModal / closeModal / handleTab
+  ├─ 复制：copyText / fallback / flashBtn / showToast
+  ├─ 计数动画：countUp + IntersectionObserver
+  └─ 事件绑定：按钮、遮罩、键盘、输入框聚焦、[data-copy]</code></pre>
+
+<h2 id="s2">DOM 结构与职责</h2>
+<div class="table-wrap"><table>
+<tr><th>元素 / 选择器</th><th>职责</th><th>被谁操作</th></tr>
+<tr><td><code>#addServerBtn</code> / <code>#helpBtn</code></td><td>打开对应弹窗</td><td><code>main.js</code> 点击事件</td></tr>
+<tr><td><code>#addServerModal</code> / <code>#helpModal</code></td><td>遮罩容器，含 <code>.modal</code> 卡片</td><td>切换 <code>.active</code> 类显示 / 隐藏</td></tr>
+<tr><td><code>#closeAddServer</code> / <code>#closeHelp</code></td><td>关闭按钮（32×32，圆角方形）</td><td>点击调用 <code>closeModal</code></td></tr>
+<tr><td><code>#serverIP</code> / <code>#serverPort</code></td><td>只读输入框，展示 IP 与端口</td><td>聚焦时全选；复制按钮读取其 <code>value</code></td></tr>
+<tr><td><code>button[data-copy]</code></td><td>复制按钮，值指向目标输入框 id</td><td>委托读取 <code>data-copy</code> 后调用 <code>copyText</code></td></tr>
+<tr><td><code>#copyToast</code></td><td>复制成功提示</td><td><code>showToast</code> 添加 / 移除 <code>.show</code></td></tr>
+<tr><td><code>.stat b[data-count]</code></td><td>需要递增动画的数字（当前只有在线数 128）</td><td><code>countUp</code> 写入 <code>textContent</code></td></tr>
+<tr><td><code>#logoImg</code> / <code>#logoFallback</code></td><td>logo 图与文字回退</td><td>当前页面只静态引用 <code>logo.png</code>；回退逻辑在未引入的 <code>logo.js</code> 中</td></tr>
+</table></div>
+
+<h2 id="s3">CSS 组织</h2>
+<p>样式表以一行压缩形式保存，内部按变量 → 基础 → 组件 → 媒体查询组织。变量放在 <code>:root</code>，包括背景与文字色、强调色、圆角、过渡时长与缓动；组件按 BEM 风格的类名（<code>.card</code>、<code>.modal-mask</code>、<code>.input-group</code>、<code>.btn-primary</code>）组合。弹窗靠 <code>.modal-mask.active</code> 切换 <code>display:flex</code>，卡片从 <code>translateY(12px)</code> / <code>opacity:0</code> 过渡到静止，并带 <code>backdrop-filter: blur(4px)</code> 的遮罩。</p>
+<p>响应式断点在 820px 与 420px：前者重排主区与统计格，后者收紧间距与字号；另有 <code>@media print</code> 隐藏背景与弹窗类元素。整个 CSS 没有外部字体、图片或动画库，装饰性的方块堆与网格都用纯 CSS 生成。</p>
+
+<h2 id="s4">main.js 的执行结构</h2>
+<p>脚本是一个立即执行函数，<code>'use strict'</code> 下按“取节点 → 定义函数 → 绑定事件 → 启动观察器”顺序执行：</p>
+<ol>
+<li><strong>能力探测</strong>：检测浏览器是否支持 passive 选项（<code>supportsPassive</code> 与 <code>popt</code>），为后续触摸监听预留。</li>
+<li><strong>取节点与状态</strong>：拿到两个按钮、两个弹窗、两个关闭按钮、toast 与所有 <code>[data-copy]</code>；声明 <code>activeModal</code>、<code>toastTimer</code>、<code>lastFocus</code>、<code>prefersReduced</code>。</li>
+<li><strong>弹窗</strong>：<code>openModal</code> 记录当前焦点、找弹窗内可聚焦元素、延迟聚焦第一个；<code>closeModal</code> 移除激活类、恢复焦点；<code>handleTab</code> 处理首尾循环。</li>
+<li><strong>复制</strong>：<code>copyText</code> 调 Clipboard API，失败走 <code>fallback</code>；成功后 <code>flashBtn</code> 改按钮文字为 Copied，<code>showToast</code> 显示提示。</li>
+<li><strong>显示</strong>：输入框聚焦全选；<code>IntersectionObserver</code> 观察到第一个统计数字进入视口时启动 <code>countUp</code>，随后断开观察器。</li>
+</ol>
+
+<h2 id="s5">弹窗生命周期</h2>
+<pre><code>点击 Add Server / Help
+  → openModal(modal)
+      lastFocus = document.activeElement
+      activeModal = modal
+      modal.classList.add('active')
+      html.classList.add('modal-open')       // 锁背景滚动
+      收集 input / button / [tabindex] 作为 first / last
+      setTimeout 0 后 focus first
+  → 用户操作
+      Tab / Shift+Tab：handleTab 在 first / last 间循环
+      Esc：closeModal
+      点击遮罩：只有 e.target === mask 才 closeModal
+      点击关闭按钮 / 内部按钮：closeModal
+  → closeModal()
+      移除 .active 与 modal-open
+      activeModal = null
+      setTimeout 0 后 lastFocus.focus()</code></pre>
+<p><code>openModal</code> 里有一个防重入判断：如果已有 <code>activeModal</code> 就直接返回，避免连续点击叠开两个弹窗。关闭使用 <code>setTimeout(0)</code> 恢复焦点，是为了等浏览器完成本次点击事件的默认行为后再聚焦，避免焦点被点击目标抢回去。</p>
+
+<h2 id="s6">复制与提示流程</h2>
+<pre><code>点击 [data-copy]
+  → 根据 data-copy 找目标 input，读 value（为空则返回）
+  → copyText(value, btn)
+      ├─ navigator.clipboard.writeText 存在且返回 Promise
+      │    成功 → flashBtn(btn) + showToast()
+      │    失败 → fallback(value, onSuccess)
+      └─ 否则 → fallback(value, onSuccess)
+  → flashBtn：保存 innerHTML 与内联样式，改文字为 Copied、data-done=true，
+             1400ms 后恢复
+  → showToast：清旧定时器 → 移除 .show → 读 offsetWidth 强制回流 → 加 .show
+             → 1800ms 后移除</code></pre>
+<p><code>fallback</code> 创建一个只读、<code>aria-hidden</code>、移出视口的 <code>textarea</code>，选中内容后执行 <code>document.execCommand('copy')</code>，无论成功与否都移除临时节点并调用回调。两条路径共用同一套按钮与 toast 反馈。</p>
+
+<h2 id="s7">统计递增与 logo 回退</h2>
+<p>统计数字只对带 <code>data-count</code> 的元素生效：<code>countUp</code> 按 <code>step = max(1, ceil(target / 32))</code> 每 30 ms 递增一次，约 1 秒到达目标；观察器只观察第一个统计元素，阈值 0.5，触发一次后断开。没有 <code>IntersectionObserver</code> 时直接把最终值写入文本。</p>
+<p>仓库里的 <code>js/logo.js</code> 是另一条独立逻辑：按 <code>logo.png → logo.svg → logo.jpg → logo.webp → assets/logo.png → assets/logo.svg</code> 依次尝试，<code>data-logo</code> 可指定首选地址；加载成功显示图片并隐藏文字回退，全部失败则隐藏图片。当前 <code>index.html</code> 只引入了 <code>js/main.js</code>，没有引入 <code>logo.js</code>，所以这套回退尚未在页面上生效。</p>
+
+<h2 id="s8">失败与边界</h2>
+<ul>
+<li>弹窗打开期间没有做背景 <code>inert</code> 或 <code>aria-modal</code> 声明，读屏软件不会自动把背景当不可交互；焦点陷阱只保证 Tab 在弹窗内循环。</li>
+<li>连续点击复制按钮时 <code>flashBtn</code> 会以最后一次保存的原始 HTML 为准；如果上一次尚未恢复就再次触发，保存的是“Copied”状态，可能导致按钮文字不还原——这是当前实现的一个边界。</li>
+<li><code>prefersReduced</code> 变量在 <code>main.js</code> 中计算了但没有使用；实际减少动效由 CSS 的 <code>prefers-reduced-motion</code> 媒体查询负责。</li>
+<li>页面不校验输入框内容，也不与服务器通信；所有展示值需要人工替换。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="index.html"><span class="dir">← 上一页 · 01</span>思路总览</a><a class="next" href="algorithms.html"><span class="dir">下一页 · 03 →</span>原理与算法</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

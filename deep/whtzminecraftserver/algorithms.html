@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web 深度解析 · 原理与算法 — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 原理与算法：焦点陷阱、剪贴板降级、toast 重触发、数字递增、logo 回退链与能力探测。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/whtzminecraftserver/algorithms.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web 深度解析 · 原理与算法 — wsh.dev">
+<meta property="og:description" content="WHTZ Minecraft Server Web 原理与算法：焦点陷阱、剪贴板降级、toast 重触发、数字递增、logo 回退链与能力探测。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/whtzminecraftserver/algorithms.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/whtzminecraftserver.html">项目简介页</a></p>
+  <h1>WHTZ Minecraft Server Web <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JS · 5 页深度专题 · 第 03 页 · 原理与算法</p>
+  <nav class="deep-tabs" aria-label="WHTZ Minecraft Server Web 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html" class="active" aria-current="page"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">焦点陷阱</a></li><li><a href="#s2">剪贴板复制与降级</a></li><li><a href="#s3">toast 重触发与按钮反馈</a></li><li><a href="#s4">数字递增</a></li><li><a href="#s5">logo 多级回退链</a></li><li><a href="#s6">能力探测与降级矩阵</a></li><li><a href="#s7">复杂度</a></li></ol></nav>
+
+<p>这个页面里没有复杂数值算法，所谓“算法”是几段精确的交互流程：焦点如何被约束、复制失败如何降级、toast 如何保证重复触发、数字何时开始递增、logo 如何逐级回退。它们的共同要求是：在边界条件下仍然行为确定。</p>
+
+<h2 id="s1">焦点陷阱</h2>
+<p>打开弹窗时先收集弹窗内可聚焦元素：</p>
+<pre><code>focusables = modal.querySelectorAll('input, button, [tabindex]:not([tabindex="-1"])')
+first = focusables[0] || null
+last  = focusables[focusables.length - 1] || null
+target = first || modal
+setTimeout(() => target.focus(), 0)</code></pre>
+<p>键盘事件在 <code>document</code> 上监听：</p>
+<pre><code>if (e.key == 'Escape' &amp;&amp; activeModal) { closeModal(); return; }
+if (e.key == 'Tab' &amp;&amp; activeModal) {
+    if (!first || !last) return
+    if (e.shiftKey &amp;&amp; document.activeElement == first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey &amp;&amp; document.activeElement == last) { e.preventDefault(); first.focus(); }
+}</code></pre>
+<p>这样在只有少量控件的弹窗里，Tab 与 Shift+Tab 只在首尾之间循环，不会把焦点送到背景页面。焦点进入用 <code>setTimeout(0)</code> 是为了让 <code>.active</code> 类先让元素变为可聚焦（<code>display:none</code> 时无法聚焦），再执行 <code>focus()</code>。关闭时同样延迟恢复 <code>lastFocus</code>，避免被关闭按钮的点击默认行为覆盖。</p>
+<p>边界：如果弹窗内没有可聚焦元素，焦点不会移动；<code>focusables</code> 是打开时的静态列表，弹窗内容若动态增删不会更新；焦点陷阱只处理 Tab 键，不拦截程序化聚焦。</p>
+
+<h2 id="s2">剪贴板复制与降级</h2>
+<pre><code>copyText(text, btn):
+    onSuccess = () => { flashBtn(btn); showToast(); }
+    if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText):
+        p = navigator.clipboard.writeText(text)
+        if p 是 Promise: p.then(onSuccess, () => fallback(text, onSuccess))
+        else: fallback(text, onSuccess)
+    else:
+        fallback(text, onSuccess)
+
+fallback(text, cb):
+    ta = createElement('textarea'); ta.value = text; readonly; aria-hidden
+    position fixed; top 0; left -9999px; opacity 0
+    append → focus → setSelectionRange(0, len)
+    ok = false
+    try { ok = document.execCommand('copy'); if (ok &amp;&amp; cb) cb() }
+    catch (e) { if (cb) cb() }
+    remove(ta)</code></pre>
+<p><code>navigator.clipboard.writeText</code> 需要在安全上下文（HTTPS 或 localhost）且通常由用户手势触发；本地双击打开 <code>file://</code> 或在旧 WebView 里可能不可用，因此回退路径是必要的。<code>execCommand('copy')</code> 虽然已废弃，但在用户点击事件内配合隐藏 textarea 仍广泛可用。</p>
+<p>一个细节：<code>fallback</code> 的 <code>catch</code> 分支同样调用 <code>cb</code>，这意味着执行异常时仍会显示“已复制”反馈。这是“按最佳努力提示”的取舍，严格做法是只在 <code>execCommand</code> 返回 <code>true</code> 或异常后确认选区复制成功才提示；目前实现偏乐观。</p>
+
+<h2 id="s3">toast 重触发与按钮反馈</h2>
+<pre><code>showToast():
+    if toastTimer: clearTimeout(toastTimer)
+    toast.classList.remove('show')
+    void toast.offsetWidth          // 强制一次布局，重置过渡起点
+    toast.classList.add('show')
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); toastTimer = null }, 1800)</code></pre>
+<p>如果只重复 <code>add('show')</code>，元素已经处于 <code>opacity:1</code>，过渡不会重播；先移除类再读取 <code>offsetWidth</code> 强制浏览器计算一次布局，再添加类，就能让淡入动画从头开始。定时器在每次触发前清除，保证最后一次操作决定隐藏时刻。</p>
+<p><code>flashBtn</code> 保存按钮原始 <code>innerHTML</code> 与 <code>background</code> / <code>color</code> 内联样式，改为 <code>Copied</code> 并设置 <code>data-done="true"</code>，1400 ms 后恢复。这里没有保存 / 清除定时器，连续快速点击时后一次点击读到的是已被改写的 <code>innerHTML</code>，可能把“Copied”当作原始文字保存下来；稳妥做法是给按钮挂一个定时器引用并在恢复前取消。</p>
+
+<h2 id="s4">数字递增</h2>
+<pre><code>counted = false
+io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting) &amp;&amp; !counted) {
+        counted = true
+        for each .stat b[data-count]: countUp(el, parseInt(data-count))
+        io.disconnect()
+    }
+}, { threshold: 0.5 })
+io.observe(stats[0])
+
+countUp(el, target):
+    cur = 0; step = max(1, ceil(target / 32))
+    timer = setInterval(() => {
+        cur += step
+        if (cur >= target) { cur = target; clearInterval(timer) }
+        el.textContent = cur
+    }, 30)</code></pre>
+<p>递增约 32 步 × 30 ms ≈ 1 秒完成，属于视觉装饰而非数据加载；元素初始文本为 <code>0</code>，只有带 <code>data-count</code> 的第一个统计格参与，其余三格是静态文本。不支持观察器时直接写入最终值，避免数字永远停在 0。</p>
+
+<h2 id="s5">logo 多级回退链</h2>
+<pre><code>list = ['logo.png', 'logo.svg', 'logo.jpg', 'logo.webp',
+        'assets/logo.png', 'assets/logo.svg']
+seed = img.getAttribute('data-logo')
+if seed 不在 list 中: list.unshift(seed)
+step = 1
+
+onLoad:  显示 img，隐藏 .logo-fallback
+onError: 若 step &lt; list.length: img.src = list[step]; step += 1
+         否则: img.style.display = 'none'
+
+img.addEventListener('load', onLoad); img.addEventListener('error', onError)
+if (img.complete &amp;&amp; img.naturalWidth &gt; 0) onLoad()
+else if (!img.getAttribute('src')) img.src = list[0]</code></pre>
+<p>这是一条确定性的候选链：先看 <code>data-logo</code> 是否指定了候选外的地址，有就优先；每次 <code>error</code> 换下一个，全部失败就隐藏图片并露出旁边文字。加载完成判断用 <code>complete &amp;&amp; naturalWidth &gt; 0</code>，覆盖脚本执行前图片已经加载好的情况。该文件当前未被 <code>index.html</code> 引入；若要启用，只需在 <code>main.js</code> 前加一行 <code>&lt;script src="js/logo.js"&gt;&lt;/script&gt;</code>，并给 <code>img</code> 补上回退文字元素即可。</p>
+
+<h2 id="s6">能力探测与降级矩阵</h2>
+<div class="table-wrap"><table>
+<tr><th>能力</th><th>支持时</th><th>不支持时</th></tr>
+<tr><td>Clipboard API</td><td><code>writeText</code> Promise 成功即提示</td><td>隐藏 textarea + <code>execCommand</code></td></tr>
+<tr><td>IntersectionObserver</td><td>进入视口启动递增，触发后断开</td><td>直接写入最终数值</td></tr>
+<tr><td>passive 事件选项</td><td>探测并准备 <code>{ passive: true }</code>（当前尚无对应监听）</td><td>回退为 <code>false</code></td></tr>
+<tr><td>prefers-reduced-motion</td><td>—</td><td>CSS 媒体查询把动画 / 过渡压到 0.01ms</td></tr>
+<tr><td>JS 未加载</td><td>—</td><td>页面内容与静态统计仍可读，弹窗无法打开</td></tr>
+</table></div>
+
+<h2 id="s7">复杂度</h2>
+<ul>
+<li>弹窗：打开与关闭 O(弹窗内可聚焦元素数)，键盘事件处理 O(1)。</li>
+<li>复制：O(1) 字符串读写；降级路径 O(1) 个临时节点。</li>
+<li>递增：每个目标 32 次定时回调，固定约 1 秒；观察器只观察一个元素。</li>
+<li>整体：单页、单 CSS、单 JS，无路由、无虚拟 DOM、无状态树。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="architecture.html"><span class="dir">← 上一页 · 02</span>架构与流程</a><a class="next" href="design.html"><span class="dir">下一页 · 04 →</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

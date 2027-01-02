@@ -1,17 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://whtzwsh.github.io/</loc><lastmod>2026-12-30</lastmod><priority>1.0</priority></url>
+  <url><loc>https://whtzwsh.github.io/</loc><lastmod>2027-01-02</lastmod><priority>1.0</priority></url>
   <url><loc>https://whtzwsh.github.io/projects.html</loc><lastmod>2027-01-02</lastmod><priority>0.9</priority></url>
   <url><loc>https://whtzwsh.github.io/projects/rime-physics-engine.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://whtzwsh.github.io/projects/rime-breakout-3d.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://whtzwsh.github.io/projects/miniml.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://whtzwsh.github.io/projects/whtzminecraftserver.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://whtzwsh.github.io/projects/site.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.9</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-physics-engine/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-physics-engine/architecture.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-physics-engine/algorithms.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-physics-engine/design.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-physics-engine/optimization.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-breakout-3d/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-breakout-3d/architecture.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-breakout-3d/algorithms.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-breakout-3d/design.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/rime-breakout-3d/optimization.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/miniml/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/miniml/architecture.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/miniml/algorithms.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/miniml/design.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/miniml/optimization.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/whtzminecraftserver/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/whtzminecraftserver/architecture.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/whtzminecraftserver/algorithms.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/whtzminecraftserver/design.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/whtzminecraftserver/optimization.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/site/index.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/site/architecture.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/site/algorithms.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/site/design.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://whtzwsh.github.io/deep/site/optimization.html</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
   <url><loc>https://whtzwsh.github.io/blog.html</loc><lastmod>2027-01-02</lastmod><priority>0.9</priority></url>
-  <url><loc>https://whtzwsh.github.io/about.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/about.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://whtzwsh.github.io/posts/rime-mod-loader.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
-  <url><loc>https://whtzwsh.github.io/posts/rime-physics-engine.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://whtzwsh.github.io/posts/miniml.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://whtzwsh.github.io/posts/android-dual-renderer.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://whtzwsh.github.io/posts/why-build-from-scratch.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/posts/rime-physics-engine.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/posts/miniml.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/posts/android-dual-renderer.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://whtzwsh.github.io/posts/why-build-from-scratch.html</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
 </urlset>

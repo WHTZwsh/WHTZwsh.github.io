@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web 深度解析 · 设计与取舍 — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 设计与取舍：原生实现、焦点管理、可访问性优点与缺口、占位数据与图文边界。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/whtzminecraftserver/design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web 深度解析 · 设计与取舍 — wsh.dev">
+<meta property="og:description" content="WHTZ Minecraft Server Web 设计与取舍：原生实现、焦点管理、可访问性优点与缺口、占位数据与图文边界。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/whtzminecraftserver/design.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/whtzminecraftserver.html">项目简介页</a></p>
+  <h1>WHTZ Minecraft Server Web <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JS · 5 页深度专题 · 第 04 页 · 设计与取舍</p>
+  <nav class="deep-tabs" aria-label="WHTZ Minecraft Server Web 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html" class="active" aria-current="page"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">关键决策</a></li><li><a href="#s2">为什么不用框架与原生 dialog</a></li><li><a href="#s3">可访问性盘点</a></li><li><a href="#s4">视觉设计</a></li><li><a href="#s5">文案与数据边界</a></li><li><a href="#s6">与项目简介页的出入</a></li><li><a href="#s7">改进清单</a></li></ol></nav>
+
+<p>这个页面的设计目标不是“展示技术”，而是“把加入服务器这件事做顺”。它选择了最小的技术栈，把精力放在弹窗与复制的细节上；同时也留下了一些教学示例常见的缺口，值得如实记录。</p>
+
+<h2 id="s1">关键决策</h2>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>选择</th><th>放弃的方案</th><th>代价与理由</th></tr>
+<tr><td>技术栈</td><td>原生 HTML / CSS / JS，无构建</td><td>React / Vue 等框架</td><td>需要手写焦点管理与状态，但页面零依赖、直接打开即可用</td></tr>
+<tr><td>弹窗载体</td><td>普通 <code>div.modal-mask</code> + 类切换</td><td>原生 <code>&lt;dialog&gt;.showModal()</code></td><td>要自己实现焦点陷阱、Esc、遮罩关闭与滚动锁；换来完全可控的动画与样式，且兼容旧 WebView</td></tr>
+<tr><td>焦点管理</td><td>打开记录触发元素、聚焦第一个控件、Tab 首尾循环、关闭还原</td><td>不做处理，依赖浏览器默认顺序</td><td>代码量增加，但键盘用户不会“丢焦点”到背景</td></tr>
+<tr><td>复制</td><td>Clipboard API + <code>execCommand</code> 回退</td><td>只调用 Clipboard API</td><td>多一条旧环境路径，保证本地文件和旧浏览器也能复制</td></tr>
+<tr><td>数据</td><td>全部写死在 HTML</td><td>同源 <code>fetch</code> 服务器状态 JSON</td><td>无需后端，但展示值需要手动维护，且当前占位数值彼此不一致</td></tr>
+<tr><td>动画</td><td>CSS 过渡 + 进入视口后 JS 递增</td><td>滚动监听 / 动画库</td><td>只有数字需要 JS，其他交给 CSS；减少主线程工作</td></tr>
+<tr><td>样式组织</td><td>变量 + 组件类，压缩为单行</td><td>预处理器 / 原子类</td><td>单行不利于人工阅读，但文件小、一个请求；本项目保持“成品静态资源”风格</td></tr>
+<tr><td>logo</td><td>独立 <code>logo.js</code> 多级回退</td><td>固定 <code>logo.png</code></td><td>灵活但当前未接入 index.html，属于预留能力</td></tr>
+</table></div>
+
+<h2 id="s2">为什么不用框架与原生 dialog</h2>
+<p>页面只有两个弹窗、两个复制按钮、一个计数动画，引入框架的收益很低：打包体积、构建步骤与运行时都会增加复杂度，而真正容易出错的焦点管理仍然要自己处理。原生 <code>&lt;dialog&gt;</code> 能提供模态语义与焦点约束，但样式定制、遮罩模糊、进场动画与旧 WebView 兼容性需要额外工作，且当前项目已经有既定的弹窗样式；因此选择自己实现一个轻量的模态层。</p>
+<p>这个选择的代价是可访问性语义不完整：没有 <code>role="dialog"</code> 与 <code>aria-modal="true"</code>，读屏软件不会把弹窗识别为对话框，也不一定会忽略背景内容。要改进不需要引入框架，只需给 <code>.modal</code> 补上语义属性、在打开时给主内容加 <code>inert</code>（或 <code>aria-hidden</code>），并把 toast 设为 <code>aria-live="polite"</code>。</p>
+
+<h2 id="s3">可访问性盘点</h2>
+<div class="table-wrap"><table>
+<tr><th>项目</th><th>当前状态</th><th>说明</th></tr>
+<tr><td>键盘打开 / 关闭</td><td>已做</td><td>按钮可聚焦，Esc 关闭，焦点回到触发元素</td></tr>
+<tr><td>焦点陷阱</td><td>已做</td><td>Tab / Shift+Tab 在弹窗首尾循环</td></tr>
+<tr><td>关闭按钮标签</td><td>已做</td><td>两个关闭按钮都有 <code>aria-label="Close"</code></td></tr>
+<tr><td>输入框只读与全选</td><td>已做</td><td>只读输入框聚焦自动全选，便于手动复制</td></tr>
+<tr><td>对话框语义</td><td>缺失</td><td>没有 <code>role="dialog"</code>、<code>aria-modal</code>、<code>aria-labelledby</code></td></tr>
+<tr><td>背景隔离</td><td>缺失</td><td>没有 <code>inert</code> / <code>aria-hidden</code>，读屏仍可浏览背景</td></tr>
+<tr><td>复制结果播报</td><td>部分</td><td>按钮文字变为 Copied，但按钮本身、toast 都无 <code>aria-live</code></td></tr>
+<tr><td>减少动效</td><td>已做</td><td>CSS <code>prefers-reduced-motion</code> 压掉过渡；JS 中的 <code>prefersReduced</code> 变量未使用</td></tr>
+<tr><td>图片替代</td><td>部分</td><td>logo 有 <code>alt="WHTZ"</code>，回退文字有 <code>aria-hidden="true"</code>，但回退脚本尚未加载</td></tr>
+<tr><td>自动聚焦</td><td>已做</td><td>打开弹窗延迟聚焦第一个控件；不自动抢焦点在页面加载时</td></tr>
+</table></div>
+
+<h2 id="s4">视觉设计</h2>
+<p>视觉是浅色极简卡片风：<code>#f4f5f7</code> 浅灰底色上叠一层 56px 网格纹（<code>opacity: .4</code>），顶部是半透明毛玻璃状态栏，主区一张白色大卡片（左文案、右方块堆装饰），下方四张统计卡；卡片统一 18px 圆角与柔和阴影。弹窗用模糊遮罩与卡片上浮过渡；主按钮为近黑实心，次按钮为白底描边。方块堆（<code>.b1</code> / <code>.b2</code> / <code>.b3</code>）与网格都是纯 CSS，不依赖额外图片，因此页面只有一个图片请求（logo）。整体并非像素字体复刻，而是用干净的卡片排版加少量方块元素点出 Minecraft 主题。</p>
+<p>英文文案保持短句与动作导向：主按钮 “Add Server”，次按钮 “Help”，弹窗标题 “Add WHTZ to your list”；Help 弹窗内容为 Coming Soon 占位。页面里的 “Online 42/100” 与统计格 “128” 不一致，“99.9% / 1.21 / v1.21” 也都是展示值；接真实数据时应由同一份数据渲染顶栏与统计格，避免两处漂移。</p>
+
+<h2 id="s5">文案与数据边界</h2>
+<ul>
+<li>服务器 IP <code>xxx.xxx.xxx</code> 与端口 <code>19083</code> 是占位；上线前必须替换为真实地址，并考虑是否只显示域名。</li>
+<li>Help 弹窗是 Coming Soon 占位，没有帮助内容与链接。</li>
+<li>没有服务器状态查询；在线人数、在线率、延迟与版本均为静态展示。</li>
+<li>顶栏在线人数与统计格在线人数来自两个写死的位置，容易不一致；建议改为同一数据源或统一的占位变量。</li>
+<li>页面未接入 <code>js/logo.js</code>，logo 只有 <code>logo.png</code> 一条路径；若图片缺失，文字回退不会自动接管。</li>
+</ul>
+
+<h2 id="s6">与项目简介页的出入</h2>
+<p>本站项目简介页提到 <code>js/logo.js</code> 处理 logo 回退，这是仓库里确实存在的文件；但 <code>index.html</code> 当前只引入 <code>js/main.js</code>，所以在线页面实际没有启用回退链。本专题以仓库当前代码为准记录这一差异；要让它生效需要把脚本引入页面并补上回退元素。类似地，简介页说统计数字在进入视口时由 <code>IntersectionObserver</code> 触发递增——这一点准确，但只有带 <code>data-count</code> 的在线数参与，其他三个统计值本来就是静态文本。</p>
+
+<h2 id="s7">改进清单</h2>
+<ol>
+<li>给弹窗补 <code>role="dialog"</code>、<code>aria-modal="true"</code>、<code>aria-labelledby</code>，打开时给主内容加 <code>inert</code>。</li>
+<li>把 toast 设为 <code>aria-live="polite"</code>，复制按钮增加 <code>aria-label</code> 或状态描述。</li>
+<li>用单一数据源渲染顶栏与统计格，或统一占位值；Help 弹窗填入真实内容。</li>
+<li>引入 <code>logo.js</code> 或删除该文件，避免文档与实现不一致。</li>
+<li><code>flashBtn</code> 保存并取消定时器，防止连续点击后按钮文字不还原；<code>fallback</code> 只在确认复制成功时提示。</li>
+<li>把 <code>prefersReduced</code> 用于递增动画开关，做到 CSS 与 JS 行为一致。</li>
+<li>如需更语义化的模态，可评估迁移到原生 <code>&lt;dialog&gt;</code>；否则保持现状并把焦点管理补完整。</li>
+</ol>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="algorithms.html"><span class="dir">← 上一页 · 03</span>原理与算法</a><a class="next" href="optimization.html"><span class="dir">下一页 · 05 →</span>优化与创新</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

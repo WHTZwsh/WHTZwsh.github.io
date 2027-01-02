@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Breakout 3D 深度解析 · 原理与算法 — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 原理与算法：游戏规则下的物理、球方向调节、关卡生成、滚转插值、形变映射、瞄准线与模组解释器。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-breakout-3d/algorithms.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Breakout 3D 深度解析 · 原理与算法 — wsh.dev">
+<meta property="og:description" content="Rime Breakout 3D 原理与算法：游戏规则下的物理、球方向调节、关卡生成、滚转插值、形变映射、瞄准线与模组解释器。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-breakout-3d/algorithms.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-breakout-3d.html">项目简介页</a></p>
+  <h1>Rime Breakout 3D <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">v6.7 · Android · 5 页深度专题 · 第 03 页 · 原理与算法</p>
+  <nav class="deep-tabs" aria-label="Rime Breakout 3D 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html" class="active" aria-current="page"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">物理调用：引擎在游戏里怎么跑</a></li><li><a href="#s2">球体控制：从“夹紧”到“限速转向”</a></li><li><a href="#s3">挡板映射与灵敏度</a></li><li><a href="#s4">发球、计分与关卡推进</a></li><li><a href="#s5">关卡生成：8 种母版 + 确定性扰动</a></li><li><a href="#s6">渲染侧算法：球体形状、插值与插帧</a></li><li><a href="#s7">模组运行时：解释器与事件总线</a></li><li><a href="#s8">算法复杂度与实时预算</a></li></ol></nav>
+
+<p>这一页讲游戏自己实现的规则与算法。引擎负责刚体求解（详见 <a href="../rime-physics-engine/algorithms.html">引擎算法页</a>），游戏层要做的是：把街机规则翻译成对刚体的操作，把几何与颜色变成可渲染的数组，把玩家输入变成稳定而可调的手感，并让模组能在不破坏主循环的前提下介入。</p>
+
+<h2 id="s1">物理调用：引擎在游戏里怎么跑</h2>
+<p>世界重力为 <code>(0, -9.81, 0) m/s²</code>，球、挡板、砖块、侧壁 / 后壁与桌面都是真实刚体。挡板是运动学刚体，位置由输入驱动、碰撞由引擎计算；砖块在命中后按耐久减血或移除；球在每帧还会被施加规则层冲量来稳定速度方向。引擎内部把步长切成不超过 1/120 s 的子步，顺序冲量求解，材料参数如下：</p>
+<div class="table-wrap"><table>
+<tr><th>对象</th><th>恢复系数</th><th>摩擦系数</th><th>说明</th></tr>
+<tr><td>球</td><td>0.05</td><td>0.03</td><td>低反弹，主要靠规则层维持速度</td></tr>
+<tr><td>砖块</td><td>1.0</td><td>0.15</td><td>被击中后不吞速度</td></tr>
+<tr><td>墙壁</td><td>1.0</td><td>默认</td><td>保持反弹</td></tr>
+<tr><td>挡板</td><td>1.0</td><td>0.7</td><td>高摩擦，便于带方向</td></tr>
+<tr><td>桌面</td><td>—</td><td>0.01</td><td>极低摩擦，减少干扰</td></tr>
+</table></div>
+<p>恢复系数混合取两者最大值，摩擦混合取几何平均 <code>√(μ_A μ_B)</code>。所以球撞挡板时，恢复取 1.0、摩擦取 <code>√(0.03 × 0.7) ≈ 0.145</code>。游戏规则层还保证速度落在关卡目标值附近，并强约束 <code>|vx| ≥ 0.18 v</code>、<code>|vz| ≥ 0.30 v</code>，避免出现纯横向或纯纵向的死循环。</p>
+
+<h2 id="s2">球体控制：从“夹紧”到“限速转向”</h2>
+<p>v6.7 修“球偶尔突然变向”的思路值得单独讲。此前 <code>regulate_ball</code> 每帧把速度分量硬夹到合法区间，虽然能防死循环，但一旦球撞墙后角度落在边界外，就会被瞬间扭到另一个方向，表现为突然拐弯。</p>
+<p>现在的做法分三层：</p>
+<ol>
+<li><strong>角度窗口</strong>：把速度转换到 <code>theta = atan2(|ux|, |uz|)</code>，只允许落在 <code>[asin(0.16), acos(0.32)]</code>，即横向占比 ≥ 0.16、纵向占比 ≥ 0.32。</li>
+<li><strong>限速转向</strong>：超出窗口时不直接改分量，而是每帧最多转 <code>rate × dt</code>：普通情况 2.0 rad/s，球接近水平（<code>az &lt; 0.06</code>）时 4.2 rad/s，单帧转角再夹到 0.05 s 对应上限，约 2°/帧。慢慢转向既满足约束，也不会出现视觉上的瞬移。</li>
+<li><strong>停滞救援</strong>：连续位移过小超过 0.55 s 才判定卡住（阈值由 0.32 s 提高，位移比由 0.22 收紧到 0.16），救援时保留朝上方向（<code>rz ≤ -0.32</code>、<code>|rx| ≥ 0.16</code>）与横向分量，不再固定改写角度；速度不足时用位置偏置重新发射。</li>
+</ol>
+<pre><code>let theta = atan2(|ux|, |uz|);
+let lo = asin(0.16); let hi = acos(0.32);
+let rate = if az &lt; 0.06 { 4.2 } else { 2.0 };
+let max_turn = rate * dt.clamp(0.0, 0.05);
+theta = clamp(theta, lo, hi)  ← 按 max_turn 逐步逼近，而不是一步到位</code></pre>
+<p>恒高方面：球体在 v6.2 之后重力缩放为 0、每帧锁在固定高度、垂直速度归零，所以不会被砖块或挡板弹飞；v6.3 改为按水平位移与半径积分姿态四元数，移动时有物理滚转，静止时不会空转。</p>
+
+<h2 id="s3">挡板映射与灵敏度</h2>
+<p>触摸位置不是直接映到世界坐标，而是按屏幕横向比例映射并乘灵敏度，再夹到挡板可活动范围：</p>
+<pre><code>worldX = (2 * screenRatio - 1) * 4.35 * sensitivity
+worldX = clamp(worldX, -2.9, 2.9)
+maxSpeed = 14 + 14 * sensitivity        // 1.0× 时 28 m/s</code></pre>
+<p>灵敏度可调 0.5×–4.0×（步进 0.1，默认 1.0×）。挡板半宽可调 0.55–1.55（默认 0.95），活动范围 <code>limit = TABLE_HALF_X - halfX - 0.15</code>，同时改碰撞盒、惯量、AABB、触摸映射、越界回收、残影宽度与关卡重载。挡板残影用最近 48 个历史位置、10 个时间片按扫过距离拉伸，继承挡板颜色并做二次衰减；速度门控保证慢速或静止时不会出现拖影。</p>
+
+<h2 id="s4">发球、计分与关卡推进</h2>
+<ul>
+<li><strong>生命与状态</strong>：3 条命；READY 点击发球，游戏中球出界扣命并回到 READY，清空砖块进入下一关，命用完进入 GAME OVER，点击重开。</li>
+<li><strong>计分</strong>：每次命中 +10，击碎额外 <code>40 × 最大耐久</code>；模组倍率同时作用于两项。HUD 跳字显示本次增量，击碎时显示含奖励的总增量，字号更大并用金色高亮。</li>
+<li><strong>球速</strong>：第 N 关目标速度 <code>8.0 + 0.7 × (N - 1)</code> m/s，上限 12 m/s；排数 <code>min(3 + N - 1, 5)</code>。</li>
+<li><strong>CCD / 网格 / 并行</strong>：设置开启后分别对球体设置 <code>ccd_enabled</code>、把桌面换成 <code>TriangleMesh</code> 资产、调用 <code>set_parallel</code>；默认保持旧手感。</li>
+<li><strong>快照</strong>：发球与过关时保存引擎快照 v4（含凸包 / 网格 / 复合资产），模组可以请求回退到检查点。</li>
+</ul>
+
+<h2 id="s5">关卡生成：8 种母版 + 确定性扰动</h2>
+<p>没有固定关卡表，第 1 关起全部由 <code>level_gen.rs</code> 按关卡号确定性生成。8 种图案母版循环演化：经典阵列、棋盘星阵、菱形棱镜、对称要塞、正弦光波、环形回廊、箭雨斜列、星云簇团；随关卡叠加旋转、镜像、错位与行数扩展。每关随机挑 <code>3 + ((N - 1) mod 3)</code> 个有效位置挖空（3 / 4 / 5 个），且同一行最多一个空位。</p>
+<pre><code>seed = 0x5EED ^ (level.wrapping_mul(0x9E3779B97F4A7C15))
+hue   ~ 均匀随机
+sat   ∈ [0.68, 0.95]
+val   ∈ [0.88, 1.0]
+hp    ∈ {1, 2, 3}
+v         = 0.72 + 0.14 * (hp - 1)
+emissive  = 0.24 + 0.16 * (hp - 1)</code></pre>
+<p>同一关卡每次进入的布局与颜色完全一致，不同关卡不同。耐久不靠色相区分，而用亮度与自发光区分；两套渲染后端共用同一公式，所以同一关在 GLES 与 Vulkan 下颜色一致。</p>
+
+<h2 id="s6">渲染侧算法：球体形状、插值与插帧</h2>
+<h3>10 种形状即 10 种碰撞体</h3>
+<div class="table-wrap"><table>
+<tr><th>外观</th><th>引擎形状</th><th>实现</th></tr>
+<tr><td>球体 / 立方体</td><td><code>Sphere</code> / <code>Box</code></td><td>解析形状，质量与惯量按公式</td></tr>
+<tr><td>圆柱体 / 胶囊体</td><td><code>Cylinder</code> / <code>Capsule</code></td><td>引擎解析形状</td></tr>
+<tr><td>八面体 / 圆锥 / 星形 / 二十面体 / 钻石</td><td><code>ConvexHull</code></td><td>用与渲染网格同尺寸的点集建凸包资产</td></tr>
+<tr><td>圆环</td><td><code>Compound</code></td><td>12 个球组成的复合环</td></tr>
+</table></div>
+<p>球体大小滑块 0.16–0.42 改变的是真实半径：Rust 侧替换形状、重算质量与转动惯量、更新 AABB，持球高度与救援高度随形状半高自适应；切换形状不重置关卡进度。物理围墙加高到 8 m，防止非球体被砖块弹起后越墙飞出。</p>
+<h3>插帧与缩放</h3>
+<p>游戏开启「插帧」后，逻辑固定 60 Hz 步进，渲染按显示刷新率（最高 120 Hz）在前后两个逻辑状态之间插值：位置线性插值，姿态四元数球面插值。关闭插帧时逻辑步长随帧间隔推进。界面层另有「界面插帧」：HUD 缩放、积分跳字位置 / 透明度 / 缩放与弹字入场用对齐 VSync 的指数插值，与帧率解耦；设置刷新与语言重建合并到下一帧执行。</p>
+<h3>瞄准辅助线与调视线框</h3>
+<p>READY 状态用引擎 <code>raycast</code> 从球心向砖块场发射，最多计算 3 次反弹并把采样点以发光球面画进场景的表面通道；发球后自动隐藏。开启「物理调视线框」后每帧调用 <code>debug_lines</code>（AABB 12 边、球 / 胶囊轴线、接触法线），每段线段按细长盒渲染，GLES 与 Vulkan 各自实现，Vulkan 通过 <code>record_scene</code> 的 <code>lines</code> 参数绘制。</p>
+
+<h2 id="s7">模组运行时：解释器与事件总线</h2>
+<p>模组是纯文本：<code>mod.txt</code> / <code>mod.json</code> 清单加一个可选的 <code>mod.js</code>。脚本不是 JavaScript，而是一门类似 JS 的小语言，由纯 Java 的树遍历解释器执行，无第三方依赖。核心约束：</p>
+<div class="table-wrap"><table>
+<tr><th>项</th><th>限制 / 机制</th><th>目的</th></tr>
+<tr><td>执行预算</td><td>单次回调累计 20,000 步，递归深度 96</td><td>防死循环与栈溢出，超限抛错并重置解释器</td></tr>
+<tr><td>事件队列</td><td>最多 64 条，每帧派发 16 条，禁止覆盖内置保留事件名</td><td>帧内稳定、防模组互相刷屏</td></tr>
+<tr><td>钩子位图</td><td>16 位钩子掩码（核心侧）</td><td>只调用注册过的钩子</td></tr>
+<tr><td>权限</td><td>events / scene / physics / state / settings / hud / store</td><td>清单声明用途，解析时校验</td></tr>
+<tr><td>资源</td><td>最多 16 个 assets 文本文件，单个 64 KB</td><td>限制包体与读取量</td></tr>
+</table></div>
+<p>API v3 新增事件总线：模组可以 <code>mod.broadcast(name, args)</code> 广播或 <code>mod.send(targetId, name, args)</code> 定向发送；事件进入队列，在帧末 <code>dispatchEvents()</code> 里带重入保护地派发，目标处理前检查权限与保留名。这样模组之间可以协作，但不会在钩子中途互相打断造成状态撕裂。清单还增加 <code>permissions</code>、<code>homepage</code>、<code>license</code>，并校验 http(s) 链接。完整设计见 <a href="../../posts/rime-mod-loader.html">《从零写一个模组加载器》</a>。</p>
+
+<h2 id="s8">算法复杂度与实时预算</h2>
+<div class="table-wrap"><table>
+<tr><th>环节</th><th>规模</th><th>复杂度 / 预算</th></tr>
+<tr><td>物理步</td><td>≤ 64 砖 + 球 + 挡板 + 墙</td><td>引擎子步 ≤ 1/120 s；游戏层固定 60 Hz 可插帧</td></tr>
+<tr><td>关卡生成</td><td>最多 5 行 × 9 列</td><td>O(砖块数)，只在进关时执行</td></tr>
+<tr><td>场景打包</td><td>4,084 float</td><td>O(砖块 + 粒子 + 表面)，单次线性写入</td></tr>
+<tr><td>模组脚本</td><td>每个回调 20,000 步</td><td>最坏情况有硬上限，不随帧累积</td></tr>
+<tr><td>事件派发</td><td>64 条队列</td><td>每帧最多 16 条</td></tr>
+<tr><td>渲染</td><td>砖块 / 粒子 / 96 表面</td><td>GLES 实例化合批；Vulkan push constants 逐物体</td></tr>
+</table></div>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="architecture.html"><span class="dir">← 上一页 · 02</span>架构与流程</a><a class="next" href="design.html"><span class="dir">下一页 · 04 →</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

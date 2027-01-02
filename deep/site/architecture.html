@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本站 深度解析 · 架构与流程 — wsh.dev</title>
+<meta name="description" content="本站架构与流程：目录结构、共享页面骨架、CSS 变量与组件、JS 模块、深度专题页面结构、访问与发布流程。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/site/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="本站 深度解析 · 架构与流程 — wsh.dev">
+<meta property="og:description" content="本站架构与流程：目录结构、共享页面骨架、CSS 变量与组件、JS 模块、深度专题页面结构、访问与发布流程。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/site/architecture.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/site.html">项目简介页</a></p>
+  <h1>本站 <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JavaScript · 5 页深度专题 · 第 02 页 · 架构与流程</p>
+  <nav class="deep-tabs" aria-label="本站 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html" class="active" aria-current="page"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">目录结构</a></li><li><a href="#s2">页面骨架</a></li><li><a href="#s3">页面类型与版式</a></li><li><a href="#s4">CSS 分层</a></li><li><a href="#s5">main.js 的模块划分</a></li><li><a href="#s6">深度专题的页面结构</a></li><li><a href="#s7">访问流程</a></li><li><a href="#s8">静态资源的边界</a></li></ol></nav>
+
+<p>站点是一个传统的多页静态应用：每个 URL 对应仓库里的一个 HTML 文件，所有页面共享同一份 CSS 与 JS，页头页脚通过复制保持一致。没有模板引擎或运行时注入，所以任意页面单独打开都能完整工作，查看源代码就是最终产物。</p>
+
+<h2 id="s1">目录结构</h2>
+<pre><code>whtzwsh.github.io/
+├── index.html                首页：最近 / 项目 / 笔记
+├── projects.html             项目索引
+├── blog.html                 笔记列表（标签筛选）
+├── about.html                关于
+├── 404.html                  自定义错误页
+├── projects/                 5 个项目简介页
+├── posts/                    5 篇技术笔记
+├── deep/
+│   ├── index.html            深度专题入口
+│   ├── rime-physics-engine/  index / architecture / algorithms / design / optimization
+│   ├── rime-breakout-3d/     同上 5 页
+│   ├── miniml/               同上 5 页
+│   ├── whtzminecraftserver/  同上 5 页
+│   └── site/                 同上 5 页
+├── assets/
+│   ├── css/style.css         全部样式（主题变量 + 组件 + 响应式）
+│   ├── js/main.js            主题、菜单、复制、筛选、截图切换、年份
+│   └── img/                  favicon、头像、GLES / Vulkan 截图
+├── sitemap.xml / robots.txt
+├── sync-state.json           同步账本
+├── README.md                 结构与更新记录
+└── .nojekyll</code></pre>
+
+<h2 id="s2">页面骨架</h2>
+<p>每个 HTML 页面遵循同一结构：</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN" data-theme="dark"&gt;
+&lt;head&gt;
+  meta charset / viewport / title / description / author / theme-color
+  favicon + stylesheet + canonical + Open Graph / Twitter
+  内联脚本：读取 localStorage 或系统偏好，尽早设置 data-theme
+&lt;/head&gt;
+&lt;body&gt;
+  .skip-link                          跳转链接
+  header.site-header > .wrap         品牌 + 主导航 + 主题按钮 + 移动菜单按钮
+  main#main > .wrap                  页面主体
+  footer.site-footer                 版权 + 页脚导航
+  script src="assets/js/main.js"
+&lt;/body&gt;</code></pre>
+<p>所有资源用相对路径（深层页面是 <code>../../assets/...</code>），所以本地 <code>file://</code> 或任意子路径托管都能打开。主题脚本放在 <code>&lt;head&gt;</code> 内联执行而不是等 <code>main.js</code>，是为了在首次绘制前设置好 <code>data-theme</code>，避免浅色用户看到深色闪烁。</p>
+
+<h2 id="s3">页面类型与版式</h2>
+<div class="table-wrap"><table>
+<tr><th>类型</th><th>关键类</th><th>版式</th></tr>
+<tr><td>首页</td><td><code>.intro</code> <code>.section</code> <code>.log-list</code> <code>.entry-list</code> <code>.post-list</code></td><td>简介 + 三个列表区块，日志用日期 + 段落两列网格</td></tr>
+<tr><td>项目索引</td><td><code>.page-head</code> <code>.entry-list</code></td><td>标题 + 每项标题 / 版本行 / 摘要</td></tr>
+<tr><td>项目简介</td><td><code>.project</code> <code>.shots</code> <code>.links</code> <code>details.changelog</code></td><td>长段落叙述 + 截图切换 + 外链 + 折叠版本记录</td></tr>
+<tr><td>笔记</td><td><code>.article</code> <code>.article-head</code> <code>.prose</code></td><td>返回链接、日期与阅读时长、标题、导语、正文；代码块自动包复制按钮</td></tr>
+<tr><td>深度专题</td><td><code>.deep-head</code> <code>.deep-tabs</code> <code>.toc</code> <code>.deep-article</code> <code>.deep-pager</code></td><td>面包屑 + 标题 + 5 页标签栏；正文前有本页目录；底部上一页 / 下一页</td></tr>
+<tr><td>关于 / 404</td><td><code>.about-head</code></td><td>头像与简介；404 提供回首页入口</td></tr>
+</table></div>
+
+<h2 id="s4">CSS 分层</h2>
+<pre><code>:root { --paper --paper-alt --ink --ink-soft --muted --line --line-soft
+        --link --link-hover --mark --code-bg --width --serif --sans --mono }
+[data-theme="dark"] { 覆盖颜色变量 }
+基础：box-sizing / body / a / skip-link / .wrap
+通用排版：h1–h3 / p / code / pre / blockquote / hr / img / .meta / .date
+区块：header / intro / section-title / log-list / entry-list / post-list
+页面：page-head / project / links / shots / details / changelog / repl
+博客：filters / hidden / article / prose / table / code-wrap / copy-btn
+其他：about / footer / 媒体查询（≤680px）
+深度专题：deep-head / deep-tabs / toc / deep-article / deep-pager / deep-hub</code></pre>
+<p>颜色全部走变量，深浅主题只换变量值，不改组件规则；字号用 <code>rem</code> 与少量固定 <code>px</code>；布局以 <code>.wrap</code> 的 760px 窄栏为中心。深度专题新增的样式全部追加在文件末尾并复用既有变量，不改动原有页面规则，因此回归风险集中在新页面上。</p>
+
+<h2 id="s5">main.js 的模块划分</h2>
+<div class="table-wrap"><table>
+<tr><th>模块</th><th>关键函数 / 监听</th><th>作用</th></tr>
+<tr><td>年份</td><td><code>[data-year]</code> 批量写入当前年</td><td>页脚版权年份不写死</td></tr>
+<tr><td>主题</td><td><code>syncTheme</code> + <code>#themeToggle</code> 点击</td><td>切换 <code>data-theme</code>、写 localStorage、同步按钮文字与 <code>theme-color</code></td></tr>
+<tr><td>移动导航</td><td><code>#menuToggle</code>、<code>#primaryNav</code>、Escape、resize</td><td>≤680px 展开纵向菜单，管理 <code>aria-expanded</code> 与按钮符号</td></tr>
+<tr><td>代码复制</td><td><code>.prose pre</code> 遍历 + <code>.copy-btn</code></td><td>包一层 <code>.code-wrap</code>，Clipboard API 失败时回退 textarea</td></tr>
+<tr><td>标签筛选</td><td><code>.filters button</code>、<code>.post-list li[data-tags]</code></td><td>按 <code>data-filter</code> 切换 <code>.hidden</code> 与 <code>aria-pressed</code></td></tr>
+<tr><td>截图切换</td><td><code>.shot-tabs button</code>、<code>.shot-pane</code></td><td>项目页 GLES / Vulkan 两张截图切换</td></tr>
+</table></div>
+<p>脚本整体包在一个 IIFE 里，严格模式，没有全局变量泄漏；所有节点查找都在加载时一次性完成。</p>
+
+<h2 id="s6">深度专题的页面结构</h2>
+<pre><code>deep/index.html                      入口：五个项目的摘要 + 每项目 5 页链接
+deep/&lt;slug&gt;/index.html               01 思路总览
+deep/&lt;slug&gt;/architecture.html        02 架构与流程
+deep/&lt;slug&gt;/algorithms.html          03 原理与算法
+deep/&lt;slug&gt;/design.html              04 设计与取舍
+deep/&lt;slug&gt;/optimization.html        05 优化与创新
+
+每页结构：
+  .page-head.deep-head
+      .back                ← 项目 / 深度解析 / 项目简介页
+      h1                   项目名 + “深度解析”
+      .meta                版本 · 5 页专题 · 第 N 页
+      nav.deep-tabs        01–05 五个链接，当前页 active + aria-current
+  article.article.deep-article
+      nav.toc              本页 h2 列表，带两列编号锚点
+      .prose               正文（h2 / h3 / p / ul / table / pre）
+      nav.deep-pager       上一页 / 下一页
+  footer                  （全局）</code></pre>
+<p>专题页不需要 JS：标签栏、目录与翻页都是静态链接，锚点由 <code>id="s1"…</code> 直接跳转。这样页面在禁用脚本时仍完整可读，复制按钮只是渐进增强。</p>
+
+<h2 id="s7">访问流程</h2>
+<h3>首次打开</h3>
+<ol>
+<li>浏览器请求 HTML 与 <code>style.css</code>，<code>&lt;head&gt;</code> 内联脚本立即读主题并设置 <code>html[data-theme]</code>。</li>
+<li>HTML 解析完成，<code>main.js</code> 执行：写入年份、同步主题按钮、绑定移动菜单 / 复制 / 筛选 / 截图切换。</li>
+<li>页面绘制；若为笔记页，<code>.prose pre</code> 被包上 <code>.code-wrap</code> 并加复制按钮。</li>
+</ol>
+<h3>主题切换</h3>
+<ol>
+<li>点击 <code>#themeToggle</code>，读取当前 <code>data-theme</code> 取反。</li>
+<li>设置 <code>html[data-theme]</code>、写 <code>localStorage.theme</code>、同步按钮文字（深色页面显示“浅色”，反之）与 <code>meta[name=theme-color]</code>。</li>
+<li>CSS 变量整体切换，所有页面元素即时变色，无刷新。</li>
+</ol>
+<h3>发布与同步</h3>
+<ol>
+<li>项目发版后更新对应项目简介页、版本记录与相关链接。</li>
+<li>更新 <code>sync-state.json</code> 的版本、Release、资产哈希与测试数。</li>
+<li>更新 <code>index.html</code> 的“最近”、<code>sitemap.xml</code> 的 <code>lastmod</code> 与新增 URL、README 更新记录。</li>
+<li>本地起 HTTP 服务检查页面与链接，提交并推送到 <code>main</code> 分支，GitHub Pages 自动部署。</li>
+</ol>
+
+<h2 id="s8">静态资源的边界</h2>
+<ul>
+<li><code>404.html</code> 由 GitHub Pages 在路径不存在时返回，资源用根相对路径，确保任意深度的错误 URL 都能加载样式。</li>
+<li><code>robots.txt</code> 允许全部抓取并指向 <code>sitemap.xml</code>。</li>
+<li><code>.nojekyll</code> 让 GitHub Pages 跳过 Jekyll，避免以下划线开头的文件或目录被忽略。</li>
+<li>没有 Service Worker 与离线缓存，断网后只能依赖浏览器 HTTP 缓存。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="index.html"><span class="dir">← 上一页 · 01</span>思路总览</a><a class="next" href="algorithms.html"><span class="dir">下一页 · 03 →</span>原理与算法</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

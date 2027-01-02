@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine 深度解析 · 设计与取舍 — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 设计与取舍：接口契约、数据格式、关键决策表、真实缺陷复盘与明确的能力边界。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-physics-engine/design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine 深度解析 · 设计与取舍 — wsh.dev">
+<meta property="og:description" content="Rime Physics Engine 设计与取舍：接口契约、数据格式、关键决策表、真实缺陷复盘与明确的能力边界。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-physics-engine/design.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-physics-engine.html">项目简介页</a></p>
+  <h1>Rime Physics Engine <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">1.1.0 · Rust · MIT · 5 页深度专题 · 第 04 页 · 设计与取舍</p>
+  <nav class="deep-tabs" aria-label="Rime Physics Engine 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html" class="active" aria-current="page"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">关键决策一览</a></li><li><a href="#s2">ABI 与句柄设计</a></li><li><a href="#s3">快照格式与回放</a></li><li><a href="#s4">窄相路由的教训：复合体穿过网格</a></li><li><a href="#s5">其他几次真实缺陷</a></li><li><a href="#s6">“默认关闭”作为兼容策略</a></li><li><a href="#s7">明确不做的边界</a></li></ol></nav>
+
+<p>一个引擎最终好不好用，多半不取决于某个公式写得多漂亮，而取决于一堆互相牵制的选择：要不要追求精确解、要不要为了性能牺牲可复现、接口暴露到什么粒度、新能力如何不破坏旧场景。这一页把主要决策、代价和踩过的坑摆在一起。</p>
+
+<h2 id="s1">关键决策一览</h2>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>选择的方案</th><th>放弃的方案</th><th>代价与理由</th></tr>
+<tr><td>求解器</td><td>顺序冲量 + 热启动 + 分裂冲量</td><td>全局 LCP / 精确接触力</td><td>不保证单步全局最优，但迭代次数固定、可预测、易并行，堆叠稳定</td></tr>
+<tr><td>时间步</td><td>子步上限 1/120 s，默认最多 8 步</td><td>任意变步长积分</td><td>高速场景需要更多子步，但换来穿透与抖动可控</td></tr>
+<tr><td>确定性</td><td>固定遍历顺序，并行按岛屿逐位一致</td><td>无序并行求和</td><td>并行只在接触数 ≥512 时启用，收益有限但结果可回放</td></tr>
+<tr><td>内存</td><td>槽位池 + 句柄代数，稳态零分配</td><td>裸指针 / 每步新建容器</td><td>句柄多一层查表，但跨语言安全且可回收</td></tr>
+<tr><td>接口</td><td>一份 C ABI（177 函数）</td><td>C++ 模板 API 作为主接口</td><td>C ABI 啰嗦，但五套语言绑定共享同一契约</td></tr>
+<tr><td>形状扩展</td><td>解析快路径 + GJK/EPA 通用管线</td><td>所有形状统一 GJK</td><td>球 / 盒保留更快的解析窄相，复杂形状才走通用路径</td></tr>
+<tr><td>资产</td><td>凸包 / 网格 / 复合体放 <code>Assets</code>，按 id 引用</td><td>把点集与三角形内联进 <code>Shape</code></td><td>刚体结构保持小且可复制，快照需额外编码资产</td></tr>
+<tr><td>新能力</td><td>全部默认关闭或强度为 0</td><td>默认开启追求“更真实”</td><td>老场景行为与测试不变，升级零破坏</td></tr>
+<tr><td>源码注释</td><td>不写注释，公式与参数集中写进 README</td><td>代码内逐行注释</td><td>仓库更干净，但阅读时必须对照文档；也迫使文档保持准确</td></tr>
+</table></div>
+
+<h2 id="s2">ABI 与句柄设计</h2>
+<p><code>include/rime.h</code> 是唯一的契约，只有 C 兼容的类型、句柄与函数声明。设计上遵守几条约束：</p>
+<ul>
+<li><strong>句柄不透明</strong>：调用方只拿到 <code>uint32_t</code>，无法假设内存布局；0 统一表示失败或空。</li>
+<li><strong>代数防悬空</strong>：句柄复用后代数变化，旧句柄解引用失败，避免“删了又建，旧引用打到新对象”。</li>
+<li><strong>参数先校验</strong>：NaN / Inf、越界数组长度、非法形状参数在入口被拒绝；创建失败返回 0。</li>
+<li><strong>panic 不越界</strong>：入口包 <code>catch_unwind</code>，Rust 侧任何意外都转成失败返回，不让宿主进程崩溃。</li>
+<li><strong>版本可查</strong>：<code>rime_version()</code> 返回字符串，<code>rime_abi_version()</code> 返回整数（1.0.x 为 10），绑定层可显式断言。</li>
+<li><strong>所有权明确</strong>：Java 的 <code>RimeWorld.wrap(long)</code> 带 <code>ownsHandle</code> 标记，区分“自己创建”与“包装游戏核心共享的世界”，避免双重释放——这是 0.7.1 补的。</li>
+</ul>
+
+<h2 id="s3">快照格式与回放</h2>
+<p>快照 v4 是一个确定性的字节流，内容依次包括：魔数与版本、全部刚体（含形状、位级状态、自定义参数）、角色与过滤掩码、六类关节与弹簧、世界参数与求解器开关、热启动接触缓存、SAP 有序索引，以及形状资产（凸包点集、网格三角形与 BVH、复合部件表）。</p>
+<ul>
+<li><strong>恢复前先校验</strong>：在临时世界中解析，长度、版本或魔数不符直接拒绝，现有世界保持不变。</li>
+<li><strong>恢复后继续跑</strong>：把快照还原到新世界再继续 120 步，与源世界逐位一致；带凸包 / 网格 / 复合体与铰链 / 滑块的场景同样成立。</li>
+<li><strong>用途</strong>：游戏里在发球与过关时自动存档，供模组回退；引擎测试里用于验证确定性；上层还能做网络回滚与录像回放。</li>
+<li><strong>重定位</strong>：<code>rebase(origin)</code> 从所有刚体位置和 AABB 减去给定原点并返回旧原点，让大世界长时间运行不至于因 f32 绝对精度耗尽而抖动。</li>
+</ul>
+
+<h2 id="s4">窄相路由的教训：复合体穿过网格</h2>
+<p>1.0.0 引入三角网格与复合体时，窄相分发写成了“先判断是否有网格参与，再看另一方是不是复合体”。当环状复合体（12 个球组成的圆环）落到静态三角网格地面时，它被当成单一凸体送进凸体-三角形分支，结果直接穿过地面。这个问题是游戏 v6.0 把球体外观换成真实物理形状时暴露出来的：改完引擎版本后，圆环球掉出了场地。</p>
+<p>修复方式是把复合体分支提到最前：只要任一方是复合体，就按部件逐一分发，每个部件再按对手类型走解析三角形或 GJK/EPA；同时补上 <code>compound_mesh_v101</code> 回归测试。教训很直接：形状组合的路由顺序会决定正确性，只看“支持哪些形状”不够，要覆盖每一条组合路径。</p>
+
+<h2 id="s5">其他几次真实缺陷</h2>
+<div class="table-wrap"><table>
+<tr><th>版本</th><th>现象</th><th>根因</th><th>修复</th></tr>
+<tr><td>0.6.0</td><td><code>step</code> 后查询 AABB 仍是旧值；槽位复用后事件丢失</td><td>积分后未刷新 AABB；删除刚体未清空热启动 / 接触记录</td><td>步末统一刷新 AABB；删除时清理缓存并让新槽位重新触发 begin</td></tr>
+<tr><td>0.7.1</td><td>Java 包装共享世界时可能双重释放</td><td><code>wrap(long)</code> 未区分所有权</td><td>新增 <code>ownsHandle</code> 标记，只有自建世界在 close 时销毁</td></tr>
+<tr><td>0.9.0</td><td>关闭休眠后已休眠刚体永久冻结</td><td>开关只影响后续判断，不唤醒存量</td><td>关闭时立即唤醒全部休眠动态刚体，并补运行时开关测试</td></tr>
+<tr><td>1.0.0</td><td>复合体穿过三角网格</td><td>窄相路由把复合体当单一凸体</td><td>复合分支优先、逐部件分发（1.0.1）</td></tr>
+<tr><td>1.1.0</td><td>高速球对网格 / 凸包 / 复合体隧穿</td><td>CCD 目标端只覆盖球 / 盒 / 胶囊 / 圆柱</td><td>补齐三类扫掠目标并恢复 AABB 预筛与过滤</td></tr>
+</table></div>
+
+<h2 id="s6">“默认关闭”作为兼容策略</h2>
+<p>0.5 之后加入的物理定律、0.7 的真实世界套件、0.8 的优化器与热学、1.0 的并行、CCD 与滚动阻力，全部默认关闭或为 0。这在 API 上意味着：世界参数增加了一批开关与强度字段，但初始化时保持旧值；刚体增加了一批材质字段，但默认退化为原有库仑模型。结果是每个大版本都能在不动旧场景参数的前提下升级，回归测试也不必重写基线。</p>
+
+<h2 id="s7">明确不做的边界</h2>
+<ul>
+<li><strong>不自称通用引擎</strong>：没有布料、软体、流体网格、角色控制器、车辆模型；没有编辑器与场景图。</li>
+<li><strong>网格是单面的</strong>：只支持静态 / 运动学碰撞，正反由 CCW 缠绕决定；不参与自身 CCD。</li>
+<li><strong>CCD 源体只有球</strong>：旋转盒、胶囊、圆柱等可作为目标，但源体仍限球体；这是精度与复杂度的取舍。</li>
+<li><strong>资产只增不删</strong>：世界没有提供删除凸包 / 网格资产的接口，避免悬空 id；需要重建世界或新开一个。</li>
+<li><strong>浮点承诺限于同一构建</strong>：同一平台同一编译产物逐位一致；不同编译器或 CPU 的 FMA 差异不保证逐位相同。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="algorithms.html"><span class="dir">← 上一页 · 03</span>原理与算法</a><a class="next" href="optimization.html"><span class="dir">下一页 · 05 →</span>优化与创新</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

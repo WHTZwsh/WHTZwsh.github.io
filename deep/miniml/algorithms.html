@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML 深度解析 · 原理与算法 — wsh.dev</title>
+<meta name="description" content="MiniML 原理与算法：Hindley–Milner 算法 W、unification、occurs check、let 多态、模式匹配编译、upvalue 与尾调用。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/miniml/algorithms.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="MiniML 深度解析 · 原理与算法 — wsh.dev">
+<meta property="og:description" content="MiniML 原理与算法：Hindley–Milner 算法 W、unification、occurs check、let 多态、模式匹配编译、upvalue 与尾调用。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/miniml/algorithms.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/miniml.html">项目简介页</a></p>
+  <h1>MiniML <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">Python 3 · 单文件 2,493 行 · 5 页深度专题 · 第 03 页 · 原理与算法</p>
+  <nav class="deep-tabs" aria-label="MiniML 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html" class="active" aria-current="page"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">词法与语法：先保证位置准确</a></li><li><a href="#s2">Hindley–Milner 类型推断</a></li><li><a href="#s3">编译到字节码</a></li><li><a href="#s4">虚拟机指令集</a></li><li><a href="#s5">尾调用优化的运行时实现</a></li><li><a href="#s6">复杂度与边界</a></li></ol></nav>
+
+<p>这一页按“类型 → 编译 → 运行”三段讲核心算法。为了便于对照源码，函数名与源码一致；示例输入输出都来自内置断言或 REPL。</p>
+
+<h2 id="s1">词法与语法：先保证位置准确</h2>
+<p>词法分析器是一个手写循环，维护行列号。Token 携带 <code>kind</code>（<code>KW</code> / <code>IDENT</code> / <code>INT</code> / <code>OP</code> / <code>EOF</code>）、值与原子的 <code>pos</code>。关键字集合包括 <code>let rec in fn if then else match with when type and true false</code>；双字符运算符 <code>-&gt; == != &lt;= &gt;= &amp;&amp; || ::</code> 优先匹配，单字符运算符集合为 <code>+-*/&lt;&gt;=(),[];|</code>。注释从 <code>#</code> 到行尾。</p>
+<p>语法分析是递归下降，表达式优先级从低到高：</p>
+<pre><code>parse_expr  → let | if | fn | match | parse_or
+parse_or    → parse_and ( "||" parse_and )*
+parse_and   → parse_cmp ( "&amp;&amp;" parse_cmp )*
+parse_cmp   → parse_add ( ("==" | "!=" | "&lt;" | "&gt;" | "&lt;=" | "&gt;=") parse_add )*
+parse_add   → parse_mul ( ("+" | "-") parse_mul )*
+parse_mul   → parse_app ( ("*" | "/") parse_app )*
+parse_app   → parse_atom+                // 左结合函数应用
+parse_atom  → INT | true | false | IDENT | "(" expr ")" | "[" ... "]" | "(" ")"</code></pre>
+<p><code>fn</code> 支持多个参数与参数模式：<code>fn x y -&gt; ...</code> 在解析时右折叠成嵌套单参数函数；参数是元组 / 列表模式时引入临时名并生成 <code>let</code> 解构。<code>match</code> 分支支持前导 <code>|</code>、<code>when</code> 守卫与嵌套模式。类型声明 <code>type Name a b = Con1 ... | Con2 ...</code> 解析为 <code>TypeDecl</code>，构造器字段类型保存为 <code>TyExpr</code>，在类型检查阶段再解析成真正的类型。</p>
+
+<h2 id="s2">Hindley–Milner 类型推断</h2>
+<h3>类型变量与合一</h3>
+<p>每个未知类型是一个 <code>TVar(id)</code>。<code>unify(a, b)</code> 先 <code>prune</code> 两边：</p>
+<pre><code>prune(TVar)：若已绑定到 t，则递归 prune 并路径压缩；否则返回自身
+unify(TVar, t) / unify(t, TVar)：若 var 与 t 相同则返回；occurs(var, t) 则报无限类型；否则绑定 var := t
+unify(TFun(a1, r1), TFun(a2, r2))：unify(a1, a2); unify(r1, r2)
+unify(TTuple(xs), TTuple(ys))：长度相同则逐项 unify
+unify(TList(a), TList(b))：unify(a, b)
+unify(TCon(n1), TCon(n2)) / unify(TData(n1, args1), TData(n2, args2))：名字相同再逐参数
+否则：抛出 cannot unify A with B</code></pre>
+<p><code>occurs(var, t)</code> 递归检查 <code>t</code> 中是否出现该变量，拦住 <code>fn x -&gt; x x</code> 这种会让变量等于“包含自身的函数类型”的表达式，错误信息是 <code>infinite type: 'a occurs in 'a -&gt; 'b</code>。</p>
+<h3>算法 W 的骨架</h3>
+<pre><code>infer(env, IntLit)   = int
+infer(env, BoolLit)  = bool
+infer(env, Var x)    = instantiate(lookup(env, x))
+infer(env, Fun(x, body)) =
+    a = fresh_var()
+    b = infer(env + {x: mono(a)}, body)
+    return TFun(a, b)
+infer(env, App(f, arg)) =
+    tf = infer(env, f); ta = infer(env, arg); tr = fresh_var()
+    unify(tf, TFun(ta, tr)); return tr
+infer(env, Let(x, value, body, rec)) =
+    tv = infer(env [+ {x: mono(fresh)} if rec], value)
+    unify(...) if rec
+    scheme = generalize(env, tv)
+    return infer(env + {x: scheme}, body)
+infer(env, If(c, t, e)) =
+    unify(infer(env, c), bool)
+    tt = infer(env, t); te = infer(env, e); unify(tt, te); return tt</code></pre>
+<p><code>generalize(env, t)</code> 取 <code>free_tvars(t) - free_tvars(env)</code>，包装为 <code>Scheme(vars, t)</code>；<code>instantiate(scheme)</code> 为每个泛化变量生成新的 <code>TVar</code> 并做替换。这样在 <code>let id = fn x -&gt; x in pair (id 1) (id true)</code> 里，两次使用 <code>id</code> 得到两个独立的类型变量，分别统一为 <code>int -&gt; int</code> 与 <code>bool -&gt; bool</code>，而不会强迫 <code>int = bool</code>。</p>
+<h3>ADT 与模式匹配的类型规则</h3>
+<p><code>type Option a = None | Some a</code> 注册后：<code>None</code> 得到 <code>Scheme({a}, Option a)</code>，<code>Some</code> 得到 <code>Scheme({a}, a -&gt; Option a)</code>。匹配时先推断被匹配表达式类型，再逐个分支检查模式：变量模式把变量以单态类型加入分支环境；构造器模式用 <code>instantiate</code> 取构造器类型并逐字段统一；元组 / 列表 / 字面量模式递归统一其子结构。所有分支体类型必须统一，守卫表达式必须是 <code>bool</code>。空列表 <code>[]</code> 的类型是 <code>['a]</code>，由上下文再统一元素类型。</p>
+<h3>运算符与短路</h3>
+<p>算术运算符类型为 <code>int -&gt; int -&gt; int</code>，比较为 <code>int -&gt; int -&gt; bool</code>，<code>&amp;&amp;</code> / <code>||</code> 为 <code>bool -&gt; bool -&gt; bool</code> 且编译成条件跳转，右侧只在需要时求值；所以 <code>false &amp;&amp; (1 / 0 == 0)</code> 不会触发除零。<code>/</code> 是向零截断的整数除法，<code>mod</code> 与之配套：<code>a - trunc_div(a, b) * b</code>，与 Python 的 <code>//</code> 向下取整不同。</p>
+
+<h2 id="s3">编译到字节码</h2>
+<h3>局部槽与作用域</h3>
+<p><code>FnCompiler</code> 为每次函数编译维护局部变量栈：<code>alloc_local()</code> 分配槽位，<code>push_scope() / pop_scope()</code> 在进入 <code>let</code>、分支与模式绑定时隔离作用域。局部变量用槽位索引访问（<code>LOAD_LOCAL</code> / <code>STORE_LOCAL</code>），运行期就是列表下标，不需要哈希表。编译器知道每个 <code>Code</code> 的 <code>local_count</code>，VM 建帧时一次性分配 <code>[None] * local_count</code>。</p>
+<h3>跳转回填</h3>
+<p>条件与 <code>match</code> 需要前向跳转。<code>emit_placeholder(op)</code> 先放占位指令，编译完目标块后用 <code>patch(idx, target)</code> 填回目标指令地址。<code>match</code> 的编译方式是“逐个分支测试模式 → 失败跳到下一个分支 → 成功则解构绑定并执行分支体”。嵌套模式被拆成一系列 <code>GET_FIELD</code>、<code>LIST_HEAD</code>、<code>LIST_TAIL</code>、<code>IS_CON</code> 与相等比较；守卫在绑定完成后求值，为假同样跳到下一分支。</p>
+<h3>闭包与 upvalue 描述</h3>
+<p>编译内部函数时，<code>resolve_upvalue(name)</code> 先在父编译器的局部变量里找捕获源（kind=0），找不到再递归问父级是否已捕获（kind=1），并生成描述对 <code>(kind, index)</code>。运行时 <code>MAKE_CLOSURE</code> 取出代码常量与描述表，逐项从当前帧的 <code>locals</code> 或 <code>upvalues</code> 填充新闭包的 upvalue 列表。递归函数把自身闭包放进一个保留槽（描述 kind=2 的自引用项），所以 <code>let rec fac = ...</code> 在闭包创建后就能引用自己。捕获是“按值”：外层变量后续若被重新绑定到新槽位，旧闭包仍持有捕获时的值。</p>
+<h3>尾调用标记</h3>
+<p><code>compile(expr, tail)</code> 的 <code>tail</code> 参数沿着函数体、<code>if</code> 分支、<code>let</code> 体与 <code>match</code> 分支传递；只有函数体处于尾位置时，函数应用才发 <code>OP_TAILCALL</code>，否则发 <code>OP_CALL</code>。对内置函数的尾调用不需要新帧，直接执行并返回到调用者。</p>
+
+<h2 id="s4">虚拟机指令集</h2>
+<div class="table-wrap"><table>
+<tr><th>类别</th><th>指令</th><th>说明</th></tr>
+<tr><td>常量与变量</td><td><code>CONST LOAD_LOCAL LOAD_UPVAL LOAD_GLOBAL STORE_LOCAL POP DUP</code></td><td>常量池取值、槽位 / upvalue / 全局读取、栈操作</td></tr>
+<tr><td>控制流</td><td><code>JUMP JUMP_IF_FALSE JUMP_IF_TRUE FAIL</code></td><td>无条件 / 条件跳转；<code>FAIL</code> 报非穷尽匹配</td></tr>
+<tr><td>函数</td><td><code>MAKE_CLOSURE CALL TAILCALL RETURN</code></td><td>创建闭包（填 upvalue）、新帧调用、原地替换帧、返回</td></tr>
+<tr><td>数据构造</td><td><code>MAKE_TUPLE MAKE_LIST GET_FIELD LIST_EMPTY LIST_HEAD LIST_TAIL MAKE_CON IS_CON</code></td><td>元组 / 列表、字段访问、列表头尾、ADT 构造与标签判断</td></tr>
+<tr><td>运算</td><td><code>BINOP</code></td><td>按子操作码执行算术、比较、逻辑（短路在编译期展开）</td></tr>
+</table></div>
+<p>共 24 条指令。运行时值直接用 Python 对象表示：整数与布尔用原生类型，元组用 tuple，列表用 list（不可变操作，总是生成新列表），ADT 用 <code>VCon</code>，函数用 <code>Closure</code> 或 <code>VBuiltin</code>。</p>
+
+<h2 id="s5">尾调用优化的运行时实现</h2>
+<pre><code>elif op == OP_TAILCALL:
+    arg = stack.pop(); callee = stack.pop()
+    if isinstance(callee, Closure):
+        c = callee.code
+        frame.code = c; frame.ip = 0
+        frame.locals = [arg] + [None] * (c.local_count - 1)
+        frame.upvalues = callee.upvalues
+    elif isinstance(callee, VBuiltin):
+        value = callee.fn(arg)
+        frames.pop()
+        if not frames: return value
+        stack.append(value)</code></pre>
+<p>闭包尾调用时没有新建 <code>Frame</code>，只是把当前帧的代码、指令指针、局部变量与 upvalue 换成被调闭包的；所以 <code>sum 100000 0</code> 跑完后 <code>frames</code> 深度始终不超过常数，Python 调用栈也就不会增长。注意这只是尾调用优化，不是把普通递归变成尾递归：<code>sum 5000</code> 这种非尾递归仍然受 Python 递归深度限制，测试里用 5000 验证能正常返回。</p>
+
+<h2 id="s6">复杂度与边界</h2>
+<div class="table-wrap"><table>
+<tr><th>阶段</th><th>复杂度</th><th>边界</th></tr>
+<tr><td>词法 / 语法</td><td>O(n)</td><td>手写递归下降；错误带位置</td></tr>
+<tr><td>类型推断</td><td>最坏指数（HM 理论），常见程序近似线性</td><td>occurs check 防无限类型；let 多态只泛化自由变量</td></tr>
+<tr><td>编译</td><td>O(AST 节点数)</td><td>局部槽下标；跳转回填</td></tr>
+<tr><td>执行</td><td>O(指令数)</td><td>尾调用常栈；非尾递归受 Python 递归上限（入口设置 20,000）</td></tr>
+<tr><td>模式匹配</td><td>O(分支数 × 模式大小)</td><td>不做穷尽性静态检查，运行时报 <code>non-exhaustive match</code></td></tr>
+</table></div>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="architecture.html"><span class="dir">← 上一页 · 02</span>架构与流程</a><a class="next" href="design.html"><span class="dir">下一页 · 04 →</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

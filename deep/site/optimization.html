@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本站 深度解析 · 优化与创新 — wsh.dev</title>
+<meta name="description" content="本站优化与创新：性能预算、少请求与懒加载、验证流程、工程效率、多页专题与同步账本等创新点及后续路线。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/site/optimization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="本站 深度解析 · 优化与创新 — wsh.dev">
+<meta property="og:description" content="本站优化与创新：性能预算、少请求与懒加载、验证流程、工程效率、多页专题与同步账本等创新点及后续路线。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/site/optimization.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/site.html">项目简介页</a></p>
+  <h1>本站 <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JavaScript · 5 页深度专题 · 第 05 页 · 优化与创新</p>
+  <nav class="deep-tabs" aria-label="本站 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html" class="active" aria-current="page"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">性能预算</a></li><li><a href="#s2">少请求与懒加载</a></li><li><a href="#s3">可维护性与工程效率</a></li><li><a href="#s4">验证流程</a></li><li><a href="#s5">创新点</a></li><li><a href="#s6">后续可以做的优化</a></li><li><a href="#s7">已知限制</a></li></ol></nav>
+
+<p>静态站点天然快，但“快”也需要约束来维持：页面多了以后，共享样式会不会膨胀、脚本会不会变成一锅粥、新增内容会不会把首页拖慢。这个页面的优化主要围绕体积、请求、渲染阻塞、可验证性四件事。</p>
+
+<h2 id="s1">性能预算</h2>
+<div class="table-wrap"><table>
+<tr><th>资源</th><th>规模</th><th>加载策略</th></tr>
+<tr><td>HTML</td><td>约 4–16 KB / 页</td><td>直接由 GitHub Pages 返回，启用压缩</td></tr>
+<tr><td><code>style.css</code></td><td>14.7 KB（582 行）</td><td>单文件、同源、可长期缓存</td></tr>
+<tr><td><code>main.js</code></td><td>4.4 KB（121 行）</td><td>放在 <code>&lt;/body&gt;</code> 前，不阻塞解析</td></tr>
+<tr><td>内联主题脚本</td><td>约 300 字节</td><td>仅在 <code>&lt;head&gt;</code> 内执行一次，防主题闪烁</td></tr>
+<tr><td>图片</td><td>2 张截图 + 头像 + favicon</td><td>截图与头像带 <code>loading="lazy"</code>，设置宽高避免布局偏移</td></tr>
+<tr><td>第三方请求</td><td>0</td><td>无字体、无 CDN、无分析</td></tr>
+</table></div>
+<p>除 CSS 外没有渲染阻塞资源；内联脚本只做一次 <code>localStorage</code> / <code>matchMedia</code> 读取与属性设置，成本可忽略。页面里没有 Web 字体，文字用系统字体栈，首屏不存在字体交换。对长页面（项目简介与深度页）来说，主要内容是文本与少量内联代码，HTML 体积增长是线性的，没有运行时数据请求。</p>
+
+<h2 id="s2">少请求与懒加载</h2>
+<ul>
+<li>整个站点只有 1 个 CSS、1 个 JS、1 个 favicon，图片按页面需要加载。</li>
+<li>首页与索引页不加载截图；只有游戏项目页通过 <code>loading="lazy"</code> 延迟加载两张渲染图，首屏只等文本与样式。</li>
+<li>列表页的图标全部是内联 SVG 或图片，不额外请求图标字体；项目页截图复用同一目录，带明确 <code>width</code> / <code>height</code>。</li>
+<li>404 页面资源用根相对路径，避免错误路径导致样式丢失。</li>
+</ul>
+
+<h2 id="s3">可维护性与工程效率</h2>
+<ul>
+<li><strong>一份样式表</strong>：所有页面共用 <code>style.css</code>，改一次全站生效；浅 / 深主题只改变量。</li>
+<li><strong>一份脚本</strong>：所有交互集中在一个 121 行 IIFE，新增行为在对应模块后追加，不需要管理加载顺序。</li>
+<li><strong>组件类复用</strong>：<code>.entry-list</code>、<code>.post-list</code>、<code>.prose</code>、<code>.toc</code>、<code>.deep-pager</code> 等类在多个页面复用，视觉一致靠类名而不是复制样式。</li>
+<li><strong>固定发布清单</strong>：版本发布后只需要更新首页、项目索引、项目页、相关文章、<code>sync-state.json</code>、<code>sitemap.xml</code> 与 README，步骤明确。</li>
+<li><strong>机器可读账本</strong>：<code>sync-state.json</code> 存项目版本、Release URL、资产字节数与 SHA-256、测试数、特性列表，周更任务读它做增量比对，避免每次全量翻仓库。</li>
+</ul>
+
+<h2 id="s4">验证流程</h2>
+<ol>
+<li><strong>本地静态服务</strong>：<code>python3 -m http.server 8000</code>，检查相对路径、404 与跳转。</li>
+<li><strong>HTML 结构检查</strong>：用 Python <code>html.parser</code> 扫描所有页面，确认标签闭合、<code>id</code> 唯一、内部链接与锚点存在、每页只有一个 <code>h1</code>（首页/列表等按设计而定）。</li>
+<li><strong>链接与资源检查</strong>：遍历所有 <code>href</code> / <code>src</code>，本地路径必须存在；深度页相对路径要从页面所在目录解析。</li>
+<li><strong>视觉复核</strong>：用无头 Chromium 对关键页面做桌面与窄屏、深色与浅色整页截图，重点看专题页的标签栏换行、目录两列、表格横向滚动与代码块。</li>
+<li><strong>交互复核</strong>：主题切换持久化、移动菜单开关、笔记筛选、项目页截图切换、代码复制按钮注入。</li>
+<li><strong>站点地图</strong>：确认每个新增页面都有 <code>&lt;url&gt;</code>，<code>lastmod</code> 正确。</li>
+</ol>
+<p>这套检查是脚本 + 人工组合，没有引入测试框架；对静态站来说，链接存在性与截图复核覆盖了绝大多数问题。</p>
+
+<h2 id="s5">创新点</h2>
+<ul>
+<li><strong>多页深度专题</strong>：把“项目介绍”从单页流水账扩展成 5 页专题（思路 / 架构 / 算法 / 设计 / 优化），并用入口页 + 标签栏 + 目录 + 翻页器组织，成为可深链的知识结构；26 个新页面全部零 JS 可读。</li>
+<li><strong>零依赖的完整站点</strong>：41 个页面共享 14.7 KB CSS 与 4.4 KB JS，无构建步骤、无外部字体、无 CDN、无追踪，任何静态托管可部署。</li>
+<li><strong>主题脚本前置</strong>：用极小的内联脚本在首帧前决定主题，兼顾系统偏好、手动选择与移动端地址栏着色。</li>
+<li><strong>渐进增强的交互</strong>：复制有回退、筛选无刷新、截图切换纯显隐、专题导航不需要 JS；页面在禁用脚本时仍保留完整内容与导航。</li>
+<li><strong>同步账本机制</strong>：<code>sync-state.json</code> 把“站点写了什么版本”变成可程序比对的记录，适合周更任务自动化核对，而不是靠散文记忆。</li>
+<li><strong>工程笔记式信息设计</strong>：首页按时间线记录变化，版本记录折叠，长文与专题分层；内容密度高但导航层级浅。</li>
+</ul>
+
+<h2 id="s6">后续可以做的优化</h2>
+<ul>
+<li><strong>构建期校验</strong>：加一个无依赖的 Python 脚本，检查全站链接 / 锚点 / <code>sitemap.xml</code> 覆盖与关键数字一致性；只在发布前运行，不改变静态产物属性。</li>
+<li><strong>轻量模板</strong>：当页面数继续增长时，用构建期脚本生成页头页脚，避免手工替换 41 个文件；产物仍是纯 HTML。</li>
+<li><strong>搜索与 RSS</strong>：生成静态 <code>search.json</code> 或 <code>feed.xml</code>，由客户端轻量加载，不引入后端。</li>
+<li><strong>可访问性</strong>：补 <code>:focus-visible</code> 样式、主题切换状态播报、对比度检查；给图片补更具体的替代文本。</li>
+<li><strong>图片优化</strong>：截图转为 WebP / AVIF 并提供 <code>&lt;picture&gt;</code> 回退；favicon 已有 SVG，保持即可。</li>
+<li><strong>内容同步自动化</strong>：把项目的版本号、行数、测试数写入 <code>sync-state.json</code> 并在页面中用固定标记，发布脚本校验后再提交。</li>
+</ul>
+
+<h2 id="s7">已知限制</h2>
+<ul>
+<li>搜索、评论、RSS、分析统计均未提供；站点定位是个人工程笔记与项目档案，不追求社区功能。</li>
+<li>无自动化构建与测试；页头页脚、版本数字、部分项目简介与仓库现状可能短期不一致，需要发布清单与定期同步兜底。</li>
+<li>深度专题为静态手写内容，版本升级后需要人工更新对应页面的数字与描述；专题不自动跟随代码变化。</li>
+<li>无 Service Worker，离线不可用；无 CDN，访问速度取决于 GitHub Pages。</li>
+<li>可访问性达到“键盘可用、语义基本完整”，尚未做完整审计与读屏实测。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="design.html"><span class="dir">← 上一页 · 04</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本站 深度解析 · 设计与取舍 — wsh.dev</title>
+<meta name="description" content="本站设计与取舍：为什么坚持静态、页头复制还是运行时注入、视觉与排版、多页专题拆分、信息一致性与维护流程的边界。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/site/design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="本站 深度解析 · 设计与取舍 — wsh.dev">
+<meta property="og:description" content="本站设计与取舍：为什么坚持静态、页头复制还是运行时注入、视觉与排版、多页专题拆分、信息一致性与维护流程的边界。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/site/design.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/site.html">项目简介页</a></p>
+  <h1>本站 <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JavaScript · 5 页深度专题 · 第 04 页 · 设计与取舍</p>
+  <nav class="deep-tabs" aria-label="本站 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html" class="active" aria-current="page"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">关键决策</a></li><li><a href="#s2">为什么坚持静态与无构建</a></li><li><a href="#s3">版式与视觉</a></li><li><a href="#s4">多页深度专题的拆分逻辑</a></li><li><a href="#s5">信息一致性：最大的维护风险</a></li><li><a href="#s6">可访问性与语义</a></li><li><a href="#s7">已验证的修复与重做</a></li><li><a href="#s8">边界与取舍后果</a></li></ol></nav>
+
+<p>一个个人站点最难的不是做出来，而是几年后还能改得动、看得懂。这个站点的设计选择基本围绕“低维护成本 + 可读性”展开：少一层工具链、少一个依赖、少一处需要同步的状态，就能少一类问题。本页把主要取舍和已知风险列清楚。</p>
+
+<h2 id="s1">关键决策</h2>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>选择</th><th>放弃的方案</th><th>代价与理由</th></tr>
+<tr><td>生成方式</td><td>纯静态 HTML，直接写页面</td><td>Next.js / Astro / Hugo 等 SSG</td><td>页头页脚需要复制同步；换来零构建、零依赖，任何静态托管可跑，查看源代码即产物</td></tr>
+<tr><td>导航注入</td><td>每页写完整页头页脚</td><td>JS 运行时注入 / Fetch 局部模板</td><td>导航改一次要改所有页面，但无 JS 时导航仍可用，无闪烁</td></tr>
+<tr><td>样式</td><td>单个 CSS + 变量 + 语义组件类</td><td>Tailwind / CSS-in-JS / 预处理器</td><td>类名要自己命名；换来一个 14 KB 的文件、两套主题只换变量</td></tr>
+<tr><td>脚本</td><td>一个 121 行 IIFE</td><td>按页面拆多个脚本 / 框架</td><td>所有页面加载同一份脚本，但体积小、无打包、逻辑集中</td></tr>
+<tr><td>视觉</td><td>纸感浅色 / 墨色深色、系统衬线标题、760px 窄栏</td><td>霓虹 / 渐变 / 卡片式营销风</td><td>更朴素；换来长文阅读舒适、样式规则少、易维护</td></tr>
+<tr><td>主题</td><td>内联脚本先设 <code>data-theme</code></td><td>等 DOMContentLoaded 再设</td><td>每页多 8 行内联脚本；避免首屏闪烁</td></tr>
+<tr><td>项目内容</td><td>简介页 + 版本折叠 + 独立深度专题</td><td>所有内容堆在项目页</td><td>页面数量增加；换来简介可快速浏览，细节按需点开</td></tr>
+<tr><td>同步</td><td><code>sync-state.json</code> + README 更新记录</td><td>只靠页面文字记版本</td><td>需要手动维护 JSON；但机器可校验，周更任务能直接比对</td></tr>
+<tr><td>交互</td><td>只做主题、菜单、复制、筛选、截图切换</td><td>搜索、评论、统计、RSS</td><td>功能少；换来零后端、零追踪、无隐私负担</td></tr>
+</table></div>
+
+<h2 id="s2">为什么坚持静态与无构建</h2>
+<p>站点内容更新频率不高，主要是版本发布后的页面同步与偶尔的笔记。引入 SSG 能解决页头复用与模板问题，但会带来 Node 版本、依赖漏洞、构建失败与部署链路等新的维护面；而当前页面的公共部分（页头、页脚、主题脚本）结构稳定，复制成本可以接受。更重要的是，纯静态意味着任何文本编辑器都能改，任何静态服务器都能托管，十年后也不会因为某个构建工具停止维护而打不开。</p>
+<p>页头复制的主要风险是“改了首页忘了改深层页”。本次新增深度专题时，所有页面都统一加上「深度」导航项与页脚链接，采用的检查方式是全量扫描所有 HTML 的导航片段，再用链接爬虫验证每个 <code>href</code> 指向存在的文件。这个检查以后可以作为每次改导航后的固定步骤。</p>
+
+<h2 id="s3">版式与视觉</h2>
+<ul>
+<li><strong>字体</strong>：标题用系统衬线栈（Songti SC / Noto Serif CJK / Georgia），正文用系统无衬线栈，代码用系统等宽栈；不加载 Web 字体，首屏无字体闪烁。</li>
+<li><strong>颜色</strong>：浅色纸底 <code>#f8f7f3</code> / 墨字 <code>#1d1c19</code>，深色墨底 <code>#191a1c</code> / 暖白字 <code>#e7e4db</code>；链接与标记色各有一组低饱和值，保证两套主题下对比度接近。</li>
+<li><strong>层级</strong>：正文 15.5px / 行高 1.8，窄栏 760px；标题与正文之间靠字号、字重、留白与 1px 分隔线区分，不用大面积色块。</li>
+<li><strong>组件</strong>：卡片只用于代码块、提示框、目录与图片边框；圆角统一 2–3px，保持纸面感。</li>
+<li><strong>响应式</strong>：680px 以下收窄边距、缩小标题、折叠主导航为下拉；表格在 <code>.table-wrap</code> 内横向滚动，不撑破页面。</li>
+</ul>
+
+<h2 id="s4">多页深度专题的拆分逻辑</h2>
+<p>本次新增的深度专题没有做成“每个项目一篇超长文”，而是每个项目 5 页、每页固定回答一类问题：</p>
+<div class="table-wrap"><table>
+<tr><th>页</th><th>回答的问题</th><th>内容形态</th></tr>
+<tr><td>01 思路总览</td><td>为什么做、给谁用、目标与非目标、关键数字、阅读路线</td><td>定位段落 + 目标表 + 数字表 + 演进表</td></tr>
+<tr><td>02 架构流程</td><td>由哪些层组成、一帧 / 一次编译经过什么、数据怎么流</td><td>分层图 + 模块表 + 步骤列表 + 流程图</td></tr>
+<tr><td>03 原理算法</td><td>核心公式、算法步骤、参数、复杂度</td><td>公式块 + 伪代码 + 参数表</td></tr>
+<tr><td>04 设计取舍</td><td>有哪些备选方案、为什么选这个、踩过什么坑</td><td>决策表 + 故障复盘表 + 边界清单</td></tr>
+<tr><td>05 优化创新</td><td>性能数据、测试矩阵、工程流程、创新点与限制</td><td>数据表 + 清单 + 路线</td></tr>
+</table></div>
+<p>这样拆的好处是：单页主题集中、手机上不必滚很久、可以按需深链到某一页、后续更新某一类内容时不用动其他页。代价是同一项目的信息被分散，需要靠标签栏、目录、翻页器与互链来维持整体感；入口页 <code>deep/index.html</code> 与每个项目页的链接负责把人带进来。每个项目简介页保留“三分钟版本”，深度专题承担“半小时版本”，两者不重复：简介页讲结论与版本记录，专题讲过程与原理。</p>
+
+<h2 id="s5">信息一致性：最大的维护风险</h2>
+<p>静态站点的版本号、文件行数、测试数量、截图与哈希散落在多个页面与 <code>sync-state.json</code> 里，最容易出的问题不是样式坏了，而是“页面写的和仓库里不一样”。这次写深度专题时就发现并记录了项目简介页与仓库现状的几处出入（例如 Minecraft 项目页提到的 <code>logo.js</code> 实际未被 <code>index.html</code> 引入，游戏页部分版本描述停留在旧版本）。</p>
+<p>应对办法有三层：</p>
+<ol>
+<li><strong>写之前读源码与 README</strong>：所有数字（行数、测试数、体积、哈希、参数范围）以当前仓库为准，不凭记忆。</li>
+<li><strong>机器可读账本</strong>：<code>sync-state.json</code> 记录版本、Release、资产哈希、测试数与特性列表，周更任务先读它再与 GitHub 对比。</li>
+<li><strong>发布时同步清单</strong>：每次发版按固定清单更新首页“最近”、项目索引、项目简介页、相关笔记、深度页中的数字、<code>sitemap.xml</code> 的 <code>lastmod</code> 与 README 更新记录。</li>
+</ol>
+<p>仍然存在人工疏漏的可能，尤其是散落在段落里的数字；长期看可以加一个简单的校验脚本，扫描关键数字与 <code>sync-state.json</code> 是否一致，但当前没有引入。</p>
+
+<h2 id="s6">可访问性与语义</h2>
+<ul>
+<li>每页有跳到主内容的 <code>.skip-link</code>；页头、主导航、页脚、文章都用语义标签与 <code>aria-label</code>。</li>
+<li>当前导航项用 <code>aria-current="page"</code>；主题按钮、菜单按钮有可读的 <code>aria-label</code> 与状态；筛选按钮用 <code>aria-pressed</code>；截图标签用 <code>aria-selected</code>。</li>
+<li>移动菜单支持 Escape 关闭与窗口变宽自动收起；所有交互控件都是原生 <code>button</code> 或 <code>a</code>，可键盘聚焦。</li>
+<li>缺口：没有自定义 <code>:focus-visible</code> 样式（依赖浏览器默认轮廓）；没有对颜色对比度做自动化检查；图片替代文本较简单；深色 / 浅色主题切换按钮没有 <code>aria-pressed</code> 或状态播报；代码复制按钮的成功状态仅改文字。</li>
+</ul>
+
+<h2 id="s7">已验证的修复与重做</h2>
+<div class="table-wrap"><table>
+<tr><th>阶段</th><th>问题</th><th>处理</th></tr>
+<tr><td>视觉重做</td><td>旧版样式与脚本膨胀（CSS 2,186 行、JS 440 行），装饰效果多</td><td>重写为 512 行 CSS 与 121 行 JS，去掉滚动显现、跑马灯、统计卡与假终端</td></tr>
+<tr><td>项目页拆分</td><td>所有项目塞在一个页面，版本流水账难读</td><td>拆成 5 个独立简介页，版本记录收进 <code>details</code> 折叠区</td></tr>
+<tr><td>主题闪烁</td><td>主题脚本延后执行时浅色用户先看到深色</td><td>内联脚本前置到 <code>&lt;head&gt;</code>，首帧前设置 <code>data-theme</code></td></tr>
+<tr><td>移动菜单</td><td>菜单展开后旋转 / 拉宽窗口状态残留</td><td>resize 时在 >680px 自动关闭并复位 <code>aria-expanded</code></td></tr>
+<tr><td>代码复制</td><td>部分环境 <code>navigator.clipboard</code> 不可用</td><td>加 <code>execCommand</code> 回退与“已复制”反馈</td></tr>
+<tr><td>多页专题</td><td>单篇长文结构混乱、移动端过长</td><td>拆成 5 页，加标签栏、目录、翻页器与入口页，共 26 页</td></tr>
+</table></div>
+
+<h2 id="s8">边界与取舍后果</h2>
+<ul>
+<li>没有搜索与 RSS：读者只能通过索引、标签筛选与站内链接发现内容；对个人站点可以接受，若文章增多可加一个静态 JSON 索引 + 客户端搜索。</li>
+<li>没有评论与互动：保持静态与零追踪，反馈走 GitHub Issue。</li>
+<li>没有自动化构建与校验：链接、锚点、数字一致性依赖发布清单与人工检查。</li>
+<li>页头页脚重复：改导航要全量替换 41 个页面；后续若页面继续增长，可以考虑一个只在构建期运行的极简模板脚本，而不是引入完整 SSG。</li>
+<li>代码块样式与复制逻辑只覆盖 <code>.prose</code>，项目页与首页的示例块不在此列。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="algorithms.html"><span class="dir">← 上一页 · 03</span>原理与算法</a><a class="next" href="optimization.html"><span class="dir">下一页 · 05 →</span>优化与创新</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

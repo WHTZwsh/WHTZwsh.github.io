@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine 深度解析 · 思路总览 — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 深度解析总览：项目定位、从零实现的原因、目标与非目标、五条核心思路、关键数字与版本演进。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-physics-engine/index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine 深度解析 · 思路总览 — wsh.dev">
+<meta property="og:description" content="Rime Physics Engine 深度解析总览：项目定位、从零实现的原因、目标与非目标、五条核心思路、关键数字与版本演进。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-physics-engine/index.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-physics-engine.html">项目简介页</a></p>
+  <h1>Rime Physics Engine <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">1.1.0 · Rust · MIT · 5 页深度专题 · 第 01 页 · 思路总览</p>
+  <nav class="deep-tabs" aria-label="Rime Physics Engine 深度专题页面"><a href="index.html" class="active" aria-current="page"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">项目定位：把物理算对，也把过程讲清楚</a></li><li><a href="#s2">为什么从零写</a></li><li><a href="#s3">目标与不做什么</a></li><li><a href="#s4">五条核心思路</a></li><li><a href="#s5">关键数字</a></li><li><a href="#s6">版本演进与能力地图</a></li><li><a href="#s7">这组专题怎么读</a></li></ol></nav>
+
+<p>Rime 是一个用 Rust 写的 3D 刚体物理引擎，核心约 1.1 万行、零第三方依赖，对外只维护一份 C ABI 头文件 <code>rime.h</code>，再由此派生 C++、Python、Java / JNI 与 Lua 五套绑定。它不是一个通用商业引擎的缩小版，而是围绕一个明确场景长出来的：给一款 3D 打砖块游戏提供可信的碰撞与手感，同时让整套求解流程足够透明，能被逐段读懂、验证和改写。</p>
+<p>这组专题共 5 页，分别回答“为什么这样定位”“代码怎么组织”“每一步算的是什么”“关键取舍是什么”“性能与正确性如何保证”。每一页都可以单独读，也可以按顺序读完后对引擎形成完整印象。</p>
+
+<h2 id="s1">项目定位：把物理算对，也把过程讲清楚</h2>
+<p>引擎覆盖球、盒、胶囊、圆柱、凸包、静态三角网格与复合体七类形状，动态、静态、运动学三类刚体；求解主线是子步积分 + 宽相 + 窄相 + 顺序冲量，向上提供射线、点查询、重叠查询、传感器、碰撞事件、关节、快照回放与调试线框。单位全部采用 SI（米、千克、秒、牛顿），右手坐标系、Y 轴向上，时间步被切成不超过 1/120 秒的子步。</p>
+<p>和“能跑就行”的教学实现相比，它多做了三件事：第一，所有遍历顺序固定，同一份输入必得同一份输出，连接触事件顺序都能复现；第二，形状与关节能力持续补齐，到 1.1.0 已覆盖 GJK/EPA 通用凸体、铰链与滑动关节、全形状族 CCD；第三，对外承诺稳定 ABI，版本升级时五套语言绑定一起回归，避免各语言各自漂移。</p>
+<blockquote>判断一个物理引擎是否可信，不看它能不能让球弹起来，而看它在堆叠、高速、长时运行和重复回放时是否仍然稳定、可解释、可复现。</blockquote>
+
+<h2 id="s2">为什么从零写</h2>
+<p>直接用一个成熟物理库当然更快，但这里的目标不是尽快做出游戏，而是要把“接触为什么会抖、热启动缓存怎么匹配、为什么位置修正不能往速度里灌能量、扫掠 CCD 怎么处理旋转体”这些问题真正弄清楚。现成库把选择封装在内部，出问题时只能靠调参猜；自己写一遍，每个参数对应哪个公式、哪次迭代、哪条分支都是可见的。</p>
+<p>另一个原因是跨语言与可裁剪。游戏核心在 Rust，Android 侧要经 JNI 调用，其他示例还要从 C、Python、Lua 进入。把核心保持在无依赖的 Rust 静态库里，再包一层 C ABI，所有语言绑定都只是薄薄的调用层；某类特性默认关闭时，旧场景的行为完全不变，升级不会破坏已有玩法。</p>
+
+<h2 id="s3">目标与不做什么</h2>
+<div class="table-wrap"><table>
+<tr><th>维度</th><th>目标</th><th>明确不做</th></tr>
+<tr><td>物理范围</td><td>刚体动力学、库仑接触、关节、CCD、空间查询、确定性回放</td><td>布料、软体、流体网格、断裂破坏、角色控制器</td></tr>
+<tr><td>数值方法</td><td>半隐式欧拉 + 顺序冲量，固定上限子步，稳定优先</td><td>全局 LCP 精确解、GPU 求解、变步长高阶积分作为主路径</td></tr>
+<tr><td>架构</td><td>单库、零依赖、一份 C ABI、六套语言入口</td><td>插件系统、场景图、资源管线、可视化编辑器</td></tr>
+<tr><td>确定性</td><td>单线程逐位可复现；并行与串行逐位一致</td><td>跨平台浮点逐位一致（只承诺同一构建内）</td></tr>
+<tr><td>可读性</td><td>源码无注释，公式与参数集中写在 README</td><td>自动生成文档站、教程视频</td></tr>
+</table></div>
+
+<h2 id="s4">五条核心思路</h2>
+<ul>
+<li><strong>先稳定，再精确。</strong> 堆叠用热启动 + 顺序冲量 + 分裂冲量解决，不追求一次算出全局最优接触力；8 层盒堆叠 5 秒后仍保持直立，比“单次求解很精确但抖”更有用。</li>
+<li><strong>固定顺序就是确定性。</strong> 宽相按 AABB 最小 x 排序、接触按刚体对索引排序、岛屿并行也保持每个流形内部运算序列不变，因此回放、快照恢复与并行结果都能逐位对上。</li>
+<li><strong>快路径与通用路径并存。</strong> 球-球、球-盒、盒-盒、胶囊保留解析窄相；只要出现圆柱、凸包、复合体，就走 GJK/EPA 通用管线；凸体对三角网格走 BVH 剪枝加解析三角形。</li>
+<li><strong>能力按需开启。</strong> CCD、滚动阻力、静摩擦、关节、并行、各类物理定律默认关闭或为 0；打开才付出代价，老场景结果不变。</li>
+<li><strong>ABI 是契约，不是副产品。</strong> 句柄带代数防悬空，入口用 <code>catch_unwind</code> 隔离 panic，版本号与 ABI 号可查，五套绑定共用同一套示例断言。</li>
+</ul>
+
+<h2 id="s5">关键数字</h2>
+<div class="table-wrap"><table>
+<tr><th>项目</th><th>数值</th><th>说明</th></tr>
+<tr><td>版本 / 许可</td><td>1.1.0 · MIT</td><td>当前公开版本</td></tr>
+<tr><td>核心规模</td><td>11,226 行 Rust</td><td><code>src/</code> 下 16 个模块，<code>world.rs</code> 3,641 行</td></tr>
+<tr><td>第三方依赖</td><td>0 个 crate</td><td><code>Cargo.toml</code> 无 <code>[dependencies]</code></td></tr>
+<tr><td>C ABI</td><td>177 个导出函数</td><td>ABI 版本 10（1.0.x 承诺）</td></tr>
+<tr><td>语言入口</td><td>6 套</td><td>Rust、C、C++、Python、Java/JNI（含 Android）、Lua 5.4</td></tr>
+<tr><td>测试</td><td>128 项 Rust 回归</td><td>另有五语言示例与 Android 双 ABI 构建</td></tr>
+<tr><td>单步开销</td><td>800 体 1.859 ms</td><td>600 球 + 200 盒，867 个接触，约 9× 实时</td></tr>
+<tr><td>稳态内存</td><td>约 0.9 KB / 刚体</td><td>800 体场景 726 KB，运行期无堆分配</td></tr>
+<tr><td>动态库体积</td><td>约 800 KB</td><td>Linux x86_64，<code>-O3 + LTO + strip</code></td></tr>
+</table></div>
+
+<h2 id="s6">版本演进与能力地图</h2>
+<p>版本号从 0.2 走到 1.1.0，大致分成四段：先把“碰撞与堆叠”做稳，再补“真实世界物理与优化器”，然后进入“完整形状族与关节”，最后把 CCD 与资产边界补全。</p>
+<div class="table-wrap"><table>
+<tr><th>版本</th><th>关键能力</th><th>意义</th></tr>
+<tr><td>0.2–0.4</td><td>热启动缓存、静 / 动摩擦、滚动阻力、扫掠球 CCD、距离关节、运行时开关</td><td>堆叠稳定，开始有可控的高速碰撞</td></tr>
+<tr><td>0.5–0.6</td><td>万有引力、库仑 / 洛伦兹力、空气阻力、浮力；射线 / 点查询、传感器、碰撞过滤</td><td>从“碰撞器”扩展为可查询的物理世界</td></tr>
+<tr><td>0.7–0.8</td><td>12 种材料、Stribeck 摩擦、马格努斯、旋转参考系；CFL 子步、解析积分、角动量守恒、热学</td><td>真实物理套件与动作优化器，全部默认关闭</td></tr>
+<tr><td>0.9</td><td>胶囊体、固定 / 球窝关节、多命中查询、事件流、快照、ABI 版本承诺</td><td>形状、关节与可回放性补齐</td></tr>
+<tr><td>1.0</td><td>GJK/EPA、圆柱 / 凸包 / 三角网格 / 复合体、铰链 / 滑动关节、岛屿并行、快照 v4、调试线框</td><td>通用凸体管线与完整形状族</td></tr>
+<tr><td>1.0.1</td><td>修复合体对三角网格的窄相分发</td><td>由游戏适配暴露并修复的缺陷</td></tr>
+<tr><td>1.1.0</td><td>CCD 扫掠球目标端覆盖三角网格、凸包、复合体</td><td>全形状族高速碰撞不再隧穿</td></tr>
+</table></div>
+
+<h2 id="s7">这组专题怎么读</h2>
+<ul>
+<li><a href="architecture.html">02 架构与流程</a>：模块如何分工，一次 <code>world_step</code> 里按什么顺序发生什么，跨语言调用经过哪些层。</li>
+<li><a href="algorithms.html">03 原理与算法</a>：积分器、SAP、GJK/EPA、顺序冲量、CCD、关节、岛屿并行各自的公式与边界。</li>
+<li><a href="design.html">04 设计与取舍</a>：为什么选顺序冲量而不是全局求解，为什么用句柄代数，ABI 与快照格式如何设计，以及几次真实缺陷复盘。</li>
+<li><a href="optimization.html">05 优化与创新</a>：性能实测、增量宽相与二分热启动匹配、测试矩阵、与常见做法的差异和已知限制。</li>
+</ul>
+<p>想先看它在真实项目里的用法，可以直接跳到 <a href="../rime-breakout-3d/index.html">Rime Breakout 3D 深度专题</a>；想读更偏叙述的实现笔记，可以看博客文章 <a href="../../posts/rime-physics-engine.html">《从零写一个 3D 物理引擎》</a>。</p>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="next" href="architecture.html"><span class="dir">下一页 · 02 →</span>架构与流程</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

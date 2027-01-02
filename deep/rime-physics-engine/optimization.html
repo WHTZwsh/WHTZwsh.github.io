@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine 深度解析 · 优化与创新 — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 优化与创新：性能实测、增量宽相与二分热启动匹配、测试矩阵、多语言回归、创新点与已知限制。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-physics-engine/optimization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine 深度解析 · 优化与创新 — wsh.dev">
+<meta property="og:description" content="Rime Physics Engine 优化与创新：性能实测、增量宽相与二分热启动匹配、测试矩阵、多语言回归、创新点与已知限制。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-physics-engine/optimization.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-physics-engine.html">项目简介页</a></p>
+  <h1>Rime Physics Engine <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">1.1.0 · Rust · MIT · 5 页深度专题 · 第 05 页 · 优化与创新</p>
+  <nav class="deep-tabs" aria-label="Rime Physics Engine 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html" class="active" aria-current="page"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">性能实测</a></li><li><a href="#s2">已经落地的优化</a></li><li><a href="#s3">测试矩阵：128 项怎么分布</a></li><li><a href="#s4">多语言回归与发布流程</a></li><li><a href="#s5">做法上的创新与差异</a></li><li><a href="#s6">已知限制与下一步</a></li></ol></nav>
+
+<p>对物理引擎来说，“快”不是单独指标：如果快导致结果不可复现或接触抖动，反而更糟。这里的优化基本围绕两个目标：在保持固定运算顺序的前提下减少无效工作，以及用测试把每次优化钉在可验证的边界内。</p>
+
+<h2 id="s1">性能实测</h2>
+<p>环境为 x86_64 Linux 容器，单线程，<code>opt-level=3</code>、<code>lto=true</code>、<code>codegen-units=1</code>。场景是球与随机朝向盒子自由落体到地面，<code>dt = 1/60 s</code>，取稳态平均。运行 <code>make bench</code> 可复现，单次运行约有 ±10% 波动。</p>
+<div class="table-wrap"><table>
+<tr><th>动态刚体</th><th>接触数</th><th>平均耗时 / 步</th><th>实时倍率</th><th>内存</th></tr>
+<tr><td>60（40 球 + 20 盒）</td><td>21</td><td>0.233 ms</td><td>约 71×</td><td>67 KB</td></tr>
+<tr><td>300（200 球 + 100 盒）</td><td>268</td><td>1.191 ms</td><td>约 14×</td><td>360 KB</td></tr>
+<tr><td>800（600 球 + 200 盒）</td><td>867</td><td>1.859 ms</td><td>约 9×</td><td>726 KB</td></tr>
+</table></div>
+<p>800 体场景每步 1.859 ms，折合 60 Hz 下每帧约 0.11 s 的物理预算占比不到 2%。内存约 0.9 KB / 刚体，世界本身空载约 3.3 KB；CCD、滚动阻力、静摩擦、关节、并行默认关闭，未启用时主循环只多一次布尔判断。</p>
+
+<h2 id="s2">已经落地的优化</h2>
+<h3>宽相：时间相干增量 SAP</h3>
+<p>0.9 把每帧全量排序改成增量 SAP：保留上一帧有序索引，新帧用插入排序并允许逆序回退，帧间变化小时移动元素很少。800 体基准从 2.257 ms 降到 1.854 ms，约 -18%。随后 1.0 的并行、资产与 CCD 改动叠加后仍在 1.86 ms 左右，说明新增能力没有把主路径成本抬高。</p>
+<h3>热启动匹配：从平方查找到二分</h3>
+<p>早期每个新流形都要在旧流形列表里线性找对应，接触数一多就是 O(M²)。0.9 改为按刚体对排序后二分查找，再按法线、质心与接触点相对位置过滤，匹配成本降到 O(log M) 量级，同时保留了原有的匹配条件。</p>
+<h3>扫掠预筛与场力截断</h3>
+<p>CCD 在做昂贵的 SDF 采样或 BVH 遍历前，先用扫掠 AABB 对目标做预筛，并应用碰撞过滤；牛顿引力与库仑力支持 <code>field_cutoff</code> 距离截断，避免 N 体场景里做无意义的远程累加。1.1.0 给新的三类 CCD 目标补回预筛时，还顺带修复了过滤失效。</p>
+<h3>内存与分配</h3>
+<p>刚体、关节、候选对、流形、事件与调试线缓冲全部预分配并复用；求解过程不创建临时容器。槽位池容量按倍数增长，内存随实体数线性增长。稳态运行零堆分配既减少 GC / 分配器压力，也让每步耗时更平稳。</p>
+<h3>编译产物</h3>
+<p>发布配置启用 LTO、单 codegen unit 与 strip，动态库约 800 KB；增量 <code>cargo build --release</code> 约 1 秒，全量约 5 秒，适合快速改参数与跑回归。</p>
+
+<h2 id="s3">测试矩阵：128 项怎么分布</h2>
+<div class="table-wrap"><table>
+<tr><th>测试文件</th><th>覆盖内容</th><th>代表断言</th></tr>
+<tr><td><code>physics.rs</code></td><td>基础动力学、碰撞、摩擦、堆叠</td><td>自由落体误差 &lt; 0.02；滑动球进入纯滚动 <code>v → 5/7 v₀</code>；30° 斜面加速度</td></tr>
+<tr><td><code>algorithms.rs</code></td><td>CCD、滚动阻力、静摩擦、距离关节、ABI 开关、确定性</td><td>200 m/s 薄壁不穿透；180 步组合场景逐位一致</td></tr>
+<tr><td><code>features.rs</code></td><td>查询、传感器、过滤、事件、AABB 刷新</td><td>槽位复用后重新触发 begin；射线体内起点 t=0</td></tr>
+<tr><td><code>laws.rs</code> / <code>realism.rs</code></td><td>经典定律与真实世界套件</td><td>平方反比与动量守恒；马格努斯弧线；Stribeck 低速阻力</td></tr>
+<tr><td><code>optimization.rs</code></td><td>动作优化器与 5 个新定律</td><td>角动量守恒；终端速度不过冲；CFL 子步；热辐射 T⁴</td></tr>
+<tr><td><code>capsule.rs</code> / <code>joints_v9.rs</code> 等</td><td>胶囊体、固定 / 球窝关节、查询、快照、压力</td><td>胶囊落地法线；快照恢复逐位继续；40 体 20 秒无 NaN</td></tr>
+<tr><td><code>gjk_v10.rs</code> 等 1.0 系列</td><td>GJK/EPA、形状族、铰链 / 滑动、并行、快照 v4</td><td>深穿透；复合哑铃落地；并行与串行逐位一致</td></tr>
+<tr><td><code>compound_mesh_v101.rs</code></td><td>复合 vs 三角网格</td><td>8 球圆环在网格上稳定落地</td></tr>
+<tr><td><code>ccd_assets_v110.rs</code></td><td>全形状族 CCD</td><td>高速球对网格 / 凸包 / 复合墙拦停反弹；90 步确定性回放</td></tr>
+</table></div>
+<p>测试不只查“没崩”，还查数值关系：解析解对比、守恒量、逐位回放、边界拒绝。压力测试与随机场景专门抓 NaN、穿地与状态泄漏一类只在长跑时出现的问题。</p>
+
+<h2 id="s4">多语言回归与发布流程</h2>
+<p>每次改引擎的流程是：改 Rust 与 <code>rime.h</code> → <code>cargo test --release</code> → <code>make core</code> 复制动态库 → <code>make test</code> 跑 C、C++、Python、Java 示例 → <code>make lua</code> → 需要时交叉编译 Android 双 ABI。各语言示例打印同一组版本与物理字段，任何绑定漂移都会在输出比对里暴露。CI 覆盖三平台，Android 交叉编译单独在本地或流水线执行。</p>
+
+<h2 id="s5">做法上的创新与差异</h2>
+<ul>
+<li><strong>并行与串行逐位一致</strong>：多数引擎接受并行带来的浮点求和顺序差异，这里按接触岛屿打包并保持每个流形内部顺序，测试直接断言逐位相等；代价是并行只在大场景启用。</li>
+<li><strong>快照把形状资产一起序列化</strong>：很多引擎快照只存刚体与关节，恢复后需要外部重新注册网格 / 凸包；这里把资产编码进同一条字节流，恢复即可继续跑，适合回滚与回放。</li>
+<li><strong>全形状族 CCD 目标</strong>：源体仍只有球，但目标扩展到网格、凸包、复合体，并用固定迭代的凸距离最小化（黄金分割 + 二分）保证确定性；1.1.0 之后高速球在游戏里对三角网格地面与复合球体都不再隧穿。</li>
+<li><strong>通用凸体多触点流形</strong>：EPA 给点，引擎再按表面特征点与 SDF 生成最多 4 点流形并做面积缩减，避免单点接触在大平面上的力矩错误。</li>
+<li><strong>把 README 当规格书</strong>：源码不写注释，公式、默认参数、迭代上限与边界集中记录在 README 的“物理模型”章节，改了实现必须同步改文档与测试。</li>
+<li><strong>教学友好的仓库边界</strong>：零依赖、约 1.1 万行、单线程主路径、每个能力带回归，既可以当游戏后端，也可以按模块阅读。</li>
+</ul>
+
+<h2 id="s6">已知限制与下一步</h2>
+<ul>
+<li>CCD 源体只支持球体；旋转盒、胶囊、圆柱与复合体只能作为被扫掠目标。若要让盒体高速旋转也不穿透，需要更一般的凸体扫掠或保守推进。</li>
+<li>三角网格只支持静态 / 运动学与单面碰撞；动态网格、双面薄壁与网格自碰撞不在范围内。</li>
+<li>资产表只增不删，长时间运行且频繁重建网格的上层需要定期重建世界。</li>
+<li>没有软体、布料与流体网格；现有“流体”是浮力、阻力与附加质量的刚体近似。</li>
+<li>跨平台逐位一致未做承诺；若未来需要跨设备回放，需要固定浮点编译选项并避免依赖平台数学函数。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="design.html"><span class="dir">← 上一页 · 04</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHTZ Minecraft Server Web 深度解析 · 优化与创新 — wsh.dev</title>
+<meta name="description" content="WHTZ Minecraft Server Web 优化与创新：小体积、少请求、按需计算、渐进增强、验证方式与后续改进。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/whtzminecraftserver/optimization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="WHTZ Minecraft Server Web 深度解析 · 优化与创新 — wsh.dev">
+<meta property="og:description" content="WHTZ Minecraft Server Web 优化与创新：小体积、少请求、按需计算、渐进增强、验证方式与后续改进。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/whtzminecraftserver/optimization.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/whtzminecraftserver.html">项目简介页</a></p>
+  <h1>WHTZ Minecraft Server Web <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JS · 5 页深度专题 · 第 05 页 · 优化与创新</p>
+  <nav class="deep-tabs" aria-label="WHTZ Minecraft Server Web 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html" class="active" aria-current="page"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">体积与请求</a></li><li><a href="#s2">主线程工作量</a></li><li><a href="#s3">渐进增强矩阵</a></li><li><a href="#s4">细节上的“省”</a></li><li><a href="#s5">验证方式与缺口</a></li><li><a href="#s6">还可以怎么优化</a></li><li><a href="#s7">值得保留的做法</a></li></ol></nav>
+
+<p>静态页面的“性能”主要是加载体积、请求数量与主线程工作量；“健壮性”则是能力缺失时还能不能用。这个页面的实现在这两条线上都做了不少小选择，也留有一些可以继续做的地方。</p>
+
+<h2 id="s1">体积与请求</h2>
+<div class="table-wrap"><table>
+<tr><th>资源</th><th>大小</th><th>请求数</th><th>说明</th></tr>
+<tr><td><code>index.html</code></td><td>4,221 字节</td><td>1</td><td>结构 + 全部文案 + 内联数据属性</td></tr>
+<tr><td><code>css/style.css</code></td><td>8,205 字节</td><td>1</td><td>单文件、单行压缩风格，无外部字体与 CDN</td></tr>
+<tr><td><code>js/main.js</code></td><td>6,874 字节</td><td>1</td><td>无依赖，DOMContentLoaded 前同步加载并绑定</td></tr>
+<tr><td><code>js/logo.js</code></td><td>1,335 字节</td><td>0（未引入）</td><td>可选回退脚本</td></tr>
+<tr><td><code>logo.png</code></td><td>69,546 字节</td><td>1</td><td>页面最大资源，属于品牌图</td></tr>
+</table></div>
+<p>关键渲染路径只有 HTML → CSS → JS，全部同源、无第三方请求、无 Web 字体，因此首屏几乎是“文本与 CSS 到位即渲染”。JS 只有 189 行，解析与执行成本可以忽略；真正耗时的是 69 KB 的 logo，若追求更小可换 SVG 或压缩 PNG（仓库回退链已经预留 svg / webp）。</p>
+
+<h2 id="s2">主线程工作量</h2>
+<ul>
+<li><strong>按需计算</strong>：数字递增只在元素进入视口且达到 50% 可见时启动，触发一次后立即 <code>disconnect()</code>，不保留滚动监听。</li>
+<li><strong>动画交给 CSS</strong>：弹窗位移 / 透明度、按钮 hover、toast 淡入淡出、背景装饰全部用 CSS 过渡与伪元素；JS 只负责切换类名。</li>
+<li><strong>事件少而集中</strong>：键盘监听只有 <code>document</code> 上一个 <code>keydown</code>；遮罩点击绑定在各遮罩上但只在 <code>e.target === mask</code> 时生效；复制按钮通过 <code>data-copy</code> 逐个绑定，数量固定为 2。</li>
+<li><strong>强制回流只用在必要处</strong>：<code>showToast</code> 用一次 <code>void toast.offsetWidth</code> 让重复触发能重播过渡，这是有意为之的单次同步布局，不是循环里的读写交替。</li>
+<li><strong>定时器可控</strong>：toast 定时器在每次触发前清除；计数定时器到达目标后 <code>clearInterval</code>；观察器触发后断开。没有常驻轮询。</li>
+</ul>
+
+<h2 id="s3">渐进增强矩阵</h2>
+<div class="table-wrap"><table>
+<tr><th>环境</th><th>表现</th></tr>
+<tr><td>现代浏览器（HTTPS / localhost）</td><td>Clipboard API 复制，成功提示；弹窗完整交互；数字进入视口递增</td></tr>
+<tr><td>旧浏览器 / 无 Clipboard API</td><td>回退隐藏 textarea + <code>execCommand</code>；其余功能不受影响</td></tr>
+<tr><td>无 IntersectionObserver</td><td>统计数字直接显示最终值，不播递增动画</td></tr>
+<tr><td>无 JS</td><td>页面内容、统计静态值可见；弹窗内容在 DOM 中但保持隐藏，无法打开</td></tr>
+<tr><td>开启减少动效</td><td>CSS 媒体查询把动画 / 过渡时长压到 0.01ms，弹窗直接出现</td></tr>
+<tr><td>打印</td><td><code>@media print</code> 隐藏背景、遮罩等装饰，保留正文与统计</td></tr>
+</table></div>
+
+<h2 id="s4">细节上的“省”</h2>
+<ul>
+<li>方块堆与网格背景用 CSS 渐变 / 重复渐变生成，不加载纹理图片。</li>
+<li>关闭图标直接用字符 <code>×</code>，不引入图标字体或 SVG 雪碧图。</li>
+<li>页面只有一个 <code>&lt;script&gt;</code>（main.js）和一个 <code>&lt;link&gt;</code>，没有预加载、Polyfill 或分析脚本。</li>
+<li>输入框的只读值与复制目标通过 DOM 就近查找，不维护额外的数据表。</li>
+<li>所有事件回调都用函数表达式并在 IIFE 内闭包访问节点，避免重复 <code>querySelector</code>。</li>
+</ul>
+
+<h2 id="s5">验证方式与缺口</h2>
+<p>仓库没有自动化测试。这个规模下合理的验证方式是把清单跑一遍：</p>
+<ol>
+<li>直接双击打开 <code>index.html</code> 与通过 HTTP 服务打开各跑一次，确认复制在 <code>file://</code> 下也能走回退。</li>
+<li>只用键盘：Tab 到 Add Server → Enter 打开 → Tab 在弹窗内循环 → Esc 关闭 → 焦点回到按钮。</li>
+<li>点击遮罩关闭、点击弹窗内容不关闭、关闭按钮关闭。</li>
+<li>连续点击复制按钮，观察 toast 是否每次都重新淡入、按钮文字是否还原。</li>
+<li>滚动到统计区，确认数字递增一次后停止；模拟禁用 <code>IntersectionObserver</code> 确认直接显示最终值。</li>
+<li>缩放到 820px / 420px 以下检查布局与横向滚动。</li>
+</ol>
+<p>可以自动化的部分：用无头浏览器断言焦点落点、Tab 循环与复制回退；但目前仓库定位是轻量示例，没有引入测试依赖。</p>
+
+<h2 id="s6">还可以怎么优化</h2>
+<ul>
+<li><strong>接真实状态</strong>：用同源或允许 CORS 的查询接口读取在线人数 / 延迟 / 版本，统一渲染顶栏与统计格；查询失败时回退到占位值并标注“离线”。</li>
+<li><strong>资源压缩</strong>：logo 换成 SVG 或 WebP，预计可从 69 KB 降到数 KB；为 <code>img</code> 加 <code>decoding="async"</code> 与合适的宽高。</li>
+<li><strong>修正可访问性</strong>：补 <code>role="dialog"</code>、<code>aria-modal</code>、<code>inert</code>、<code>aria-live</code>；把 <code>prefersReduced</code> 用于数字递增。</li>
+<li><strong>事件与定时器</strong>：<code>flashBtn</code> 保存定时器并在恢复前清除；<code>fallback</code> 只在确认成功时提示。</li>
+<li><strong>接入或清理 logo.js</strong>：让文档与实现一致；若启用，补 <code>loading="lazy"</code> 与回退样式。</li>
+<li><strong>CSS 可读性</strong>：保留一个未压缩源文件并在发布时压缩，避免只有单行版本难以维护。</li>
+</ul>
+
+<h2 id="s7">值得保留的做法</h2>
+<ul>
+<li><strong>焦点闭环</strong>：打开前记录触发元素、关闭后恢复，是所有自建弹窗都该有的基础行为。</li>
+<li><strong>复制三段式</strong>：Clipboard API → <code>execCommand</code> 回退 → 按钮文字与 toast 双反馈，用户在任何环境都知道结果。</li>
+<li><strong>能力探测与降级</strong>：没有观察器就直接给最终值，没有剪贴板就走旧接口，页面不会因为一个 API 缺失而失效。</li>
+<li><strong>按需动画</strong>：只在元素真正进入视口时做那一次递增，符合“装饰不抢主线程”的原则。</li>
+<li><strong>零依赖单页</strong>：4.2 KB HTML + 8.2 KB CSS + 6.9 KB JS，任何静态托管都能放，适合做服务器入口页这种小场景。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="design.html"><span class="dir">← 上一页 · 04</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

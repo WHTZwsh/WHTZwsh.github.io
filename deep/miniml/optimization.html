@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML 深度解析 · 优化与创新 — wsh.dev</title>
+<meta name="description" content="MiniML 优化与创新：字节码槽位、常量池、尾调用优化、测试与反汇编、做法创新与改进方向。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/miniml/optimization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="MiniML 深度解析 · 优化与创新 — wsh.dev">
+<meta property="og:description" content="MiniML 优化与创新：字节码槽位、常量池、尾调用优化、测试与反汇编、做法创新与改进方向。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/miniml/optimization.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/miniml.html">项目简介页</a></p>
+  <h1>MiniML <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">Python 3 · 单文件 2,493 行 · 5 页深度专题 · 第 05 页 · 优化与创新</p>
+  <nav class="deep-tabs" aria-label="MiniML 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html" class="active" aria-current="page"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">执行效率相关实现</a></li><li><a href="#s2">不做的“优化”与原因</a></li><li><a href="#s3">测试与调试设施</a></li><li><a href="#s4">错误定位的实现成本</a></li><li><a href="#s5">做法上的创新点</a></li><li><a href="#s6">已知限制与后续方向</a></li></ol></nav>
+
+<p>MiniML 的目标不是跑分，所以这里的“优化”更多是指用合适的数据结构和执行模型，避免把实现写成“能跑但看不清”。下面这些手段同时改善了速度和可读性，并且都能在源码里定位到具体位置。</p>
+
+<h2 id="s1">执行效率相关实现</h2>
+<div class="table-wrap"><table>
+<tr><th>手段</th><th>做法</th><th>带来的结果</th></tr>
+<tr><td>局部变量槽位化</td><td><code>FnCompiler</code> 在编译期分配整数槽位，运行期 <code>LOAD_LOCAL / STORE_LOCAL</code> 直接下标访问</td><td>变量访问 O(1)，无需在运行时按名字查字典；帧初始化只需要一次列表乘法</td></tr>
+<tr><td>常量池</td><td>字面量、嵌套 <code>Code</code> 与切换表放进 <code>Code.consts</code>，指令只带整数索引</td><td>指令结构紧凑；闭包代码与普通常量统一索引</td></tr>
+<tr><td>upvalue 静态解析</td><td>编译期生成 <code>(kind, index)</code> 描述表，运行期只填值</td><td>捕获关系不靠运行时环境链遍历；嵌套闭包来源明确</td></tr>
+<tr><td>尾调用复用帧</td><td><code>OP_TAILCALL</code> 原地替换当前 <code>Frame</code></td><td>尾递归空间 O(1)；<code>sum 100000 0</code> 不会栈溢出</td></tr>
+<tr><td>条件短路展开</td><td><code>&amp;&amp;</code> / <code>||</code> 编译为条件跳转而非内建函数</td><td>避免无谓求值；<code>false &amp;&amp; (1/0 == 0)</code> 不报错</td></tr>
+<tr><td>单参数调用约定</td><td>多参数 <code>fn</code> 在解析期折成嵌套单参数函数</td><td>VM 调用只需弹一个实参，帧布局简单，柯里化免费</td></tr>
+<tr><td><code>__slots__</code></td><td><code>Token</code>、AST、<code>Code</code>、<code>Frame</code>、<code>VCon</code> 等全部禁用实例字典</td><td>减少每个对象的内存与属性访问开销，适合大量 AST / 字节码对象</td></tr>
+</table></div>
+
+<h2 id="s2">不做的“优化”与原因</h2>
+<ul>
+<li><strong>不做变量驻留寄存器 / 去虚拟化</strong>：Python 解释器本身的调度成本占主导，改指令编码收益有限且会破坏可读性。</li>
+<li><strong>不做内联与常量折叠</strong>：会改变错误发生的位置与求值顺序，教学实现更需要直白。</li>
+<li><strong>不做垃圾回收器</strong>：值都是 Python 对象，交给 CPython 管理；列表操作不可变，共享安全。</li>
+<li><strong>不做缓存哈希的部分应用</strong>：内置函数柯里化每次返回新 <code>VBuiltin</code>，实现简单，性能足够。</li>
+</ul>
+
+<h2 id="s3">测试与调试设施</h2>
+<p><code>--test</code> 的 147 项断言是重构的安全网。它不只验证“正确程序算出正确值”，也验证“错误程序在正确阶段报正确的错”：</p>
+<ul>
+<li>正确路径：断言推断出的类型字符串与求值后的打印值，例如 <code>let rec map = ... in map</code> 的类型 <code>('a -&gt; 'b) -&gt; ['a] -&gt; ['b]</code>。</li>
+<li>错误路径：<code>fn x -&gt; x x</code>、<code>if true then 1 else false</code>、<code>1 + true</code>、非穷尽匹配等必须失败。</li>
+<li>优化验证：尾递归 <code>sum 100000 0</code> 必须得到 5,000,050,000；普通递归 <code>sum 5000</code> 也必须正常返回。</li>
+<li>求值顺序：短路测试用除零表达式确保右侧未执行。</li>
+</ul>
+<p><code>--disasm</code> 把编译结果按帧打印：每条指令的序号、操作码名、参数与对应的源码行，嵌套函数递归缩进。它既是调试工具，也是理解 upvalue、跳转与尾调用的入口。四种运行模式（REPL、文件、demo、test）共用一个 <code>Session</code> 实现，避免 REPL 与文件执行的语义漂移。</p>
+
+<h2 id="s4">错误定位的实现成本</h2>
+<p>每个 Token 带 <code>pos</code>，每个 AST 节点带起止位置中的起始位置，每条指令在 <code>Code.positions</code> 里有一条对应位置。编译时 <code>emit</code> 自动记录当前位置；运行时错误抛出时用 <code>positions[ip-1]</code> 回填。这套机制增加的内存与 CPU 开销很小，却让所有错误统一呈现 <code>行:列</code>，也让错误测试可以稳定断言。</p>
+
+<h2 id="s5">做法上的创新点</h2>
+<ul>
+<li><strong>一条链路放在一个文件里</strong>：从字符到字节码到值全部可见，适合边读边改；不是把现成库拼起来。</li>
+<li><strong>完整 HM 而非简化类型检查</strong>：包含 occurs check、let 多态、ADT 参数化与模式匹配类型检查，类型输出的格式化还处理了优先级与括号。</li>
+<li><strong>自己设计 24 条指令的 VM</strong>：覆盖闭包、模式解构、尾调用与错误定位，不依赖外部字节码格式；反汇编器与指令集一一对应。</li>
+<li><strong>尾调用是真正的帧复用</strong>：不是用 trampoline 改写源码，也不是只对自递归特判，而是编译器标尾位置、VM 原地换帧，互递归同样受益。</li>
+<li><strong>把错误当一等公民</strong>：四阶段统一错误类型，测试覆盖错误消息，REPL 单条失败不影响会话。</li>
+<li><strong>面向教学的工程纪律</strong>：9 组 147 项断言、4 个示例、反汇编与 demo 全部随单文件分发，克隆即可复现。</li>
+</ul>
+
+<h2 id="s6">已知限制与后续方向</h2>
+<ul>
+<li><strong>穷尽性检查</strong>：可在类型检查阶段对模式矩阵做可用性分析，把 <code>non-exhaustive match</code> 提前到编译期；目前选择运行时报错并在文档里说明。</li>
+<li><strong>模块与导入</strong>：需要顶层命名空间与文件加载机制，会打破单文件自包含，暂不做。</li>
+<li><strong>性能</strong>：如果要在 CPython 上更快，可把 VM 主循环改为按操作码分派的函数表、缓存 <code>prune</code> 结果或给 <code>Code</code> 预计算指令参数；但会牺牲当前“一个 while 循环读完”的直白。</li>
+<li><strong>类型系统扩展</strong>：记录类型、类型类或行多态都可行，但都会显著增加实现与解释成本。</li>
+<li><strong>工具链</strong>：可以加一个简单的格式化器与错误恢复解析器，让 REPL 体验更好；目前解析器遇到首个错误即停止。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="design.html"><span class="dir">← 上一页 · 04</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

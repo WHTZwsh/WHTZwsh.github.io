@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本站 深度解析 · 原理与算法 — wsh.dev</title>
+<meta name="description" content="本站原理与算法：主题初始化与防闪烁、移动菜单、代码复制回退、标签筛选、截图切换、目录锚点、相对路径与站点地图。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/site/algorithms.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="本站 深度解析 · 原理与算法 — wsh.dev">
+<meta property="og:description" content="本站原理与算法：主题初始化与防闪烁、移动菜单、代码复制回退、标签筛选、截图切换、目录锚点、相对路径与站点地图。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/site/algorithms.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/site.html">项目简介页</a></p>
+  <h1>本站 <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JavaScript · 5 页深度专题 · 第 03 页 · 原理与算法</p>
+  <nav class="deep-tabs" aria-label="本站 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html" class="active" aria-current="page"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">主题初始化与防闪烁</a></li><li><a href="#s2">移动导航状态机</a></li><li><a href="#s3">代码复制</a></li><li><a href="#s4">标签筛选</a></li><li><a href="#s5">截图切换</a></li><li><a href="#s6">目录锚点与专题翻页</a></li><li><a href="#s7">相对路径与站点地图</a></li><li><a href="#s8">复杂度</a></li></ol></nav>
+
+<p>站点的“算法”都不复杂，但每一段都有明确的边界条件：主题要在首帧前生效，菜单要在 ESC 与窗口变宽时关闭，代码复制要处理 Clipboard API 不可用，筛选要同步无障碍状态，目录锚点要与标题一一对应。下面按脚本执行顺序讲。</p>
+
+<h2 id="s1">主题初始化与防闪烁</h2>
+<p>每页 <code>&lt;head&gt;</code> 里有一段内联脚本：</p>
+<pre><code>(function () {
+  try {
+    var t = localStorage.getItem('theme');
+    if (!t) {
+      t = window.matchMedia &amp;&amp; window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();</code></pre>
+<p>逻辑是：优先用户手动选择（localStorage），没有就跟随系统（<code>prefers-color-scheme: light</code> 为真选浅色，否则深色）；整体包 <code>try/catch</code>，因为某些隐私模式或 <code>file://</code> 下访问 localStorage 会抛异常，失败时 HTML 默认 <code>data-theme="dark"</code> 仍然可用。</p>
+<p>随后 <code>main.js</code> 的 <code>syncTheme()</code> 读取当前属性，把按钮文字设为“深色 / 浅色”（表示可切换到的目标），并把 <code>meta[name=theme-color]</code> 同步为 <code>#f8f7f3</code> 或 <code>#191a1c</code>，让移动端浏览器地址栏颜色跟随。点击时只需取反、写回、同步三件事。</p>
+
+<h2 id="s2">移动导航状态机</h2>
+<pre><code>状态：nav.classList.contains('open')、menuBtn.aria-expanded
+打开：点击 #menuToggle → toggle('open') → aria-expanded=true → 按钮文字 ×
+关闭：
+  - 点击菜单内任意链接
+  - 按 Escape
+  - window resize 且 innerWidth > 680
+  - 再次点击按钮
+每次关闭：移除 open、aria-expanded=false、按钮文字恢复 ☰</code></pre>
+<p>桌面断点与 CSS 的 <code>@media (max-width: 680px)</code> 保持一致：≤680px 时 <code>.nav</code> 默认隐藏，<code>.nav.open</code> 以绝对定位纵向展开在页头下方；大于 680px 时还原为横向 flex，同时 JS 主动关闭菜单，避免“展开状态”残留到桌面布局。</p>
+
+<h2 id="s3">代码复制</h2>
+<p><code>main.js</code> 遍历 <code>.prose pre</code>，在父节点前插入 <code>div.code-wrap</code>，把 <code>pre</code> 移进去，再追加一个 <code>button.copy-btn</code>。点击时取 <code>(pre.querySelector('code') || pre).innerText</code>：</p>
+<pre><code>if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(text)
+    .then(done)
+    .catch(function () { fallback(text); });
+} else {
+  fallback(text);
+}
+
+fallback(text)：
+  创建 position:fixed; opacity:0 的 textarea → 写入 → select()
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  移除 textarea
+
+done()：按钮文字“已复制”，1600ms 后恢复“复制”</code></pre>
+<p>这段逻辑只作用于 <code>.prose</code> 下的代码块，也就是笔记与深度专题页；首页与项目页的 <code>repl</code> 示例块不会自动加复制按钮。这里与项目页的复制逻辑不同：项目页没有实现回退，因为站点代码更强调在任何环境都能用。</p>
+
+<h2 id="s4">标签筛选</h2>
+<pre><code>点击 .filters button：
+  f = btn.dataset.filter
+  对所有按钮：active = (b === btn)，aria-pressed = String(b === btn)
+  对所有 .post-list li[data-tags]：
+      tags = data-tags.split(/\s+/)
+      hidden = (f !== 'all' &amp;&amp; tags.indexOf(f) === -1)
+      切换 .hidden</code></pre>
+<p>数据全在 DOM 上：按钮的 <code>data-filter</code> 与列表项的 <code>data-tags</code>（空格分隔）。筛选是纯展示层切换，不重新排序、不修改 URL、不记录选择；刷新后回到“全部”。<code>hidden</code> 类就是 <code>display: none</code>，列表项在 DOM 中保留，所以再次切回时无需重建。</p>
+
+<h2 id="s5">截图切换</h2>
+<p>项目详情页的 <code>.shots</code> 内有 <code>.shot-tabs</code> 与两个 <code>.shot-pane</code>（<code>#shot-gl</code>、<code>#shot-vk</code>）。按钮的 <code>data-target</code> 指向目标 pane 的 id；点击时同一组按钮更新 <code>active</code> 与 <code>aria-selected</code>，同一 <code>.shots</code> 容器内所有 pane 切换 <code>active</code>。它不依赖图片预加载，切换只是显示 / 隐藏；图片本身带 <code>loading="lazy"</code>，不会阻塞首屏。</p>
+
+<h2 id="s6">目录锚点与专题翻页</h2>
+<p>深度专题每页的 <code>h2</code> 依次带 <code>id="s1"</code>、<code>s2</code>…，正文前的 <code>.toc</code> 用相同顺序列出标题并链接到这些 id。这是纯静态结构：浏览器原生支持 <code>#s3</code> 跳转与回退历史，不需要 JS；<code>h2</code> 设置了 <code>scroll-margin-top</code>，跳转后标题不会紧贴视口上沿。桌面端目录排成两列（<code>columns: 2</code>），窄屏在媒体查询里改为单列，避免长标题被挤压。</p>
+<p>翻页器 <code>.deep-pager</code> 由上一页 / 下一页两个链接组成，放在 <code>.prose</code> 之外，不参与目录；首页只显示“下一页”，末页只显示“上一页”。专题标签栏 <code>.deep-tabs</code> 固定在页头下方，5 个链接始终可见，当前页用底部墨线 + <code>aria-current="page"</code> 标识，读者可以任意跳转而不必逐页翻。</p>
+
+<h2 id="s7">相对路径与站点地图</h2>
+<div class="table-wrap"><table>
+<tr><th>页面深度</th><th>资源前缀</th><th>站内链接示例</th></tr>
+<tr><td>根目录（首页 / 索引 / 文章列表 / 关于 / 404）</td><td><code>assets/...</code></td><td><code>projects/...</code>、<code>posts/...</code></td></tr>
+<tr><td>一层（<code>projects/</code>、<code>posts/</code>、<code>deep/</code>）</td><td><code>../assets/...</code></td><td><code>../index.html</code>、<code>rime-breakout-3d.html</code></td></tr>
+<tr><td>两层（<code>deep/&lt;slug&gt;/</code>）</td><td><code>../../assets/...</code></td><td><code>../../projects.html</code>、<code>../index.html</code>、同目录页</td></tr>
+</table></div>
+<p>所有相对链接都从当前文件位置出发，不依赖站点根路径，因此把仓库放到任意子路径都能工作。<code>sitemap.xml</code> 则必须写绝对 URL：每个页面一条 <code>&lt;url&gt;</code>，首页与索引优先级高，项目与文章、深度页次之，<code>lastmod</code> 随内容更新。新增 26 个深度页后需要同步补 26 条记录，否则搜索引擎发现新页面的速度会变慢。</p>
+
+<h2 id="s8">复杂度</h2>
+<ul>
+<li>脚本初始化：对固定数量的页面元素做一次查询与绑定，O(页面节点数)，实际在毫秒级。</li>
+<li>代码复制：每个 <code>pre</code> 一次 DOM 包装；点击复制 O(代码文本长度)。</li>
+<li>标签筛选：O(按钮数 + 笔记数)，当前分别为 5 与 5。</li>
+<li>主题切换：改一个属性 + 一次 localStorage 写入，样式重算由浏览器完成。</li>
+<li>专题页无 JS 逻辑，只有 HTML 与 CSS 解析。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="architecture.html"><span class="dir">← 上一页 · 02</span>架构与流程</a><a class="next" href="design.html"><span class="dir">下一页 · 04 →</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

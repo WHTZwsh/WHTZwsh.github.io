@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML 深度解析 · 设计与取舍 — wsh.dev</title>
+<meta name="description" content="MiniML 设计与取舍：单文件、HM 类型、字节码 VM、语法与错误设计、关键决策表与能力边界。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/miniml/design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="MiniML 深度解析 · 设计与取舍 — wsh.dev">
+<meta property="og:description" content="MiniML 设计与取舍：单文件、HM 类型、字节码 VM、语法与错误设计、关键决策表与能力边界。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/miniml/design.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/miniml.html">项目简介页</a></p>
+  <h1>MiniML <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">Python 3 · 单文件 2,493 行 · 5 页深度专题 · 第 04 页 · 设计与取舍</p>
+  <nav class="deep-tabs" aria-label="MiniML 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html" class="active" aria-current="page"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">关键决策</a></li><li><a href="#s2">为什么是单文件</a></li><li><a href="#s3">语法设计上的取舍</a></li><li><a href="#s4">语义细节</a></li><li><a href="#s5">错误信息设计</a></li><li><a href="#s6">测试策略</a></li><li><a href="#s7">能力边界与已知缺口</a></li></ol></nav>
+
+<p>写一个教学语言最容易犯的错，是功能加得很全但每层都只做一半：类型系统不完整、闭包破坏作用域、尾调用只做表面。MiniML 的取舍反过来：功能收窄，但每条链路都闭环，能用断言证明它成立。</p>
+
+<h2 id="s1">关键决策</h2>
+<div class="table-wrap"><table>
+<tr><th>问题</th><th>选择</th><th>放弃的方案</th><th>代价与理由</th></tr>
+<tr><td>代码组织</td><td>单个 <code>miniml.py</code>，按执行顺序排布</td><td>拆成 lexer / parser / types / vm 多个模块</td><td>不能单独复用某层，但读完一个文件就掌握全链路，分发零成本</td></tr>
+<tr><td>类型系统</td><td>Hindley–Milner 推断</td><td>动态类型 / 显式标注 / 简单单态检查</td><td>实现 unify 与泛化更复杂，但无需写类型就能提前发现绝大多数错误</td></tr>
+<tr><td>执行方式</td><td>编译为字节码，栈式 VM</td><td>直接树遍历求值</td><td>多写编译器，但闭包、尾调用、反汇编与槽位优化都更自然</td></tr>
+<tr><td>函数形式</td><td>单参数柯里化，<code>fn a b -&gt;</code> 语法糖</td><td>多参数调用约定</td><td>调用指令只需弹一个参数，VM 更简单；代价是内置二元函数要写成柯里化</td></tr>
+<tr><td>数据模型</td><td>不可变：列表操作返回新列表</td><td>可变数组与引用</td><td>没有副作用，模式匹配与求值顺序更可控；性能不是目标</td></tr>
+<tr><td>整数语义</td><td>任意精度 Python int；<code>/</code> 向零截断，<code>mod</code> 配套</td><td>Python 的向下取整除法</td><td>更接近 C / OCaml 的整数语义，负数结果可预期</td></tr>
+<tr><td>错误策略</td><td>阶段明确、全部带 <code>行:列</code></td><td>只报“语法错误” / 运行期堆栈</td><td>实现成本在位置传递，但语言体验完全不同</td></tr>
+<tr><td>穷尽性</td><td>运行时报错</td><td>编译期穷尽性分析</td><td>少一个可能误报的复杂分析，留作后续增强</td></tr>
+</table></div>
+
+<h2 id="s2">为什么是单文件</h2>
+<p>单文件迫使作者控制总复杂度：2,493 行里没有一层可以藏起细节。对读者也直接：<code>wc -l miniml.py</code> 就是全部规模，从第一行读到最后一行不需要在目录间跳转。代价是类之间的边界只能靠命名与分节维持，因此代码按“错误类型 → 词法 → AST → 语法 → 类型 → 字节码 → VM → 环境 → 会话 → 测试”严格排序，每节只依赖前面的定义。</p>
+
+<h2 id="s3">语法设计上的取舍</h2>
+<h3>为什么用 <code>fn x -&gt; e</code> 而不是 lambda</h3>
+<p>关键字 <code>fn</code> 比反斜杠或 <code>fun</code> 更容易在递归下降里识别，也不与管道符冲突；多参数写成 <code>fn a b -&gt;</code> 只是嵌套单参数的语法糖，不增加 VM 复杂度。参数位置允许元组 / 列表模式，例如 <code>fn (a, b) -&gt; ...</code>，解析时转成临时变量加 <code>let</code> 解构，复用了模式绑定逻辑。</p>
+<h3>为什么保留 <code>match ... with | ...</code></h3>
+<p>ML 风格的竖线语法让嵌套模式与守卫可读，也方便在编译期按分支顺序生成跳转。模式覆盖字面量、变量、通配符、元组、<code>[]</code> / <code>::</code>、构造器与嵌套组合；<code>when</code> 守卫在绑定之后求值，能直接使用刚绑定的变量。</p>
+<h3>列表与 ADT 共用构造器机制</h3>
+<p>列表字面量在编译期展开为 <code>LIST_EMPTY</code> 与 <code>MAKE_CON</code>（或 <code>MAKE_LIST</code>），模式里的 <code>[]</code> / <code>::</code> 对应 <code>LIST_HEAD</code> / <code>LIST_TAIL</code>；用户 ADT 用 <code>VCon</code> 与 <code>IS_CON</code>。两者在类型上分别是 <code>TList</code> 与 <code>TData</code>，不强行统一，避免构造器名字冲突，但模式编译的控制流是同一套。</p>
+
+<h2 id="s4">语义细节</h2>
+<ul>
+<li><strong>求值顺序</strong>：函数应用先求被调再求参数；二元运算从左到右；<code>let</code> 先求值再进体；<code>if</code> 只求值选中分支；<code>&amp;&amp;</code> / <code>||</code> 右短路且要求两边都是 <code>bool</code>。</li>
+<li><strong>递归绑定</strong>：<code>let rec f = e in b</code> 与顶层 <code>let rec f = e</code> 允许 <code>e</code> 引用 <code>f</code>，且要求 <code>e</code> 必须是 <code>fn</code>（否则报 <code>let rec requires a function</code>）。实现上先给 <code>f</code> 一个单态占位类型，推断 <code>e</code> 后统一，再把结果泛化；编译器为 <code>f</code> 预分配槽位并在闭包创建后写回，形成自引用。</li>
+<li><strong>遮蔽</strong>：<code>let x = ... in let x = ... in ...</code> 两个 <code>x</code> 是不同槽位，内层遮蔽外层；闭包捕获的是定义时那一层。</li>
+<li><strong>顶层定义</strong>：顶层 <code>let</code> 持久化到 <code>Session</code>，可被后续输入引用；<code>let ... in ...</code> 则是局部表达式。</li>
+<li><strong>等价与比较</strong>：<code>==</code> / <code>!=</code> 只对整数（以及布尔字面量匹配测试）定义；不会对函数做结构比较。</li>
+<li><strong>构造器</strong>：零参数构造器直接是值（单例）；带参数构造器是柯里化函数，逐个接收字段；<code>format_value</code> 会输出 <code>Some 42</code>、<code>Node (Leaf) 1 ...</code> 这类形式。</li>
+</ul>
+
+<h2 id="s5">错误信息设计</h2>
+<pre><code>&gt;&gt;&gt; fn x -&gt; x x
+!! type error at 1:9: infinite type: 'a occurs in 'a -&gt; 'b
+
+&gt;&gt;&gt; match 1 with | true -&gt; 0
+!! type error at 1:16: cannot unify int with bool
+
+&gt;&gt;&gt; match 3 with | 1 -&gt; 0
+!! runtime error at 1:1: non-exhaustive match</code></pre>
+<p>四类错误各有前缀：<code>lex error</code>、<code>parse error</code>、<code>type error</code>、<code>runtime error</code>。语法错误通常指向当前 token；类型错误指向具体子表达式（例如 <code>match</code> 分支的模式位置）；运行时错误通过 <code>Code.positions[ip-1]</code> 指回指令来源。统一的 <code>MiniMLError.__str__</code> 负责拼出“阶段 + 位置 + 消息”，测试里直接比较错误类别与关键消息。</p>
+
+<h2 id="s6">测试策略</h2>
+<p><code>--test</code> 不是简单跑几个样例，它按 9 组组织：基础表达式、一等函数与 let 多态、递归、模式匹配、代数数据类型、顶层定义与字节码、短路求值、类型错误、尾调用优化。每组里有正确程序（断言类型与打印值）和错误程序（断言会失败且错误类别正确），共 147 项断言；失败时统计并给出非零退出码，便于脚本调用。</p>
+
+<h2 id="s7">能力边界与已知缺口</h2>
+<ul>
+<li>没有模块与命名空间，所有顶层定义共享一个全局环境。</li>
+<li>没有穷尽性检查：漏写分支在运行时才报 <code>non-exhaustive match</code>。</li>
+<li>没有记录类型、类型类、字符串与浮点；整数除法与取模按截断语义。</li>
+<li>没有引用与可变状态，列表不可变，性能不是目标。</li>
+<li>非尾递归仍受 Python 递归深度限制；尾调用只保证尾位置不增帧，不改变非尾递归的栈消耗。</li>
+<li>实现是教学导向：类型推断的替换用 Python 递归与字典完成，非常见极端程序的最坏复杂度未优化。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="algorithms.html"><span class="dir">← 上一页 · 03</span>原理与算法</a><a class="next" href="optimization.html"><span class="dir">下一页 · 05 →</span>优化与创新</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

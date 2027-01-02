@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目深度解析 · 多页专题 — wsh.dev</title>
+<meta name="description" content="wsh_dev 五个项目的多页深度解析：思路、架构、流程、原理、算法、设计、取舍、优化与创新，每个项目 5 页，共 26 页。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="项目深度解析 · 多页专题 — wsh.dev">
+<meta property="og:description" content="wsh_dev 五个项目的多页深度解析：思路、架构、流程、原理、算法、设计、取舍、优化与创新，每个项目 5 页，共 26 页。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/index.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../index.html">首页</a><a href="../projects.html">项目</a><a href="../blog.html">文章</a><a href="../deep/index.html" class="active" aria-current="page">深度</a><a href="../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+  <h1>项目深度解析</h1>
+  <p>五个项目各一组 5 页专题，共 26 页。每页只回答一类问题：先讲为什么做与约束，再拆架构与流程、原理与算法，最后是设计取舍、优化与创新。每页自带目录与上下页，按顺序读或跳读都可以。</p>
+</section>
+<section class="section">
+  <ul class="deep-hub">
+<li>
+  <div class="entry-head"><h3><a href="rime-physics-engine/index.html">Rime Physics Engine</a></h3><span class="meta">1.1.0 · Rust · MIT</span></div>
+  <p>零第三方依赖的 3D 刚体物理引擎：11,226 行 Rust、177 个 C ABI 入口、128 项回归测试，覆盖 GJK/EPA、六类关节、确定性并行与全形状族 CCD。</p>
+  <div class="deep-links"><a href="rime-physics-engine/index.html">01 思路总览</a><a href="rime-physics-engine/architecture.html">02 架构与流程</a><a href="rime-physics-engine/algorithms.html">03 原理与算法</a><a href="rime-physics-engine/design.html">04 设计与取舍</a><a href="rime-physics-engine/optimization.html">05 优化与创新</a></div>
+</li>
+<li>
+  <div class="entry-head"><h3><a href="rime-breakout-3d/index.html">Rime Breakout 3D</a></h3><span class="meta">v6.7 · Android</span></div>
+  <p>用 Rime 引擎跑物理的 Android 3D 打砖块：Rust 游戏核心、OpenGL ES 3.0 与 Vulkan 1.0 双后端、10 种真实物理球体形状、可调手感与纯 Java 模组运行时 API v3。</p>
+  <div class="deep-links"><a href="rime-breakout-3d/index.html">01 思路总览</a><a href="rime-breakout-3d/architecture.html">02 架构与流程</a><a href="rime-breakout-3d/algorithms.html">03 原理与算法</a><a href="rime-breakout-3d/design.html">04 设计与取舍</a><a href="rime-breakout-3d/optimization.html">05 优化与创新</a></div>
+</li>
+<li>
+  <div class="entry-head"><h3><a href="miniml/index.html">MiniML</a></h3><span class="meta">Python 3 · 单文件 2,493 行</span></div>
+  <p>一个 Python 文件里的函数式语言：Hindley–Milner 类型推断、代数数据类型、模式匹配、24 条指令的字节码 VM、尾调用优化与 147 项断言。</p>
+  <div class="deep-links"><a href="miniml/index.html">01 思路总览</a><a href="miniml/architecture.html">02 架构与流程</a><a href="miniml/algorithms.html">03 原理与算法</a><a href="miniml/design.html">04 设计与取舍</a><a href="miniml/optimization.html">05 优化与创新</a></div>
+</li>
+<li>
+  <div class="entry-head"><h3><a href="whtzminecraftserver/index.html">WHTZ Minecraft Server Web</a></h3><span class="meta">HTML / CSS / JS</span></div>
+  <p>纯前端的 Minecraft 服务器入口页：单页静态文件、自建弹窗焦点管理、剪贴板复制与回退、IntersectionObserver 数字递增，零依赖零构建。</p>
+  <div class="deep-links"><a href="whtzminecraftserver/index.html">01 思路总览</a><a href="whtzminecraftserver/architecture.html">02 架构与流程</a><a href="whtzminecraftserver/algorithms.html">03 原理与算法</a><a href="whtzminecraftserver/design.html">04 设计与取舍</a><a href="whtzminecraftserver/optimization.html">05 优化与创新</a></div>
+</li>
+<li>
+  <div class="entry-head"><h3><a href="site/index.html">本站</a></h3><span class="meta">HTML / CSS / JavaScript</span></div>
+  <p>wsh.dev 本身：41 个纯静态页面、单一样式表与 121 行脚本，含 5 个项目 × 5 页的多页深度专题、主题防闪烁、代码复制与标签筛选。</p>
+  <div class="deep-links"><a href="site/index.html">01 思路总览</a><a href="site/architecture.html">02 架构与流程</a><a href="site/algorithms.html">03 原理与算法</a><a href="site/design.html">04 设计与取舍</a><a href="site/optimization.html">05 优化与创新</a></div>
+</li>
+  </ul>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../index.html">首页</a>
+      <a href="../projects.html">项目</a>
+      <a href="../blog.html">文章</a>
+      <a href="../deep/index.html">深度</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本站 深度解析 · 思路总览 — wsh.dev</title>
+<meta name="description" content="本站（wsh.dev）深度解析总览：纯静态多页站点的定位、原则、信息架构、关键数字与阅读地图。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/site/index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="本站 深度解析 · 思路总览 — wsh.dev">
+<meta property="og:description" content="本站（wsh.dev）深度解析总览：纯静态多页站点的定位、原则、信息架构、关键数字与阅读地图。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/site/index.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/site.html">项目简介页</a></p>
+  <h1>本站 <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">HTML / CSS / JavaScript · 5 页深度专题 · 第 01 页 · 思路总览</p>
+  <nav class="deep-tabs" aria-label="本站 深度专题页面"><a href="index.html" class="active" aria-current="page"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">项目定位：一个工程笔记本式的静态站</a></li><li><a href="#s2">原则与边界</a></li><li><a href="#s3">信息架构</a></li><li><a href="#s4">关键数字</a></li><li><a href="#s5">演进线索</a></li><li><a href="#s6">这组专题怎么读</a></li></ol></nav>
+
+<p>wsh.dev 是这个博客本身：一个只用原生 HTML、CSS 与 JavaScript 写成的静态多页站点，托管在 GitHub Pages。没有前端框架、没有构建步骤、没有外部字体与 CDN，浏览器拿到的就是仓库里的 <code>.html</code>、<code>assets/css/style.css</code> 与 <code>assets/js/main.js</code>。</p>
+<p>站点采用纸感浅色 / 墨色深色两套配色、窄栏单列排版，内容分四类：首页的最近日志、项目索引与项目简介、技术笔记，以及本次新增的「项目深度解析」多页专题。这组 5 页专题讲的是站点自己的设计思路、结构、交互实现、取舍与优化。</p>
+
+<h2 id="s1">项目定位：一个工程笔记本式的静态站</h2>
+<p>站点不追求成为“产品官网”，也不做花哨的滚动特效，而是把内容按工程记录的方式组织：首页像日志流，按时间列出最近的变化；项目先给简介，再给版本记录；笔记写真正想明白的部分；深度专题则把一个项目按“思路 → 架构 → 算法 → 设计 → 优化”拆成 5 页，每页只回答一类问题。</p>
+<p>视觉上也遵循同一原则：系统衬线标题、系统无衬线正文、等宽代码，颜色用少量变量管理，靠留白与分隔线而不是阴影和渐变来建立层级。没有统计卡、假终端、跑马灯或营销式口号。</p>
+
+<h2 id="s2">原则与边界</h2>
+<div class="table-wrap"><table>
+<tr><th>维度</th><th>做法</th><th>不做什么</th></tr>
+<tr><td>技术</td><td>静态 HTML + 单个 CSS + 单个 JS，相对路径，GitHub Pages 直接托管</td><td>框架、打包器、SSR、外部字体、CDN 脚本</td></tr>
+<tr><td>样式</td><td>CSS 变量管理浅 / 深两套配色，组件类复用，窄栏 760px</td><td>装饰性滚动动画、视差、库仑式粒子背景</td></tr>
+<tr><td>交互</td><td>主题切换、移动菜单、代码复制、标签筛选、截图切换、页脚年份</td><td>评论系统、登录、搜索服务、埋点统计</td></tr>
+<tr><td>内容</td><td>项目简介、版本记录、技术笔记、多页深度专题</td><td>自动抓取内容、用户生成内容</td></tr>
+<tr><td>数据</td><td><code>sync-state.json</code> 记录版本、Release 与哈希；README 记录更新记录</td><td>数据库、后台 CMS</td></tr>
+<tr><td>可访问性</td><td>跳转链接、语义地标、<code>aria-current</code>、<code>aria-expanded</code>、键盘可达的菜单与筛选</td><td>完整的 WCAG 审计与自动化无障碍测试</td></tr>
+</table></div>
+
+<h2 id="s3">信息架构</h2>
+<div class="table-wrap"><table>
+<tr><th>层级</th><th>路径</th><th>内容</th></tr>
+<tr><td>首页</td><td><code>index.html</code></td><td>简介、最近日志、项目列表、笔记列表</td></tr>
+<tr><td>索引</td><td><code>projects.html</code> / <code>blog.html</code></td><td>五个项目的卡片与简介；五篇笔记按标签筛选</td></tr>
+<tr><td>简介页</td><td><code>projects/*.html</code></td><td>每个项目一页：定位、能力、版本记录、外链</td></tr>
+<tr><td>笔记</td><td><code>posts/*.html</code></td><td>单篇长文，正文用 <code>.prose</code></td></tr>
+<tr><td>深度专题</td><td><code>deep/index.html</code> + <code>deep/&lt;项目&gt;/*.html</code></td><td>本次新增：5 个项目 × 5 页 + 1 个入口，共 26 页</td></tr>
+<tr><td>关于 / 404</td><td><code>about.html</code> / <code>404.html</code></td><td>作者与站点说明；自定义错误页</td></tr>
+<tr><td>元数据</td><td><code>sitemap.xml</code> / <code>robots.txt</code> / <code>sync-state.json</code> / <code>README.md</code></td><td>搜索引擎、同步账本、维护记录</td></tr>
+</table></div>
+
+<h2 id="s4">关键数字</h2>
+<div class="table-wrap"><table>
+<tr><th>项目</th><th>数值</th><th>说明</th></tr>
+<tr><td>页面总数</td><td>41 个 HTML</td><td>首页 / 索引 / 关于 / 404 共 5，项目简介 5，笔记 5，深度专题 26</td></tr>
+<tr><td>样式</td><td>1 个 CSS（512 行起，新增专题样式后 582 行）</td><td>浅 / 深两套 CSS 变量，约 14.7 KB</td></tr>
+<tr><td>脚本</td><td>1 个 JS · 121 行</td><td>约 4.4 KB，无依赖</td></tr>
+<tr><td>外部请求</td><td>0 个第三方</td><td>无字体、无 CDN、无统计脚本</td></tr>
+<tr><td>图片</td><td>4 个</td><td>favicon、头像、GLES 与 Vulkan 两张截图</td></tr>
+<tr><td>深度专题</td><td>5 项目 × 5 页 + 入口</td><td>每页含本页目录、专题标签栏与上下页</td></tr>
+</table></div>
+
+<h2 id="s5">演进线索</h2>
+<ul>
+<li><strong>视觉重做</strong>：从早期的霓虹光晕、跑马灯、统计卡改成纸感窄栏的工程笔记排版；样式表由 2,186 行压到 512 行，脚本由 440 行压到 121 行，去掉所有装饰性滚动效果。</li>
+<li><strong>项目页独立</strong>：读完各项目源码后重写简介，拆成 <code>projects/</code> 下 5 个独立页面，项目索引只留摘要。</li>
+<li><strong>文章体系</strong>：新增物理引擎、双渲染后端、MiniML、模组加载器与随笔共 5 篇长文，文章页统一用 <code>.article</code> / <code>.prose</code> 版式，代码块自动加复制按钮。</li>
+<li><strong>多页深度专题（本次）</strong>：新增 <code>deep/</code> 目录、统一样式、导航「深度」入口、首页 / 项目索引 / 项目页 / 笔记页的互相链接，并更新 <code>sitemap.xml</code> 与 README。</li>
+<li><strong>同步机制</strong>：<code>sync-state.json</code> 作为机器可读账本记录各项目当前版本、Release 资产与截图哈希；每周同步任务先读它再与 GitHub 比对。</li>
+</ul>
+
+<h2 id="s6">这组专题怎么读</h2>
+<ul>
+<li><a href="architecture.html">02 架构与流程</a>：目录结构、页面骨架、CSS 组件层、<code>main.js</code> 内部模块与几种典型访问流程。</li>
+<li><a href="algorithms.html">03 原理与算法</a>：主题初始化与防闪烁、移动菜单、代码复制、标签筛选、截图切换、目录锚点与相对路径解析。</li>
+<li><a href="design.html">04 设计与取舍</a>：为什么坚持静态、为什么复制页头而不是运行时注入，多页专题如何拆分，信息一致性的风险与维护流程。</li>
+<li><a href="optimization.html">05 优化与创新</a>：性能预算、验证手段、工程效率、创新点与后续路线。</li>
+</ul>
+<p>相关入口：<a href="../../projects/site.html">本项目简介页</a>、<a href="../index.html">全部深度专题</a>、<a href="../../blog.html">笔记列表</a>。</p>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="next" href="architecture.html"><span class="dir">下一页 · 02 →</span>架构与流程</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine 深度解析 · 架构与流程 — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 架构与流程：模块分层、一次 world_step 的完整时序、数据模型、跨语言 ABI 与失败隔离。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-physics-engine/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine 深度解析 · 架构与流程 — wsh.dev">
+<meta property="og:description" content="Rime Physics Engine 架构与流程：模块分层、一次 world_step 的完整时序、数据模型、跨语言 ABI 与失败隔离。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-physics-engine/architecture.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-physics-engine.html">项目简介页</a></p>
+  <h1>Rime Physics Engine <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">1.1.0 · Rust · MIT · 5 页深度专题 · 第 02 页 · 架构与流程</p>
+  <nav class="deep-tabs" aria-label="Rime Physics Engine 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html" class="active" aria-current="page"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">总体分层</a></li><li><a href="#s2">模块职责</a></li><li><a href="#s3">一次 world_step 的时序</a></li><li><a href="#s4">数据模型</a></li><li><a href="#s5">调用流程与生命周期</a></li><li><a href="#s6">跨语言 ABI 的位置</a></li><li><a href="#s7">失败隔离与边界处理</a></li></ol></nav>
+
+<p>引擎的代码结构尽量贴着物理流程本身，而不是贴着“看起来整齐”的分层。对外只有一个 <code>World</code>，内部按职责拆成数学、形状、碰撞、约束、积分、资产、快照与 FFI 几组模块；每一帧的计算顺序在 <code>world.rs</code> 里是一条直线，读代码时可以从上往下把整个求解过程跟完。</p>
+
+<h2 id="s1">总体分层</h2>
+<pre><code>调用方：C / C++ / Python / Java(JNI) / Lua / Rust
+                 │  一份 rime.h（177 个函数，ABI 版本 10）
+            ffi.rs（catch_unwind、句柄与参数校验、版本查询）
+                 │
+        ┌────────┴─────────────────────────────────┐
+        │                 world.rs                 │
+        │  World：刚体槽位 / 宽相 / 窄相 / 求解器    │
+        │  事件 / 接触缓存 / 关节 / 休眠 / 物理场    │
+        └──┬────────┬──────────┬──────────┬────────┘
+           │        │          │          │
+      collide.rs  gjk.rs    ccd.rs     joint.rs / spring.rs
+      解析窄相    GJK/EPA   扫掠 TOI   距离 / 弹簧 / 固定 / 球窝 / 铰链 / 滑动
+           │        │          │
+      assets.rs（凸包点集、三角网格 + BVH、复合部件表）
+           │
+   body.rs · shape.rs · material.rs · math.rs · optimizer.rs · thermal.rs
+           │
+      snapshot.rs（世界快照 v4）</code></pre>
+
+<h2 id="s2">模块职责</h2>
+<div class="table-wrap"><table>
+<tr><th>模块</th><th>行数</th><th>职责</th></tr>
+<tr><td><code>world.rs</code></td><td>3,641</td><td>世界容器、刚体槽位与句柄、宽相 SAP、约束准备、顺序冲量、位置求解、热启动、休眠、事件、力场与公开 Rust API</td></tr>
+<tr><td><code>ffi.rs</code></td><td>1,787</td><td>C ABI 导出：参数校验、句柄解引用、<code>catch_unwind</code> 边界、数组拷贝与查询结果回填</td></tr>
+<tr><td><code>snapshot.rs</code></td><td>1,284</td><td>v4 快照编码与恢复：资产、刚体、关节、求解器参数、热启动缓存、SAP 顺序</td></tr>
+<tr><td><code>collide.rs</code></td><td>1,182</td><td>解析窄相快路径、凸体-三角形、复合体分发、接触流形生成与面积缩减</td></tr>
+<tr><td><code>joint.rs</code></td><td>721</td><td>距离、固定、球窝、铰链、滑动关节的约束组装、限位与马达</td></tr>
+<tr><td><code>ccd.rs</code></td><td>453</td><td>扫掠球对球 / 盒 / 胶囊 / 圆柱 / 网格 / 凸包 / 复合体的首次 TOI 与法线</td></tr>
+<tr><td><code>gjk.rs</code></td><td>440</td><td>支撑函数驱动的 GJK 距离 / 相交、单纯形最近点、EPA 穿透深度</td></tr>
+<tr><td><code>math.rs</code> 等</td><td>1,818</td><td><code>Vec3/Mat3/Quat</code>、<code>Shape</code>、刚体状态、12 种材料、弹簧、优化器、热学、形状资产</td></tr>
+</table></div>
+
+<h2 id="s3">一次 world_step 的时序</h2>
+<p>外部传入的 <code>dt</code> 先被钳制并切分为 <code>n</code> 个子步，每个子步不超过 1/120 秒（默认上限 8；开启动作优化或固定子步时可上调）。每个子步严格按下面的顺序执行，顺序本身就是确定性的一部分：</p>
+<ol>
+<li><strong>热学更新</strong>：开启冷却或辐射时更新刚体温度，并联动空气密度。</li>
+<li><strong>外力积分</strong>：重力、重力缩放、用户外力与力矩、阻尼、各类物理场（引力、电磁、阻力、浮力、风、马格努斯、科里奥利等）累加到速度。</li>
+<li><strong>宽相</strong>：沿 X 轴的 Sweep-and-Prune 生成候选刚体对，过滤静态对、传感器对与碰撞掩码不匹配的对。</li>
+<li><strong>窄相</strong>：按形状组合分发到解析快路径、GJK/EPA、凸体-三角形或复合体逐部件；生成最多 4 点的接触流形。</li>
+<li><strong>约束准备</strong>：为接触与关节计算有效质量、偏置项、恢复速度与摩擦上限，并尝试热启动匹配。</li>
+<li><strong>热启动</strong>：把上一子步缓存的法向 / 切向冲量预先施加到刚体，作为本轮迭代初值。</li>
+<li><strong>速度求解</strong>：顺序冲量迭代（默认 10 次），依次处理法向冲量、双切向库仑摩擦、关节约束与马达。</li>
+<li><strong>位置求解</strong>：用分裂冲量产生的伪速度修正穿透（默认 4 次），不向真实速度注入能量。</li>
+<li><strong>事件记录</strong>：本子步新出现的有效接触记为 begin 事件，写入冲量、法线、接触点。</li>
+<li><strong>缓存写入</strong>：把本轮冲量、法线、接触点写回缓存，供下一子步匹配。</li>
+<li><strong>位置积分</strong>：用真实速度与伪速度推进位置与姿态，四元数归一化。</li>
+<li><strong>守卫与休眠</strong>：拦截非有限值、限制速度上限、累计静止时间并切换休眠 / 唤醒。</li>
+</ol>
+<p>注意“事件”记录在第 9 步，而位置积分在第 11 步：事件里的接触点与本子步求解使用的几何一致，避免积分后位置漂移导致事件位置对不上。步内所有流形、事件与接触快照都复用预分配的 <code>Vec</code> 缓冲，稳态运行不产生堆分配。</p>
+
+<h2 id="s4">数据模型</h2>
+<h3>刚体槽位与句柄</h3>
+<p>刚体存放在连续槽位池里，对外句柄是“索引 + 代数”的组合。删除刚体时槽位被回收、代数递增，旧句柄再解引用会被识别为失效并返回空或错误，而不是误操作新刚体。这层保护在跨语言调用时尤其重要：C 侧或脚本侧持有过期整数句柄不会悄悄指向别的对象。</p>
+<h3>形状与资产分离</h3>
+<p>小形状（球、盒、胶囊、圆柱）直接把参数放在 <code>Shape</code> 枚举里；凸包、三角网格与复合体则通过 <code>id</code> 引用 <code>Assets</code> 中的点集、三角形 / BVH 与部件表。资产表只增不删，世界快照会把被引用的资产一并编码，因此恢复后的世界不依赖外部句柄。</p>
+<h3>接触流形与事件</h3>
+<p>每个接触流形包含两个刚体、法线（由 A 指向 B）、最多 4 个接触点，以及法向和双切向累计冲量。事件只记录有正法向冲量且上一子步不存在的新接触；<code>contacts</code> 快照保留步末仍存在的流形。两者都带稳定句柄与加权接触点。</p>
+
+<h2 id="s5">调用流程与生命周期</h2>
+<pre><code>rime_world_create()
+  ├─ rime_world_add_sphere / add_box / add_capsule / add_cylinder ...
+  ├─ rime_world_add_mesh_asset / add_hull_asset / add_compound ...
+  ├─ rime_world_add_*_joint + configure_*
+  ├─ rime_world_step(w, dt)  ← 反复调用
+  │     ├─ rime_world_event_count / get_event
+  │     ├─ rime_world_raycast / point_query / overlap_*
+  │     └─ rime_body_get_state / get_aabb
+  ├─ rime_world_snapshot → 字节流；rime_world_restore ← 回放
+  ├─ rime_world_debug_lines → 线段缓冲
+  └─ rime_world_destroy(w)</code></pre>
+<p>一个世界的完整生命周期是“创建 → 加刚体 / 资产 / 关节 → 循环步进与查询 → 可选快照 / 重定位 → 销毁”。<code>restore</code> 先在临时世界解析并校验，成功才替换现有世界，失败不破坏原状态；<code>rebase</code> 把全部刚体位置与 AABB 平移回原点附近，用于大世界长时间运行保持 f32 精度。</p>
+
+<h2 id="s6">跨语言 ABI 的位置</h2>
+<p>Rust API 直接操作 <code>World</code>；C ABI 层只做三件事：把句柄转成引用、把结构体与数组摊平成 C 兼容布局、把 panic 拦在边界内。C++ 用 header-only 的 RAII 包装 <code>rime.hpp</code>；Python 用 <code>ctypes</code> 加载动态库；Java 通过 JNI 把常用入口包成 <code>RimeWorld</code>；Lua 编译成 C 模块。它们共用同一份 <code>rime.h</code>，示例程序各自打印版本号、ABI 号与同一组物理断言结果，<code>make test</code> 一次核对。</p>
+
+<h2 id="s7">失败隔离与边界处理</h2>
+<ul>
+<li><strong>非法输入</strong>：动态刚体密度非正或非有限时创建返回 0；setter 拒绝 NaN / Inf；<code>dt</code> 被钳制并记录在 <code>last_step_dt_clamped</code>。</li>
+<li><strong>panic 隔离</strong>：FFI 关键入口包 <code>catch_unwind</code>，Rust 侧 panic 不会跨越 C ABI 传播。</li>
+<li><strong>数值守卫</strong>：速度 / 角速度出现非有限值立即归零；位置与旋转每子步校正限幅，避免病态初值引发爆炸。</li>
+<li><strong>快照校验</strong>：魔数、版本、长度都要对上，损坏或截断的快照被拒绝且不修改现有世界。</li>
+<li><strong>资源边界</strong>：凸包最多 4096 点、网格最多 262,144 三角形、复合体最多 64 个部件；超限直接拒绝创建。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="index.html"><span class="dir">← 上一页 · 01</span>思路总览</a><a class="next" href="algorithms.html"><span class="dir">下一页 · 03 →</span>原理与算法</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

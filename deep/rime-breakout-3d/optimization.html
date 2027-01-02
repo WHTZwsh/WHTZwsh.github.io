@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Breakout 3D 深度解析 · 优化与创新 — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 优化与创新：移动端性能手段、包体与原生库、测试矩阵、无 Gradle 构建与着色器生成流程、创新点与限制。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-breakout-3d/optimization.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Breakout 3D 深度解析 · 优化与创新 — wsh.dev">
+<meta property="og:description" content="Rime Breakout 3D 优化与创新：移动端性能手段、包体与原生库、测试矩阵、无 Gradle 构建与着色器生成流程、创新点与限制。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-breakout-3d/optimization.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-breakout-3d.html">项目简介页</a></p>
+  <h1>Rime Breakout 3D <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">v6.7 · Android · 5 页深度专题 · 第 05 页 · 优化与创新</p>
+  <nav class="deep-tabs" aria-label="Rime Breakout 3D 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html" class="active" aria-current="page"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">渲染与帧调度</a></li><li><a href="#s2">物理与跨层开销</a></li><li><a href="#s3">包体与原生库</a></li><li><a href="#s4">构建流程：一个脚本从源码到签名 APK</a></li><li><a href="#s5">测试与验证矩阵</a></li><li><a href="#s6">工程流程优化</a></li><li><a href="#s7">创新点与差异</a></li><li><a href="#s8">已知限制与下一步</a></li></ol></nav>
+
+<p>Android 游戏同时受 CPU、GPU、内存与包体约束。这个项目的优化原则是：把每帧必做的事压到最少，把可选能力做成开关，把容易出错的手工步骤交给脚本与回归测试。下面按渲染、物理、界面、构建与验证分开讲。</p>
+
+<h2 id="s1">渲染与帧调度</h2>
+<ul>
+<li><strong>GLES 实例化合批</strong>：砖块、粒子与重复元素用 <code>glDrawElementsInstanced</code> 一次提交，VAO / VBO / IBO 复用；不支持实例化的设备回退逐对象绘制。v3.0–v3.1 重点解决的就是合批后部分物体消失的问题。</li>
+<li><strong>Vulkan 轻量提交</strong>：每物体 128 字节 push constants，相机与 6 盏点光源共用 288 字节 UBO，背景只传 64 字节 push constants 且不采样纹理；行缓冲复用；FIFO 呈现，交换链只在尺寸变化时重建。</li>
+<li><strong>帧槽节流</strong>：帧率上限 30 / 45 / 60 / 120 / 不限；GLES 与 Vulkan 共用节流逻辑，Vulkan 到点用定时休眠而不是忙等，降低发热与占用。120 档会按显示刷新率申请高刷模式，帧槽容差随帧间隔收缩。</li>
+<li><strong>渲染清晰度</strong>：流畅 / 均衡 / 高清 / 超清对应 0.65× / 0.80× / 1.00× / 1.25× 的 SurfaceView 固定缓冲尺寸，由系统拉伸到全屏；低端机降清晰度比降帧更有效。</li>
+<li><strong>可选开销</strong>：动态光影、发光强度、反光强度、抗锯齿、界面插帧、调视线框、瞄准辅助线都是开关或滑条；抗锯齿关闭时零额外开销，开启后按设备能力选择 2× / 4× / 8×。</li>
+<li><strong>着色器侧简化</strong>：关闭动态光影或发光为 0 时走短路径；无三角函数背景抖动改为哈希；跳字 ticker 与 HUD 刷新做节流。</li>
+</ul>
+
+<h2 id="s2">物理与跨层开销</h2>
+<ul>
+<li><strong>Rust 核心一次调用推进整帧</strong>：v4.0 之后物理状态机、关卡生成、残影、粒子、场景打包都在 Rust 内完成，Java 不再逐刚体跨 JNI；49 个 JNI 入口主要服务设置、会话与查询，不在每帧循环里高频调用。</li>
+<li><strong>零逐帧对象分配</strong>：场景是预分配的 float 数组，Rust 与 Java 两侧复用；粒子、砖块、表面都在固定容量内；渲染上传直接读数组，不构造临时列表。v3.0 专门做过“消除每帧 Java 分配”的清理。</li>
+<li><strong>插帧分离逻辑与显示</strong>：物理固定 60 Hz，渲染在逻辑状态间插值，避免为了 120 Hz 把物理步数翻倍；界面动画同样用指数插值与 VSync 对齐，不再依赖固定帧率假设。</li>
+<li><strong>按需启用引擎能力</strong>：网格地面、CCD、岛屿并行默认关闭；并行在接触流形不足 512 时不会启动线程，游戏场景规模通常用不到，但设置保留给模组与实验。</li>
+</ul>
+
+<h2 id="s3">包体与原生库</h2>
+<div class="table-wrap"><table>
+<tr><th>项</th><th>大小</th><th>说明</th></tr>
+<tr><td>APK v6.7</td><td>2,985,019 字节</td><td>含双 ABI 三套原生库、字体、图标与资源</td></tr>
+<tr><td><code>librime_jni.so</code></td><td>1.71 MB / 1.83 MB</td><td>引擎 1.1.0 + JNI（arm64-v8a / x86_64）</td></tr>
+<tr><td><code>librime_game.so</code></td><td>745,776 / 892,688 字节</td><td>Rust 游戏核心 + 静态引擎 C ABI</td></tr>
+<tr><td><code>libgame_vk.so</code></td><td>375,672 / 373,168 字节</td><td>Vulkan 渲染器，静态 libc++，strip</td></tr>
+<tr><td>压缩</td><td>包内 DEFLATE</td><td>原生库与资源压缩进 APK</td></tr>
+</table></div>
+<p>为了控制体积与依赖：不引入第三方 Android 库与 Java 依赖；Vulkan 渲染器静态链接 libc++，不需要额外打包 <code>libc++_shared.so</code>；字体只打包三款开源圆润 TTF（Varela Round、Lilita One、Chango，OFL 许可），不再依赖系统可能缺失的 rounded 字体族；应用图标用自适应矢量图标，避免多套 PNG 膨胀。</p>
+
+<h2 id="s4">构建流程：一个脚本从源码到签名 APK</h2>
+<p>项目不用 Gradle，<code>build.sh</code> 71 行把整条链路串起来，便于在沙箱与 CI 里复现：</p>
+<ol>
+<li><code>javac</code> 编译全部 Java 源码（<code>-source 8 -target 8</code>，classpath 为 android.jar）。</li>
+<li><code>d8</code> 转 dex（release，min-api 24）。</li>
+<li><code>cargo build --release</code> 分别交叉编译 arm64-v8a 与 x86_64 的 <code>librime_game.so</code>，链接器指向 NDK 的 API 24 clang。</li>
+<li><code>aapt2 compile</code> + <code>link</code> 生成资源 APK，写入 versionCode / versionName、assets 与清单。</li>
+<li>NDK clang++ 以 <code>-O2 -fPIC -shared -std=c++17 -static-libstdc++ -s</code> 编译 Vulkan 渲染器到两个 ABI。</li>
+<li>Python 脚本把 dex、双 ABI 的引擎 JNI、游戏核心与 Vulkan 库打进 APK。</li>
+<li><code>zipalign</code> 对齐，<code>apksigner</code> 签名并校验证书，输出 APK。</li>
+</ol>
+<p>Vulkan 着色器是另一条小流水线：<code>glslangValidator -V</code> 把 9 个 GLSL 编成 SPIR-V，再由 <code>tools/gen_vk_shaders.py</code> 生成 <code>vk_shaders.h</code> 里的字节数组；SPV 文件不入库，避免二进制污染仓库，C++ 侧只包含头文件。</p>
+
+<h2 id="s5">测试与验证矩阵</h2>
+<div class="table-wrap"><table>
+<tr><th>层</th><th>内容</th><th>代表项目</th></tr>
+<tr><td>Rust 核心</td><td>37 项单元 / 集成回归</td><td><code>core_tests</code> 5 项；<code>v5.4</code> 3 项；<code>v5.11</code> 2 项；<code>v6</code> 7 项；<code>v6.1</code> 2 项；<code>v6.2</code> 5 项；<code>v6.3</code> 2 项；<code>v6.4</code> 4 项；<code>v6.6</code> 1 项；<code>core.rs</code> 内嵌 4 项；压力 2 项；另有 <code>v6.7</code> 球方向 4 项</td></tr>
+<tr><td>桌面回归</td><td><code>test/RimeGameTest.java</code></td><td>加载真实引擎动态库，核对版本、场景打包、设置范围（如反光 0–2、AA 2–8）、模组 API v3</td></tr>
+<tr><td>离屏渲染</td><td>Mesa llvmpipe / lavapipe</td><td>GLES 与 Vulkan 同场景截图对比构图、配色与 AA 1×/4× 差异</td></tr>
+<tr><td>Android 界面</td><td>Robolectric / 真机</td><td>三风格 × 横竖屏设置、开关像素、主题 / 语言切换、触摸与滚动</td></tr>
+<tr><td>发布前</td><td>人工 / 脚本清单</td><td>APK 签名校验、SHA-256、版本号、双 ABI 库齐全、源码归档</td></tr>
+</table></div>
+<p>回归测试按版本分文件累积，而不是只写“最新行为”的几条：每个版本的修复都有一条能复现旧问题的断言。这样升级引擎或改规则时，能立刻看到是哪一版的行为被破坏。</p>
+
+<h2 id="s6">工程流程优化</h2>
+<ul>
+<li><strong>引擎与游戏独立发布、同步回归</strong>：引擎发版后游戏更新 <code>CURRENT_ENGINE</code>、Java 绑定与双 ABI 原生库，再跑 Rust 与桌面测试；游戏适配中发现的问题回写引擎并出补丁版本（1.0.0 → 1.0.1）。</li>
+<li><strong>版本号单点写入</strong>：<code>build.sh</code> 的 <code>--version-code</code> / <code>--version-name</code>、<code>Cargo.toml</code>、<code>ModManifest.CURRENT_GAME</code>、关于页与更新检测共用同一版本口径，避免“关于页写 v6.7、GitHub 上是 v6.6”。</li>
+<li><strong>更新检测回退</strong>：GitHub 未认证 API 每 IP 每小时 60 次，超限返回 403；客户端在 API 失败时改为请求 releases/latest 的网页跳转并解析 tag，不占 API 配额，解决“自动检测突然消失”。</li>
+<li><strong>源码与产物分离</strong>：仓库只提交源码、脚本与必要资产；APK、源码 zip、keystore、SPV、idsig 等构建产物不入库，发布到 GitHub Release 并记录 SHA-256。</li>
+</ul>
+
+<h2 id="s7">创新点与差异</h2>
+<ul>
+<li><strong>把场景数组当协议</strong>：Rust 游戏核心、Java 会话、GLES 与 Vulkan 两个异构渲染器通过同一块 float 数组协作，新增外观参数只扩尾槽，两后端同时生效；这比“每个参数一个 native 方法”更易扩展，也让离屏对比可以直接复用同一份数据。</li>
+<li><strong>真实物理形状的外观系统</strong>：10 种球体外观不是换贴图，而是换碰撞形状；质量、惯量、半高、围墙高度、持球位置与救援逻辑一起适配，玩法与物理不分家。</li>
+<li><strong>自带解释器与事件总线的模组系统</strong>：不嵌入第三方脚本引擎，自己实现词法、语法、解释器与预算，再加清单权限、依赖拓扑、资产打包、热重载与帧末事件总线；全部纯 Java，无第三方依赖。</li>
+<li><strong>无 Gradle 的可复现构建</strong>：一个 71 行脚本调用 javac / d8 / cargo / aapt2 / NDK clang++ / zipalign / apksigner，任何环境只要工具链齐全就能产出同样的 APK，便于自动化与审计。</li>
+<li><strong>双后端同场景对照</strong>：GLES 与 Vulkan 在离屏软件渲染下用同相机、同场景出图，用来核对构图与配色，而不是只验证“能启动”。</li>
+<li><strong>界面与游戏各自插帧</strong>：游戏逻辑 60 Hz + 渲染插值；界面元素指数插值 + VSync 对齐；两者相互独立，可单独关闭。</li>
+</ul>
+
+<h2 id="s8">已知限制与下一步</h2>
+<ul>
+<li>仅 Android，iOS 与桌面端没有移植计划；渲染仍是自研简化管线，没有 PBR、阴影贴图与后处理。</li>
+<li>Vulkan 与 GLES 的网格、着色器各自维护，新增外观需要两边同时实现并做离屏对比；这是双后端的固有成本。</li>
+<li>场景数组靠常量偏移约定，缺少编译期生成的共享头文件；未来可由同一份 schema 生成 Java / Rust 常量，减少错位风险。</li>
+<li>模组解释器只支持有限语法，性能也不是目标；复杂模组仍受 20,000 步预算约束。</li>
+<li>没有联机、排行榜与云存档；更新检测依赖 GitHub，网络受限时需要手动检查。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="design.html"><span class="dir">← 上一页 · 04</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

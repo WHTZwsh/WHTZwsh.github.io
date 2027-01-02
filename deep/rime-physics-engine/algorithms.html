@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Physics Engine 深度解析 · 原理与算法 — wsh.dev</title>
+<meta name="description" content="Rime Physics Engine 原理与算法：积分器、SAP 宽相、GJK/EPA、顺序冲量、分裂冲量、全形状族 CCD、关节与确定性并行。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-physics-engine/algorithms.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Physics Engine 深度解析 · 原理与算法 — wsh.dev">
+<meta property="og:description" content="Rime Physics Engine 原理与算法：积分器、SAP 宽相、GJK/EPA、顺序冲量、分裂冲量、全形状族 CCD、关节与确定性并行。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-physics-engine/algorithms.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-physics-engine.html">项目简介页</a></p>
+  <h1>Rime Physics Engine <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">1.1.0 · Rust · MIT · 5 页深度专题 · 第 03 页 · 原理与算法</p>
+  <nav class="deep-tabs" aria-label="Rime Physics Engine 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html"><span class="num">02</span>架构流程</a><a href="algorithms.html" class="active" aria-current="page"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">积分器：半隐式欧拉与子步切分</a></li><li><a href="#s2">宽相：沿 X 轴的 Sweep-and-Prune</a></li><li><a href="#s3">窄相：解析快路径与 GJK / EPA</a></li><li><a href="#s4">凸体与静态三角网格</a></li><li><a href="#s5">接触求解：顺序冲量与分裂冲量</a></li><li><a href="#s6">热启动：跨子步复用冲量</a></li><li><a href="#s7">连续碰撞检测：全形状族扫掠</a></li><li><a href="#s8">关节：约束、限位与马达</a></li><li><a href="#s9">确定性并行：按接触岛屿分发</a></li><li><a href="#s10">物理定律与优化器（默认关闭）</a></li></ol></nav>
+
+<p>这一页把引擎里真正执行计算的算法按“一个子步从运动到碰撞再到修正”的顺序摊开。公式采用引擎里的变量名，单位均为 SI；参数默认值来自 <code>World</code> 的默认配置，都可经 C ABI 调整。</p>
+
+<h2 id="s1">积分器：半隐式欧拉与子步切分</h2>
+<p>线速度与角速度先受外力与阻尼影响，再推进位置：</p>
+<pre><code>v ← (v + (g · gravity_scale + F / m) · Δt) / (1 + Δt · c_linear)
+ω ← (ω + I_w⁻¹ · τ · Δt) / (1 + Δt · c_angular)
+x ← x + (v + v_pseudo) · Δt
+q ← normalize(q + ½ · Δt · (0, ω + ω_pseudo) ⊗ q)</code></pre>
+<p>其中世界空间逆惯量 <code>I_w⁻¹ = R · I_local⁻¹ · Rᵀ</code>；球惯量 <code>I = 2/5 · m · r²</code>，长方体 <code>I_xx = m/3 · (h_y² + h_z²)</code> 其余轮换。质量由密度乘体积得到，动态刚体要求密度为正有限值，静态与运动学刚体的逆质量为 0。</p>
+<p>子步数默认 <code>n = clamp(ceil(dt / (1/120)), 1, 8)</code>。开启动作优化后按 CFL 条件追加：对每个动态刚体估算 <code>linear = |v|·Δt / (0.35·r)</code> 与 <code>angular = |ω|·Δt / 0.25</code>，取最大需求作为子步数，总上限提高到 128，保证单子步位移小于特征半径 35%、转角小于 0.25 rad。</p>
+
+<h2 id="s2">宽相：沿 X 轴的 Sweep-and-Prune</h2>
+<p>每步先按 AABB 最小 x 排序，再从前往后扫描，维护活动集合，对重叠的 AABB 生成候选对。排序使用插入排序并利用上一帧顺序（时间相干增量 SAP），新帧只移动少量元素，因此接近 O(n)。候选对按规则过滤：双方都静态跳过、传感器不产生响应、<code>group/mask</code> 不匹配跳过。候选对及其顺序都是确定的，为后续结果可复现打底。</p>
+<div class="table-wrap"><table>
+<tr><th>复杂度</th><th>形式</th><th>说明</th></tr>
+<tr><td>排序</td><td>O(n) 增量 / O(n log n) 最坏</td><td>插入排序 + 逆序回退，顺序与帧间相关性有关</td></tr>
+<tr><td>扫描</td><td>O(n + k)</td><td>k 为重叠 AABB 对数</td></tr>
+<tr><td>窄相</td><td>每对 O(1) 到迭代上限</td><td>解析路径常数次运算；GJK/EPA 有固定迭代上限</td></tr>
+</table></div>
+
+<h2 id="s3">窄相：解析快路径与 GJK / EPA</h2>
+<p>窄相先按形状组合分发。球-球、球-盒（面区域与 Voronoi 区域最近点）、盒-盒（15 轴 SAT + 参考面 / 入射面 Sutherland–Hodgman 裁剪 + 棱-棱最近点）与胶囊全对保留解析实现，开销小且数值行为可控。</p>
+<p>只要一方是圆柱、凸包或复合体部件，就进入 <code>gjk.rs</code> 的通用凸体管线。核心是两个支撑函数 <code>support_A(d)</code> 与 <code>support_B(-d)</code>：</p>
+<ol>
+<li><strong>GJK</strong>：从单点单纯形开始，查询支撑点并沿最近点方向迭代，返回最近点、距离以及是否相交。每一步只依赖支撑函数，所以任何凸形状都能接入。</li>
+<li><strong>EPA</strong>：若 GJK 判定相交，把最终单纯形扩张为包含原点的非退化四面体，以质心为内参考点确定各面外法线，反复找出最近的面、向外扩张。上限 96 次迭代、256 个面；退化面跳过，极浅接触回退为单点。输出 A→B 法线与穿透深度。</li>
+<li><strong>接触流形</strong>：EPA 只给一个最深点，直接拿它当唯一接触点会导致大平面接触时的力矩错误。引擎在各形状表面采样特征点（顶点、边中点、面网格），用对方 SDF 判断嵌入，过滤掉过浅点（深度 ≤ 最深 × 3 + 0.02 m），最多留 4 点并做面积缩减。</li>
+</ol>
+<pre><code>循环（最多 96 次）:
+  f = 离原点最近的面
+  沿 f.normal 求 support_A(d) - support_B(-d) 得到 p
+  若 p·f.normal - f.distance &lt; 1e-6: 完成，法线 = f.normal，深度 = f.distance
+  否则用 p 扩张可见面，重建凸包外壳</code></pre>
+
+<h2 id="s4">凸体与静态三角网格</h2>
+<p>网格资产在 <code>Assets</code> 中构建扁平 BVH：叶节点连续存储三角形，三角形按叶序重排，节点里只存 <code>start / count</code> 与包围盒。查询时先用 AABB 剪枝，再对候选三角形做解析判据：若凸体特征点穿过三角形背侧且投影落在三角形内，或三角形顶点 / 边中点落在凸体 SDF 内，则生成接触。网格是单面的，正反由顶点逆时针缠绕决定；球对三角形用解析最近点，射线用 Möller–Trumbore，点查询返回最近三角形距离。复合体则优先按部件分发，每个部件独立走解析三角形或 GJK/EPA——1.0.1 修的就是这里此前把复合体整体当单一凸体送入解析路径的问题。</p>
+
+<h2 id="s5">接触求解：顺序冲量与分裂冲量</h2>
+<p>每个接触点先算有效质量，再把法向与双切向冲量分开迭代：</p>
+<pre><code>k_n = 1/m_A + 1/m_B + (r_A × n)·I_A⁻¹(r_A × n) + (r_B × n)·I_B⁻¹(r_B × n)
+b_rest = (v_n⁰ &lt; -1 m/s) ? -e · v_n⁰ : 0
+Δj_n = (b_rest - v_n) / k_n
+j_n ← max(j_n + Δj_n, 0)
+|j_t| ≤ μ · j_n，沿两条正交切线分别钳制</code></pre>
+<p>恢复系数混合取 <code>max(e_A, e_B)</code>，摩擦系数混合取 <code>√(μ_A μ_B)</code>。法向迭代默认 10 次，位置迭代 4 次。两个细节决定了稳定性：</p>
+<ul>
+<li><strong>低速不反弹</strong>：初始接近速度不到 1 m/s 时目标恢复速度为 0，避免静置接触反复微弹。</li>
+<li><strong>分裂冲量</strong>：位置误差不直接改真实速度，而是写进 <code>v_pseudo / ω_pseudo</code>，只参与位置积分；偏置 <code>b_pos = min(β · max(pen - slop, 0) / h, 2.5 m/s)</code>，<code>β = 0.2</code>、<code>slop = 0.002 m</code>。这样修正穿透不会给系统注入额外动能。</li>
+</ul>
+
+<h2 id="s6">热启动：跨子步复用冲量</h2>
+<p>每个流形把法线、法向冲量与双切向冲量缓存到下一子步。匹配条件按刚体对索引、法线方向（<code>n_prev · n &gt; 0.9</code>）、接触质心与尺度筛选；命中后按接触点相对位置就近对应，把旧冲量预施加到刚体，再进入迭代。接近速度低于 -1 m/s 时丢弃旧冲量，避免第一次撞入被历史冲量放大。8 层盒堆叠 5 秒后顶点高度 7.48，关闭热启动会坍塌到 0.50 并明显漂移。</p>
+
+<h2 id="s7">连续碰撞检测：全形状族扫掠</h2>
+<p>CCD 只对开启 <code>ccd_enabled</code> 的动态球体作为源体生效，在每个子步求解前，用整个子步位移 <code>Δx = v · h</code> 扫掠目标形状：</p>
+<div class="table-wrap"><table>
+<tr><th>目标</th><th>方法</th><th>迭代 / 上限</th></tr>
+<tr><td>球</td><td>解析二次方程 <code>|p + tΔx|² = (r_A + r_B)²</code></td><td>取 [0,1] 最小根</td></tr>
+<tr><td>盒 / 胶囊 / 圆柱</td><td>转入目标局部坐标，局部 SDF 减球半径，膨胀 AABB slab 求进入下界</td><td>32 段粗扫 + 18 次二分</td></tr>
+<tr><td>静态三角网格</td><td>扫掠 AABB 对 BVH 剪枝，球心到三角形距离平方为凸函数</td><td>44 次黄金分割 + 24 次二分</td></tr>
+<tr><td>凸包</td><td>局部 AABB slab 预筛，GJK 点-凸包距离沿路径凸</td><td>黄金分割 + 二分；深穿透用 14 方向支撑平面估法线</td></tr>
+<tr><td>复合体</td><td>扫掠 AABB 预筛后逐部件分发，取最早 TOI</td><td>与上述相同</td></tr>
+</table></div>
+<p>找到 <code>t ∈ (0, 1)</code> 后把子步按 <code>t · h</code> 切开：先推进到略越过 TOI 处建立接触并求解，再用剩余时间递归，深度上限 4。固定迭代次数既保证确定性，也避免最坏情况失控。</p>
+
+<h2 id="s8">关节：约束、限位与马达</h2>
+<p>关节家族现在有六类：距离（刚性 / 柔度 + 阻尼）、弹簧-阻尼（胡克 + 三次硬化 + 断裂距离）、固定（三组点对锚点 + 连续四元数误差角速度修正）、球窝（单锚点对齐、允许自由旋转）、铰链（锚点 + 轴，角度限位与角速度马达）、滑动（沿轴平移，行程限位与速度马达，同时锁死相对旋转）。锚点与轴都在各自刚体的局部坐标中给出；角度与行程以创建姿态为基准，创建时记录 <code>ref_rel</code>。</p>
+<p>距离关节的有效质量与接触同构，柔度松弛 <code>soft = compliance / h²</code>，求解质量 <code>1 / (k + soft)</code>，偏置带阻尼并钳制在 <code>±2/h</code>。固定关节的旋转误差用连续向量 <code>2 · sign(w) · v(q_err)</code> 表示，避开轴角在 ±π 附近的跳变；位置 / 旋转校正每子步限幅 0.2 m / 0.15 rad。删除任一刚体时，相关关节自动失效。</p>
+
+<h2 id="s9">确定性并行：按接触岛屿分发</h2>
+<p>接触图用并查集两遍归并成互不相交的岛屿。接触流形数达到 512 时，若开启并行，速度与位置求解按岛屿打包，工作线程用原子游标动态领取任务，各岛屿写入互不相交的刚体与流形槽位。与激活关节相连的接触保持串行，并按原顺序先接触后关节。关键点是每个流形内部的运算序列与串行完全相同，没有把求和顺序换掉，因此结果能逐位对上；宽相、积分、事件与调试输出仍在主线程完成。</p>
+
+<h2 id="s10">物理定律与优化器（默认关闭）</h2>
+<p>0.5–0.8 加入的定律都按固定刚体顺序累加到外力，不改变原路径的默认结果：万有引力 <code>F = G·m₁m₂/r²</code>、库仑力与洛伦兹力 <code>q(v × B)</code>、二次阻力、阿基米德浮力；真实的 Stribeck 摩擦曲线、塑性恢复阈值、风场、指数大气、Stokes 粘滞、马格努斯效应、旋转参考系；以及 CFL 子步、解析粘性积分 <code>v(t+h) = a/k + (v - a/k)e^{-kh}</code>、隐式二次阻力因子、动能感知休眠、欧拉角动量守恒（RK4 姿态）、伯努利升力、理想气体密度、牛顿冷却与斯特藩-玻尔兹曼辐射。它们各自有独立开关或强度参数，打开才生效。</p>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="architecture.html"><span class="dir">← 上一页 · 02</span>架构与流程</a><a class="next" href="design.html"><span class="dir">下一页 · 04 →</span>设计与取舍</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

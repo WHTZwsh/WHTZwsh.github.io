@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniML 深度解析 · 架构与流程 — wsh.dev</title>
+<meta name="description" content="MiniML 架构与流程：编译管线、模块行号地图、AST 与类型表示、字节码对象、REPL 会话与错误传播。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/miniml/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="MiniML 深度解析 · 架构与流程 — wsh.dev">
+<meta property="og:description" content="MiniML 架构与流程：编译管线、模块行号地图、AST 与类型表示、字节码对象、REPL 会话与错误传播。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/miniml/architecture.html">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/miniml.html">项目简介页</a></p>
+  <h1>MiniML <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">Python 3 · 单文件 2,493 行 · 5 页深度专题 · 第 02 页 · 架构与流程</p>
+  <nav class="deep-tabs" aria-label="MiniML 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html" class="active" aria-current="page"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">编译管线</a></li><li><a href="#s2">模块地图（按行号）</a></li><li><a href="#s3">AST 与类型表示</a></li><li><a href="#s4">字节码对象</a></li><li><a href="#s5">一次顶层定义的处理流程</a></li><li><a href="#s6">VM 的执行模型</a></li><li><a href="#s7">REPL 会话与错误传播</a></li></ol></nav>
+
+<p>MiniML 的所有代码按执行顺序排在 <code>miniml.py</code> 里：越靠前越是前端产物，越靠后越是运行时。读这个文件时不需要先理解所有细节，沿着“源码字符串 → Token → AST → 类型 → Code → 值”的数据形态变化走一遍，架构就清楚了。</p>
+
+<h2 id="s1">编译管线</h2>
+<pre><code>源码字符串
+  │ tokenize()
+  ▼
+list[Token]（kind / value / pos=行:列）
+  │ Parser.parse_toplevel()
+  ▼
+AST：TopLet / TypeDecl / Expr（IntLit / Var / BinOp / Fun / App / If / Let / LetPat /
+     TupleLit / ListLit / Match / ...）
+  │ TypeChecker.infer(env, expr)      ← 全局类型环境 dict[str, Scheme]
+  ▼
+带类型结论的 AST（类型仅作为检查结果返回，不重写节点）
+  │ FnCompiler.compile(expr, tail)   ← 局部槽 / upvalue 描述 / 跳转回填
+  ▼
+Code（instrs / consts / positions / local_count / upvalue_names）
+  │ run_code(code, globals)
+  ▼
+值：int · bool · tuple · list · Closure · VCon · VBuiltin</code></pre>
+<p>类型检查与编译是两遍：先 <code>TypeChecker</code> 推断并检查整个表达式，失败就抛 <code>TypeInferenceError</code>；通过后再由 <code>FnCompiler</code> 产出顶层 <code>Code</code> 与嵌套的闭包代码常量。<code>Session</code> 在 REPL 中保存 <code>tenv</code> 与 <code>venv</code> 两个跨行环境，所以可以先定义类型、再定义函数、再求值。</p>
+
+<h2 id="s2">模块地图（按行号）</h2>
+<div class="table-wrap"><table>
+<tr><th>行号</th><th>类 / 函数</th><th>职责</th></tr>
+<tr><td>12–40</td><td><code>Style</code></td><td>终端颜色与加粗，按 TTY / <code>NO_COLOR</code> 开关</td></tr>
+<tr><td>41–70</td><td><code>MiniMLError</code> 及四类子类</td><td>词法、语法、类型、求值错误，统一携带位置</td></tr>
+<tr><td>71–144</td><td><code>tokenize</code> / <code>Token</code></td><td>手写词法：关键字、标识符、整数、运算符、注释、位置</td></tr>
+<tr><td>145–321</td><td>AST 节点</td><td>表达式、模式、类型表达式、声明与顶层语句</td></tr>
+<tr><td>328–718</td><td><code>Parser</code></td><td>递归下降；优先级链；let / if / fn / match / type 声明</td></tr>
+<tr><td>719–1055</td><td>类型与类型检查工具</td><td><code>Type</code> 层次、<code>fresh_var</code>、<code>prune</code>、<code>occurs</code>、<code>unify</code>、<code>Scheme</code>、<code>generalize</code>、<code>instantiate</code>、类型格式化、ADT 注册</td></tr>
+<tr><td>1056–1225</td><td><code>TypeChecker</code></td><td>算法 W 的递归实现、模式类型检查、二元运算与匹配规则</td></tr>
+<tr><td>1226–1284</td><td><code>Code</code> / <code>Closure</code> / <code>VCon</code> / <code>VBuiltin</code> / <code>Frame</code></td><td>字节码与运行时对象，全部用 <code>__slots__</code></td></tr>
+<tr><td>1285–1607</td><td><code>FnCompiler</code></td><td>局部槽与作用域、upvalue 解析、闭包编译、模式匹配编译、尾位置判断</td></tr>
+<tr><td>1608–1635</td><td><code>compile_toplevel</code> / <code>disassemble_code</code></td><td>顶层编译入口与反汇编输出</td></tr>
+<tr><td>1636–1694</td><td>内置辅助</td><td>截断除法 <code>_trunc_div</code>、取模、head / tail / nth、二元运算语义</td></tr>
+<tr><td>1695–1849</td><td><code>run_code</code></td><td>栈式虚拟机：取指、24 条指令、调用帧、异常附带位置</td></tr>
+<tr><td>1850–1982</td><td>值与全局环境</td><td><code>format_value</code>、构造器值、<code>build_global_env</code> 注册内置函数与类型</td></tr>
+<tr><td>1983–2165</td><td><code>Session</code> / <code>evaluate_source</code></td><td>跨行环境、顶层定义、类型声明注册、错误格式化</td></tr>
+<tr><td>2166–2493</td><td><code>run_demo</code> / <code>self_test</code> / <code>repl</code> / <code>main</code></td><td>演示、147 项断言、REPL 与命令行参数</td></tr>
+</table></div>
+
+<h2 id="s3">AST 与类型表示</h2>
+<h3>表达式与模式</h3>
+<p>表达式节点是不可变的小类，每个都带 <code>pos</code>：<code>IntLit</code>、<code>BoolLit</code>、<code>Var</code>、<code>BinOp</code>、<code>Fun</code>、<code>App</code>、<code>If</code>、<code>Let</code>、<code>LetPat</code>、<code>TupleLit</code>、<code>ListLit</code>、<code>Match</code>。模式节点单独一组：<code>PatWild</code>、<code>PatVar</code>、<code>PatInt</code>、<code>PatBool</code>、<code>PatTuple</code>、<code>PatNil</code>、<code>PatCons</code>、<code>PatCon</code>；分支 <code>Branch</code> 带可选守卫。顶层语句是 <code>TopLet</code> 与 <code>TypeDecl</code>，后者包含若干 <code>ConDecl</code>。</p>
+<h3>类型</h3>
+<p>类型用五个类表示：<code>TVar</code>（带唯一 id 的未知类型变量）、<code>TCon</code>（<code>int</code> / <code>bool</code> 等基础构造器）、<code>TFun</code>（函数）、<code>TTuple</code>（元组）、<code>TList</code>（列表）、<code>TData</code>（用户 ADT 构造器加参数）。类型变量通过 <code>prune</code> 沿绑定链找到当前代表，<code>unify</code> 将绑定写成“变量 → 类型”的映射并做路径压缩。</p>
+<h3>类型方案</h3>
+<p><code>Scheme</code> 是“一组被泛化的类型变量 + 一个类型”。环境里的值都存 <code>Scheme</code>；<code>mono(t)</code> 表示没有泛化变量，只有 <code>let</code> 绑定会把 <code>free_tvars(t) - free_tvars(env)</code> 里的变量泛化，使用变量时 <code>instantiate</code> 为它们生成全新的 <code>TVar</code>。</p>
+
+<h2 id="s4">字节码对象</h2>
+<div class="table-wrap"><table>
+<tr><th>对象</th><th>字段</th><th>用途</th></tr>
+<tr><td><code>Code</code></td><td><code>name arity instrs consts positions local_count upvalue_names</code></td><td>一段可执行字节码；<code>positions</code> 与指令一一对应，运行时错误据此报位置</td></tr>
+<tr><td><code>Closure</code></td><td><code>code upvalues</code></td><td>函数值：代码加捕获到的值列表</td></tr>
+<tr><td><code>Frame</code></td><td><code>code ip locals upvalues</code></td><td>调用帧；尾调用直接改写当前帧字段</td></tr>
+<tr><td><code>VCon</code></td><td><code>name fields</code></td><td>ADT 值，零参数构造器直接是值，带参数构造器是柯里化内置</td></tr>
+<tr><td><code>VBuiltin</code></td><td><code>name fn</code></td><td>内置函数值；二元内置函数以嵌套柯里化实现</td></tr>
+</table></div>
+
+<h2 id="s5">一次顶层定义的处理流程</h2>
+<ol>
+<li><code>Parser.parse_toplevel</code> 识别 <code>type</code> / <code>let</code> / 表达式。</li>
+<li>若为 <code>TypeDecl</code>：<code>register_type_decl</code> 把构造器加入类型环境（带上类型参数）与值环境（构造器值）。</li>
+<li>若为 <code>TopLet</code>：<code>TypeChecker</code> 推断右侧类型；<code>let rec</code> 先把名字以单态变量放进环境再检查自身，推断完再泛化并写回 <code>tenv</code>。</li>
+<li><code>compile_toplevel</code> 编译为顶层 <code>Code</code>；<code>run_code</code> 执行得到值；值写入 <code>Session.venv</code>。</li>
+<li>普通表达式推断并打印 <code>val it : 类型 = 值</code>；错误则在对应阶段终止并打印带位置的错误。</li>
+</ol>
+
+<h2 id="s6">VM 的执行模型</h2>
+<p>虚拟机只有两个栈：<code>frames</code>（调用帧列表）与 <code>stack</code>（操作数栈）。每个循环取当前帧的下一条指令并递增 <code>ip</code>。函数应用是单参数柯里化：<code>OP_CALL</code> 弹出实参与被调值，若被调是 <code>Closure</code> 就压入新帧；<code>OP_TAILCALL</code> 则原地替换当前帧。返回 <code>OP_RETURN</code> 弹出值并弹帧，若没有调用者就直接返回顶层结果。所有求值错误由 <code>EvalError</code> 携带当前指令的 <code>positions[ip-1]</code>，最终格式化成 <code>runtime error at 行:列</code>。</p>
+
+<h2 id="s7">REPL 会话与错误传播</h2>
+<p><code>Session</code> 保存 <code>tenv</code>、<code>venv</code> 与 <code>show_disasm</code> 标志。<code>evaluate_source</code> 按 <code>;</code> 切分多条语句（在字符串 / 注释之外），逐条解析；每条语句独立捕获四类错误并返回 <code>Result</code>，所以一条写错不会破坏已有环境，也不会终止后续语句。REPL 里定义的类型、函数与值跨行保留，<code>:q</code> / <code>quit</code> / <code>exit</code> 退出。</p>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="index.html"><span class="dir">← 上一页 · 01</span>思路总览</a><a class="next" href="algorithms.html"><span class="dir">下一页 · 03 →</span>原理与算法</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

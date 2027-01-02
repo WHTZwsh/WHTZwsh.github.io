@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rime Breakout 3D 深度解析 · 架构与流程 — wsh.dev</title>
+<meta name="description" content="Rime Breakout 3D 架构与流程：四层结构、模块职责、一帧路径、4,084 float 场景布局、设置同步、模组加载与双后端切换。">
+<meta name="author" content="wsh_dev">
+<meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<link rel="canonical" href="https://whtzwsh.github.io/deep/rime-breakout-3d/architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wsh.dev">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="Rime Breakout 3D 深度解析 · 架构与流程 — wsh.dev">
+<meta property="og:description" content="Rime Breakout 3D 架构与流程：四层结构、模块职责、一帧路径、4,084 float 场景布局、设置同步、模组加载与双后端切换。">
+<meta property="og:url" content="https://whtzwsh.github.io/deep/rime-breakout-3d/architecture.html">
+<meta property="og:image" content="https://whtzwsh.github.io/assets/img/rime-opengl.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../index.html">wsh_dev</a>
+    <nav class="nav" id="primaryNav" aria-label="主导航"><a href="../../index.html">首页</a><a href="../../projects.html">项目</a><a href="../../blog.html">文章</a><a href="../../deep/index.html" class="active" aria-current="page">深度</a><a href="../../about.html">关于</a><a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a><button class="theme-btn" id="themeToggle" type="button" aria-label="切换配色主题">浅色</button></nav>
+    <button class="menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section class="page-head deep-head">
+  <p class="back"><a href="../../projects.html">← 项目</a> · <a href="../../deep/index.html">深度解析</a> · <a href="../../projects/rime-breakout-3d.html">项目简介页</a></p>
+  <h1>Rime Breakout 3D <span class="deep-sub">深度解析</span></h1>
+  <p class="meta">v6.7 · Android · 5 页深度专题 · 第 02 页 · 架构与流程</p>
+  <nav class="deep-tabs" aria-label="Rime Breakout 3D 深度专题页面"><a href="index.html"><span class="num">01</span>思路总览</a><a href="architecture.html" class="active" aria-current="page"><span class="num">02</span>架构流程</a><a href="algorithms.html"><span class="num">03</span>原理算法</a><a href="design.html"><span class="num">04</span>设计取舍</a><a href="optimization.html"><span class="num">05</span>优化创新</a></nav>
+</section>
+<article class="article deep-article">
+  <div class="prose">
+<nav class="toc" aria-label="本页目录"><p>本页目录 / ON THIS PAGE</p><ol><li><a href="#s1">总体分层</a></li><li><a href="#s2">模块职责</a></li><li><a href="#s3">线程与状态所有权</a></li><li><a href="#s4">一帧的完整路径</a></li><li><a href="#s5">场景协议：4,084 个 float 的布局</a></li><li><a href="#s6">设置同步流程</a></li><li><a href="#s7">双后端切换流程</a></li><li><a href="#s8">设置面板与界面结构</a></li><li><a href="#s9">模组加载与执行流程</a></li><li><a href="#s10">失败隔离清单</a></li></ol></nav>
+
+<p>游戏从输入到画面要穿过四个运行环境：Android 界面与生命周期、Java 会话与模组运行时、Rust 游戏核心与引擎 JNI、GLES 或 Vulkan 渲染线程。它们之间只靠几条很窄的接口通信：首选项、JNI 调用、场景 float 数组、模组脚本 API。把这些接口定清楚，比把类分得更细更重要。</p>
+
+<h2 id="s1">总体分层</h2>
+<pre><code>Android 界面层
+  MainActivity · SettingsUi(9 分类) · MenuView · HudLayer · ScorePopupView · Dialogs
+        │ SharedPreferences / 回调 / 输入事件
+会话与扩展层（Java）
+  GameSession（状态镜像、设置下发、场景打包）
+  ModRuntime / ModManifest / Script / ScriptApi / Scene（模组运行时）
+        │ 49 个 JNI 导出
+Rust 游戏核心（librime_game.so）
+  core.rs（规则、发球、计分、救援、球体控制）
+  session.rs（Session 状态与场景打包）
+  level_gen.rs / rng.rs / ffi.rs / jni_exports.rs
+        │ librime_jni.so（游戏核心内嵌引擎 1.1.0）
+渲染层
+  GameRenderer（GLES 3.0，1055 行 Java + 内嵌 GLSL）
+  VulkanView → libgame_vk.so（Vulkan 1.0，2401 行 C++ + 9 个 SPIR-V）
+        ↑ 同一份 Scene float[4084]</code></pre>
+
+<h2 id="s2">模块职责</h2>
+<div class="table-wrap"><table>
+<tr><th>层</th><th>模块</th><th>行数</th><th>职责</th></tr>
+<tr><td>Rust</td><td><code>core.rs</code></td><td>1,226</td><td>游戏规则与物理步：发球、挡板、球体约束、计分、生命、停滞救援、关卡推进</td></tr>
+<tr><td>Rust</td><td><code>session.rs</code></td><td>694</td><td>会话状态、设置字段、场景 float 打包、快照检查点</td></tr>
+<tr><td>Rust</td><td><code>ffi.rs</code> / <code>jni_exports.rs</code></td><td>799</td><td>C ABI 与 49 个 JNI 入口，参数与句柄校验</td></tr>
+<tr><td>Rust</td><td><code>level_gen.rs</code></td><td>311</td><td>8 种图案母版、行列扩展、空位、颜色与耐久生成</td></tr>
+<tr><td>Rust</td><td><code>core-rs/csrc/shim.c</code></td><td>454</td><td>静态链接引擎 C ABI 的 C 包装，避免 JNI 层直接拼符号</td></tr>
+<tr><td>Java</td><td><code>GameSession.java</code></td><td>558</td><td>Java 侧状态镜像、volatile 设置字段、<code>flushPending</code> 在渲染线程统一下发</td></tr>
+<tr><td>Java</td><td><code>GameRenderer.java</code></td><td>1,055</td><td>GLES 3.0 渲染：网格、实例化、程序化球体、地面、粒子、表面</td></tr>
+<tr><td>Java</td><td><code>VulkanView.java</code> / <code>VulkanNative.java</code></td><td>197</td><td>SurfaceView 生命周期与 JNI 桥，调用 <code>libgame_vk.so</code></td></tr>
+<tr><td>C++</td><td><code>vulkan_renderer.cpp</code></td><td>2,401</td><td>Vulkan 实例 / 设备 / 交换链 / 管线 / 渲染通道 / 离屏与 MSAA / 4 条管线</td></tr>
+<tr><td>Java</td><td><code>ui/*</code></td><td>约 5,200</td><td>三套主题令牌、MD3 组件、设置、HUD、动效、标识、对话框</td></tr>
+<tr><td>Java</td><td><code>mod/*</code></td><td>4,915</td><td>清单解析、脚本解释器、事件总线、场景表面、脚本 API</td></tr>
+</table></div>
+
+<h2 id="s3">线程与状态所有权</h2>
+<div class="table-wrap"><table>
+<tr><th>线程</th><th>拥有什么</th><th>不能做什么</th></tr>
+<tr><td>UI 线程</td><td>Activity / Dialog / 设置控件 / 首选项写入 / 触摸与按键事件</td><td>不直接调用 native 会话或改场景数组</td></tr>
+<tr><td>GLES 渲染线程</td><td>Session 镜像、物理步进、场景数组、GL 资源、模组帧回调</td><td>不直接读写 View；UI 更新需 post</td></tr>
+<tr><td>Vulkan 渲染线程</td><td>Surface 生命周期、Vulkan 设备与管线、同一份 Session 与场景</td><td>不与 GLES 线程同时存在</td></tr>
+<tr><td>后台线程</td><td>GitHub 更新检测、zip 导入解析</td><td>不碰渲染状态；结果 post 回主线程</td></tr>
+</table></div>
+<p>所有 native 会话调用集中在渲染线程，是 v5.1 之后的核心约束。长时游玩闪退的根因就是 UI 线程与渲染线程同时触碰会话状态；收敛之后，设置变更也改成“UI 线程写字段、渲染线程消费”，用 volatile 字段与待应用标志过渡。</p>
+
+<h2 id="s4">一帧的完整路径</h2>
+<ol>
+<li><strong>输入</strong>：触摸拖动由 <code>GameSession.onTouch</code> 映射为目标挡板位置；点击在 READY 状态发球、在 GAME OVER 状态重开。</li>
+<li><strong>固定步进</strong>：开启插帧时按 60 Hz 固定步长推进，累积时间可跑多步；关闭时按帧间隔推进。每步把输入、暂停状态与设置刷新到 Rust 会话。</li>
+<li><strong>游戏核心</strong>：<code>core.rs</code> 更新挡板运动学刚体、对球施加规则冲量、调用引擎 <code>step</code>（引擎内部再把步长切成不超过 1/120 s 的子步），处理砖块命中、粒子、计分与生命。</li>
+<li><strong>场景打包</strong>：<code>session.rs</code> 把砖块、球、挡板、粒子、模组表面与尾部参数写进 <code>Scene.data</code>；必要时保存引擎快照 v4 检查点。</li>
+<li><strong>模组帧</strong>：<code>ModRuntime</code> 在场景打包前处理本帧钩子，在帧末派发事件队列（每帧最多 16 条）；模组可读写场景与游戏状态。</li>
+<li><strong>渲染</strong>：GLES 或 Vulkan 读取同一份场景数组，先渲染 3D 场景（砖块、球、挡板、地面、粒子、表面、调试线），再叠加 HUD 与跳字；按帧率上限做帧槽节流。</li>
+<li><strong>交换与呈现</strong>：GLES <code>eglSwapBuffers</code>；Vulkan 用 FIFO 呈现模式提交，避免抽帧与每帧重建交换链。</li>
+</ol>
+
+<h2 id="s5">场景协议：4,084 个 float 的布局</h2>
+<div class="table-wrap"><table>
+<tr><th>区间</th><th>长度</th><th>内容</th></tr>
+<tr><td><code>0–15</code></td><td>16</td><td>全局：状态、分数、生命、关卡、球与挡板位置 / 尺寸、辉光等</td></tr>
+<tr><td><code>16–463</code></td><td>448</td><td>砖块：最多 64 块 × 7 float（位置、尺寸、耐久、颜色 / 自发光）</td></tr>
+<tr><td><code>464–2511</code></td><td>2,048</td><td>粒子：最多 256 个 × 8 float</td></tr>
+<tr><td><code>2512–2527</code></td><td>16</td><td>表面计数与对齐保留</td></tr>
+<tr><td><code>2528–4063</code></td><td>1,536</td><td>模组表面：最多 96 个 × 16 float（类型、位置、尺寸、颜色、自发光、透明度等）</td></tr>
+<tr><td><code>4064–4083</code></td><td>20</td><td>尾部参数槽：发光、球半径 / 形状 / RGB、背景、暗角、挡板半宽、反光强度等</td></tr>
+</table></div>
+<p>尾部槽位是新增可调参数的主要入口：<code>TAIL_GLOW=0</code>、<code>TAIL_BALL_RADIUS=1</code>、<code>TAIL_BALL_SHAPE=2</code>、<code>TAIL_PADDLE_HALF_X=16</code>、<code>TAIL_SPECULAR=17</code>。40 个 float 的扩展区从早期版本一路加槽，v6.4 加挡板半宽与连续发光，v6.6 加反光强度，最终 <code>FLOATS</code> 定为 4,084。Rust 打包与 Java <code>Scene</code> 常量必须同步改，任何一侧偏移错了都会让画面参数错位，因此有 <code>v64_tests</code> / <code>v66_tests</code> 一类回归专门查这些槽。</p>
+
+<h2 id="s6">设置同步流程</h2>
+<pre><code>SettingsUi 拖动滑条 / 切换开关
+  → MainActivity 更新字段并写 SharedPreferences
+  → GameSession.setXxx() 写 volatile 字段 + pending 标志
+  → 渲染线程 flushPending()
+       ├─ nativeSessionSetXxx(...) → Rust Session 改物理 / 规则
+       └─ 场景或渲染器读取字段（如 ballShape / glow / specular / aa）
+  → 下一帧生效；需要重建的（渲染器切换、语言、主题）走主线程重建</code></pre>
+<p>这套流程同时解决三个问题：设置不丢（先落盘）、不打架（单线程消费）、可即时预览（滑条拖动后下一帧就生效）。需要重建界面的操作（主题、语言、渲染器）不直接改当前视图，而是 post 到下一帧或重建 Dialog，避免在回调里把自己移除。</p>
+
+<h2 id="s7">双后端切换流程</h2>
+<ol>
+<li>设置里选择 OpenGL 或 Vulkan，写入首选项并通知 <code>MainActivity</code>。</li>
+<li>若选 Vulkan：先检查设备是否声明 <code>FEATURE_VULKAN_HARDWARE_VERSION</code>，再创建 <code>VulkanView</code> 并初始化原生渲染器。</li>
+<li>初始化失败或连续渲染失败：自动回退 GLES，并把实际选择写回首选项，避免每次启动都失败。</li>
+<li>切换期间 <code>GameSession</code> 保留当前关卡、分数、生命、球与挡板状态；新视图接手同一份会话与场景。</li>
+<li>GLES 与 Vulkan 各自准备网格与着色器，输入仍是那份 4,084 float 数组；两个渲染器不共享 GL / Vulkan 对象。</li>
+</ol>
+
+<h2 id="s8">设置面板与界面结构</h2>
+<p><code>SettingsUi</code> 是左右双栏：左侧 9 个分类（外观与显示、画面、模型、操控、物理、通用、积分跳字、模组、关于），右侧是当前分类卡片，内容独立滚动。三套风格（Hyper UI、Clean Material 3、Inked comic panels）各有一套令牌与组件绘制，由 <code>Theme</code> 统一提供颜色、圆角、描边、阴影与字体；<code>Md3</code> 负责开关、滑条、chip、卡片等自绘控件。分类切换只重建右侧内容，顶部与底部栏保持稳定，滚动位置在切换时双重复位，避免 v6.6.1 之前的残留偏移。</p>
+
+<h2 id="s9">模组加载与执行流程</h2>
+<pre><code>启动扫描 files/rime/mods/&lt;id&gt;/  或  设置里导入 .zip
+  → 解析清单（mod.txt KV / mod.json）
+  → 校验 id、版本、api_version、permissions、homepage / license
+  → 依赖拓扑排序、冲突 / 循环检测
+  → 解析脚本 mod.js（树遍历解释器，预算 20,000 步）
+  → 加载成功：注册钩子（16 位掩码）、设置项、资源、场景
+  → 每帧：钩子回调 → 脚本读写 scene / game / mod
+  → 帧末：派发事件队列（broadcast / send，队列 64、每帧 16）
+  → 失败：清单 / 语法错误隔离为 failed；运行期异常记诊断并重置解释器</code></pre>
+<p>模组不接触原生内存，也不直接调用 JNI；它能做的事都被 <code>ScriptApi</code> 包成方法，落到场景数组、游戏状态或运行时事件队列。这个边界让“模组写错”最多坏自己的状态，不会把进程带走。</p>
+
+<h2 id="s10">失败隔离清单</h2>
+<ul>
+<li>Vulkan 不可用：初始化失败回退 GLES 并记住选择。</li>
+<li>模组错误：加载期拒绝并隔离；运行期抛异常记入诊断、重置该模组解释器状态，本帧继续跑其他模组。</li>
+<li>跨线程：native 会话只在渲染线程调用；UI 改动经 volatile 字段与 <code>flushPending()</code>。</li>
+<li>非法设置值：滑条范围与枚举在 Java 与 Rust 两侧都夹紧；球体形状编号上限同步。</li>
+<li>长时运行：球体停滞有救援；引擎快照在发球 / 过关保存，可回退；非有限速度归零。</li>
+<li>更新检测失败：网络异常或 GitHub API 限流时回退网页跳转解析，不阻塞游戏。</li>
+</ul>
+
+  </div>
+  <nav class="deep-pager" aria-label="专题翻页"><a class="prev" href="index.html"><span class="dir">← 上一页 · 01</span>思路总览</a><a class="next" href="algorithms.html"><span class="dir">下一页 · 03 →</span>原理与算法</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© <span data-year>2026</span> wsh_dev · 托管于 GitHub Pages</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="../../index.html">首页</a>
+      <a href="../../projects.html">项目</a>
+      <a href="../../blog.html">文章</a>
+      <a href="../../deep/index.html">深度</a>
+      <a href="../../about.html">关于</a>
+      <a href="https://github.com/WHTZwsh" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -46,6 +46,7 @@
 <section class="section">
   <h2 class="section-title">最近</h2>
   <ul class="log-list">
+    <li><span class="date">2027-01-02</span><p>游戏 <strong>v5.11</strong> 发布。设置「操控」新增球体外观：形状可选球体、立方体、八面体与圆环，另有 8 种颜色和 0.16–0.42 大小滑块；改半径会同步更新物理球的形状、质量与转动惯量，不重置关卡进度。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.11">Release v5.11</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v5.10</strong> 发布。默认图标改为亮色，关于页文案按当前语言显示，语言设置新增「跟随系统」；同时保留 v5.9 引入的深色 / 浅色应用图标切换。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.10">Release v5.10</a></p></li>
     <li><span class="date">2027-01-02</span><p>游戏 <strong>v5.9</strong> 发布。设置「外观与显示」新增「应用图标」选项，可在深色 / 浅色两套启动图标之间切换并记住选择，通过 <code>activity-alias</code> 实现原生图标切换。<a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.9">Release v5.9</a></p></li>
     <li><span class="date">2027-01-01</span><p>引擎 <strong>0.8.0</strong> 和游戏 <strong>v5.8</strong> 发布。给移动刚体加了动作优化器（CFL 自适应子步、解析粘性积分、动能感知休眠、速度守卫），补上欧拉角动量守恒、伯努利升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射五条定律，C ABI 到 140 个函数；游戏的 Java 绑定与 Android 双 ABI 原生库同步。<a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0">引擎 Release</a> · <a class="ext" href="https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v5.8">游戏 Release</a></p></li>
@@ -59,7 +60,7 @@
   <h2 class="section-title">项目</h2>
   <ul class="entry-list">
     <li><div class="entry-head"><h3><a href="projects/rime-physics-engine.html">Rime Physics Engine</a></h3><span class="meta">0.8.0 · Rust · MIT</span></div><p>零第三方依赖的 3D 刚体引擎，一份 C ABI 供 Rust / C / C++ / Python / Java / Lua 调用，63 项回归测试。</p></li>
-    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v5.10 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，带三套界面主题、模组 API v2、可切换的深浅应用图标与跟随系统语言。</p></li>
+    <li><div class="entry-head"><h3><a href="projects/rime-breakout-3d.html">Rime Breakout 3D</a></h3><span class="meta">v5.11 · Android</span></div><p>用 Rime 跑物理的 3D 打砖块，OpenGL ES 3.0 与 Vulkan 1.0 双后端可即时切换，带三套界面主题、模组 API v2、可切换的深浅应用图标、跟随系统语言与球体外观自定义。</p></li>
     <li><div class="entry-head"><h3><a href="projects/miniml.html">MiniML</a></h3><span class="meta">Python 3 · 单文件</span></div><p>一个 Python 文件里的函数式语言：Hindley–Milner 类型推断、ADT、模式匹配、字节码 VM 与尾调用优化，147 项断言。</p></li>
     <li><div class="entry-head"><h3><a href="projects/whtzminecraftserver.html">WHTZ Minecraft Server Web</a></h3><span class="meta">HTML / CSS / JS</span></div><p>纯前端的 Minecraft 服务器入口页，包含添加服务器弹窗、地址复制与状态栏，直接打开 HTML 即可使用。</p></li>
     <li><div class="entry-head"><h3><a href="projects/site.html">本站</a></h3><span class="meta">静态 HTML</span></div><p>这个博客本身，纯 HTML / CSS / JavaScript，深浅主题切换与代码复制由一份 121 行脚本完成。</p></li>

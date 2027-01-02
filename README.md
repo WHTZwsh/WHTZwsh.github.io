@@ -44,6 +44,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-02（五续）**：Rime Breakout 3D **v5.11**（versionCode 46）在「操控」新增「球体外观」自定义：形状（球体 / 立方体 / 八面体 / 圆环）、8 种颜色与 0.16–0.42 大小滑块；半径改动同步物理球体形状、质量、转动惯量与持球位置并保留关卡进度，形状与颜色同时驱动 OpenGL ES 3.0 与 Vulkan 后端（碰撞仍按球体计算）；Rust 12 项 + Robolectric 53 项 + 桌面回归通过，首页、项目索引、游戏详情页、文章与 `sync-state.json` 同步更新。
 - **2027-01-02（四续）**：Rime Breakout 3D **v5.10**（versionCode 45）默认启动图标改为亮色（应用图标选项亮色在前），「关于」页面文案重写为分段结构并随当前语言切换，语言设置新增「跟随系统」；首页、项目索引、游戏详情页与 `sync-state.json` 同步更新。
 - **2027-01-02（再续）**：Rime Breakout 3D **v5.9**（versionCode 44）在设置「外观与显示」新增「应用图标」选项，可在深色 / 浅色两套启动图标间切换并持久化（activity-alias + setComponentEnabledSetting，5 档密度 mipmap），首页、项目索引与游戏项目详情页同步更新；`sync-state.json` 已更新至 v5.9 的 APK 与源码归档哈希。
 - **2027-01-02（续）**：项目介绍改为读完各项目源码后重写的简介，拆成 `projects/` 下 5 个独立页面（Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web、本站），`projects.html` 改为项目索引；同步更新首页、文章内链、`sitemap.xml` 与仓库说明。

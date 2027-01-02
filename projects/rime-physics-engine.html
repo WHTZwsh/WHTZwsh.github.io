@@ -40,7 +40,7 @@
 <section class="page-head">
   <p class="back"><a href="../projects.html">← 全部项目</a></p>
   <h1>Rime Physics Engine</h1>
-  <p class="meta">1.0.1 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
+  <p class="meta">1.1.0 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
 </section>
 
 <section class="project">
@@ -49,13 +49,14 @@
   <p>1.0.0 把关节补到六类：距离、弹簧、固定、球窝、铰链、滑动。铰链和滑动都带限位与马达，角度和行程以创建姿态为基准，滑块同时锁死相对旋转；锚点和轴用局部坐标给出，移除刚体会让相关关节自动失效。接触求解可以按岛屿并行：接触图用并查集分成互不相交的分量，标准线程按原子游标领任务，每个流形内部的计算顺序与串行完全一致，结果能逐位对上。快照升到 v4，把凸包点集、网格三角形与 BVH、复合部件表和六类关节一起写进字节流，带新形状的世界恢复后继续跑 120 步仍与源世界逐位一致。</p>
   <p>句柄设计偏保守：刚体存在槽位池里，句柄带代数，槽位回收后旧句柄直接失效，跨语言调用时不会因为复用而误操作别的刚体。稳态运行不需要堆分配。默认参数是 10 次速度迭代、4 次位置迭代、最大 8 个子步、单子步上限 1/120 秒，热启动和休眠开着。</p>
   <p>0.8.0 加的动作优化器在 <code>src/optimizer.rs</code>，思路不是给运动补插值动画，而是按 CFL 条件根据速度和角速度估算安全子步数，对 <code>dv/dt = a − kv</code> 用解析解积分，对二次阻力用隐式稳定因子，再按动能判断休眠。新增的欧拉角动量守恒、伯努利压差升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射分摊在 <code>optimizer.rs</code>、<code>thermal.rs</code> 和 <code>world.rs</code> 里，全部默认关闭或为 0，老场景的行为不变。</p>
-  <p>对外只维护一份 <code>rime.h</code>，177 个 C ABI 函数对应 C++ RAII 封装、Python <code>ctypes</code>、Java/JNI 和 Lua 5.4 五套绑定。改引擎时先改 Rust 与头文件，五套示例共用 <code>make test</code> 核对版本和物理输出，避免绑定各自漂移。目前 122 项 Rust 测试覆盖基本碰撞、求解算法、物理定律、空间查询、真实物理效应、动作优化、GJK/EPA、新形状族、铰链与滑动关节、并行确定性、快照 v4 与复合-网格碰撞。1.0.1 修掉了复合形状对静态三角网格的窄相分发缺陷：此前环状复合体会被按单一凸体送进解析路径而穿过网格地面，现在复合分支优先、按部件分别走解析三角形或 GJK/EPA。</p>
+  <p>对外只维护一份 <code>rime.h</code>，177 个 C ABI 函数对应 C++ RAII 封装、Python <code>ctypes</code>、Java/JNI 和 Lua 5.4 五套绑定。改引擎时先改 Rust 与头文件，五套示例共用 <code>make test</code> 核对版本和物理输出，避免绑定各自漂移。目前 128 项 Rust 测试覆盖基本碰撞、求解算法、物理定律、空间查询、真实物理效应、动作优化、GJK/EPA、新形状族、铰链与滑动关节、并行确定性、快照 v4、复合-网格碰撞与全形状族 CCD。1.1.0 把 CCD 扫掠球目标端从球 / 盒 / 胶囊 / 圆柱扩到静态三角网格（BVH 剪枝 + 凸距离黄金分割/二分）、凸包（GJK 距离最小化）与复合体（逐部件分发），同时恢复扫掠 AABB 预筛与碰撞过滤；此前这些资产形状只能依赖离散检测，高速薄壁会隧穿。1.0.1 修掉了复合形状对静态三角网格的窄相分发缺陷：此前环状复合体会被按单一凸体送进解析路径而穿过网格地面，现在复合分支优先、按部件分别走解析三角形或 GJK/EPA。</p>
   <div class="links">
-    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.0.1">Release v1.0.1</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.1.0">Release v1.1.0</a>
     <a href="../posts/rime-physics-engine.html">实现解读</a>
     <a href="rime-breakout-3d.html">看它在游戏里的用法</a>
   </div>
   <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">1.1.0</span><span>CCD 扫掠球目标端覆盖全部形状族（静态三角网格 BVH、凸包 GJK、复合逐部件），恢复扫掠 AABB 预筛与碰撞过滤，C ABI 仍为 177 个函数，新增 <code>ccd_assets_v110</code> 6 项回归，128 项测试。</span></li>
 <li><span class="tag">1.0.1</span><span>修复合形状与静态三角网格碰撞分发（环状复合体不再穿过网格），新增 <code>compound_mesh_v101</code> 回归测试，122 项测试。</span></li>
 <li><span class="tag">1.0.0</span><span>GJK/EPA 通用凸体窄相与形状族（圆柱、凸包、静态三角网格 + BVH、复合）；铰链与滑动关节（限位 / 马达）；接触岛屿确定性并行；快照 v4 含形状资产；调试线框与 <code>rebase</code>；C ABI 177 个函数，121 项测试。</span></li>
 <li><span class="tag">0.9.0</span><span>胶囊体、固定/球窝关节、多命中与重叠查询、进入/离开事件、逐位回放快照；增量 SAP 与二分热启动，800 体基准 -18%；FFI 守卫与 ABI 版本承诺。</span></li>

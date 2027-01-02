@@ -11,8 +11,8 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "0.9.0",
-      "release": "v0.9.0",
+      "version": "1.0.0",
+      "release": "v1.0.0",
       "bindings": [
         "Rust",
         "C",
@@ -21,11 +21,11 @@
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.9.0",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.9.0/rime-physics-engine-v0.9.0-source.zip",
-      "source_zip_bytes": 169698,
-      "source_zip_sha256": "ee37856f6d8b24b6cf90bccae1ea14b4a2a17f65b62d10806f7c6e24907da80e",
-      "tests": 63,
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v1.0.0",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v1.0.0/rime-physics-engine-v1.0.0-source.zip",
+      "source_zip_bytes": 226963,
+      "source_zip_sha256": "0fbfb87cf2b8b6e5dea17ba082c67abaf6c7ca6660793214d35f72193ebf6bbc",
+      "tests": 121,
       "features": [
         "warm starting",
         "CCD",
@@ -53,7 +53,14 @@
         "Bernoulli pressure gradient lift",
         "ideal gas temperature-corrected air density",
         "Newton cooling law",
-        "Stefan-Boltzmann thermal radiation"
+        "Stefan-Boltzmann thermal radiation",
+        "generic convex narrow-phase (GJK + EPA) with multi-point manifolds",
+        "cylinder, convex hull and compound shapes",
+        "static triangle-mesh collision with BVH",
+        "hinge and slider joints with limits and motors",
+        "deterministic contact-island parallel solver",
+        "snapshot v4 with shape assets",
+        "debug line wireframe output and world rebase"
       ]
     },
     "rime-breakout-3d": {

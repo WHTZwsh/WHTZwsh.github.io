@@ -11,8 +11,8 @@
   "projects": {
     "rime-physics-engine": {
       "repo": "https://github.com/WHTZwsh/rime-physics-engine",
-      "version": "0.8.0",
-      "release": "v0.8.0",
+      "version": "0.9.0",
+      "release": "v0.9.0",
       "bindings": [
         "Rust",
         "C",
@@ -21,10 +21,10 @@
         "Java/Android",
         "Lua 5.4"
       ],
-      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0",
-      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.8.0/rime-physics-engine-0.8.0-source.zip",
-      "source_zip_bytes": 126503,
-      "source_zip_sha256": "01a25fb433f4b6a4bfa0dfdfb916f4ca399e2d1fcf946fcfebbbc684c48b9235",
+      "release_url": "https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.9.0",
+      "source_zip": "https://github.com/WHTZwsh/rime-physics-engine/releases/download/v0.9.0/rime-physics-engine-v0.9.0-source.zip",
+      "source_zip_bytes": 169698,
+      "source_zip_sha256": "ee37856f6d8b24b6cf90bccae1ea14b4a2a17f65b62d10806f7c6e24907da80e",
       "tests": 63,
       "features": [
         "warm starting",

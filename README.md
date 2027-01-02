@@ -44,6 +44,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-02（七续）**：Rime Physics Engine **v0.9.0** 对照大厂引擎分析完成系统性升级：新增胶囊体（精确体积/惯量解析 + 全对窄相 + 查询/CCD 全链路）、固定关节与球窝关节（三点锚点 + 连续四元数误差修正，每子步校正限幅）、`raycast_all` 多命中 / `overlap_sphere` / `overlap_aabb` 重叠查询与传感器 begin/end 事件流；世界快照 `snapshot/restore` 支持含热启动缓存的逐位回放；宽相改时间相干增量 SAP、热启动二分匹配、CCD AABB 预筛，基准 800 体 2.257 → 1.854 ms/step（-18%）；release 移除 `panic=abort` 并在 FFI 入口加 `catch_unwind` 守卫，新增 `rime_abi_version()` 与 ABI 版本承诺；GitHub Actions 三平台 CI 与 40 体 20 秒随机压力测试；README 新增「已知限制与路线图」。Rust 92 项 + 五语言示例全部通过，游戏 core-rs 零改动编译验证兼容。
 - **2027-01-02（六续）**：Rime Breakout 3D **v5.12**（versionCode 47）把球体形状从 4 种扩展到 10 种，新增圆柱体、圆锥体、胶囊体、星形（星形八面体）、正二十面体与钻石（双锥），GLES 3.0 与 Vulkan 1.0 同步新增程序化网格，设置中的形状选择改为三列换行网格并按英文词长自适应字号（漫画主题下长词不截断）；Rust 12 项 + Robolectric 58 项 + 桌面回归与离屏渲染 / 窄宽屏三主题截图通过，首页、项目索引、游戏详情页、文章与 `sync-state.json` 同步更新。
 - **2027-01-02（五续）**：Rime Breakout 3D **v5.11**（versionCode 46）在「操控」新增「球体外观」自定义：形状（球体 / 立方体 / 八面体 / 圆环）、8 种颜色与 0.16–0.42 大小滑块；半径改动同步物理球体形状、质量、转动惯量与持球位置并保留关卡进度，形状与颜色同时驱动 OpenGL ES 3.0 与 Vulkan 后端（碰撞仍按球体计算）；Rust 12 项 + Robolectric 53 项 + 桌面回归通过，首页、项目索引、游戏详情页、文章与 `sync-state.json` 同步更新。
 - **2027-01-02（四续）**：Rime Breakout 3D **v5.10**（versionCode 45）默认启动图标改为亮色（应用图标选项亮色在前），「关于」页面文案重写为分段结构并随当前语言切换，语言设置新增「跟随系统」；首页、项目索引、游戏详情页与 `sync-state.json` 同步更新。

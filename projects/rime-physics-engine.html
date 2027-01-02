@@ -40,7 +40,7 @@
 <section class="page-head">
   <p class="back"><a href="../projects.html">← 全部项目</a></p>
   <h1>Rime Physics Engine</h1>
-  <p class="meta">0.8.0 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
+  <p class="meta">0.9.0 · Rust · MIT · <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine">GitHub</a></p>
 </section>
 
 <section class="project">
@@ -50,11 +50,12 @@
   <p>0.8.0 加的动作优化器在 <code>src/optimizer.rs</code>，思路不是给运动补插值动画，而是按 CFL 条件根据速度和角速度估算安全子步数，对 <code>dv/dt = a − kv</code> 用解析解积分，对二次阻力用隐式稳定因子，再按动能判断休眠。新增的欧拉角动量守恒、伯努利压差升力、理想气体密度修正、牛顿冷却与斯特藩-玻尔兹曼辐射分摊在 <code>optimizer.rs</code>、<code>thermal.rs</code> 和 <code>world.rs</code> 里，全部默认关闭或为 0，老场景的行为不变。</p>
   <p>对外只维护一份 <code>rime.h</code>，140 个 C ABI 函数对应 C++ RAII 封装、Python <code>ctypes</code>、Java/JNI 和 Lua 5.4 五套绑定。改引擎时先改 Rust 与头文件，五套示例共用 <code>make test</code> 核对版本和物理输出，避免绑定各自漂移。目前 63 项 Rust 测试覆盖基本碰撞、求解算法、物理定律、空间查询、真实物理效应和 0.8.0 的动作优化。</p>
   <div class="links">
-    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.8.0">Release v0.8.0</a>
+    <a class="ext" href="https://github.com/WHTZwsh/rime-physics-engine/releases/tag/v0.9.0">Release v0.9.0</a>
     <a href="../posts/rime-physics-engine.html">实现解读</a>
     <a href="rime-breakout-3d.html">看它在游戏里的用法</a>
   </div>
   <details><summary>版本记录</summary><ul class="changelog">
+<li><span class="tag">0.9.0</span><span>胶囊体、固定/球窝关节、多命中与重叠查询、进入/离开事件、逐位回放快照；增量 SAP 与二分热启动，800 体基准 -18%；FFI 守卫与 ABI 版本承诺。</span></li>
 <li><span class="tag">0.8.0</span><span>动作优化器与 5 个新定律（欧拉角动量、伯努利、理想气体、牛顿冷却、斯特藩-玻尔兹曼辐射），C ABI 140 个函数，63 项测试。</span></li>
 <li><span class="tag">0.7.1</span><span>恢复 Java/JNI <code>RimeWorld.wrap(long)</code> 外部指针包装与所有权判定。</span></li>
 <li><span class="tag">0.7.0</span><span>12 种材料预设、Stribeck 摩擦、风场与马格努斯效应、流体与旋转参考系、弹簧-阻尼关节、固定子步。</span></li>

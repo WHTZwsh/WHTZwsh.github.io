@@ -67,21 +67,21 @@
     },
     "rime-breakout-3d": {
       "repo": "https://github.com/WHTZwsh/rime-breakout-3d",
-      "version": "6.1",
-      "version_code": 49,
-      "release": "v6.1",
+      "version": "6.2",
+      "version_code": 50,
+      "release": "v6.2",
       "engine": "1.1.0",
-      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.1/RimeBreakout3D.apk",
-      "apk_sha256": "ec3d09194e7276df9c30942fd9fcfa03d2be288f6afb676016539f88f041738a",
-      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.1/RimeBreakout3D-v6.1-source.zip",
+      "apk": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.2/RimeBreakout3D.apk",
+      "apk_sha256": "81188d2092956d4b83eef301161ad7d3425335446389c4d2689b9c01561f6fbb",
+      "source_zip": "https://github.com/WHTZwsh/rime-breakout-3d/releases/download/v6.2/RimeBreakout3D-v6.2-source.zip",
       "screenshots": {
         "assets/img/rime-opengl.png": "2ac2a3dfa477967aba574f89cddd22e7f94594bc8cf7e19219ea29771f93ac3e",
         "assets/img/rime-vulkan.png": "39b2c48908052927e3ad56ca63337fda84138035a847020b1784f86b1806ad53"
       },
-      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.1",
+      "release_url": "https://github.com/WHTZwsh/rime-breakout-3d/releases/tag/v6.2",
       "apk_bytes": 2972373,
-      "source_zip_bytes": 948223,
-      "source_zip_sha256": "77ce2783b351e4ffbae8333605f4cc56c4412d6be75faa2f3e6c784617f60340"
+      "source_zip_bytes": 952342,
+      "source_zip_sha256": "3627d6795b396c0da35bd81cd5393327f40d9ce940eaea68f60a62b6de004ee6"
     },
     "miniml": {
       "repo": "https://github.com/WHTZwsh/miniml",

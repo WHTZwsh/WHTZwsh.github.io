@@ -44,6 +44,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-02（十六续）**：Rime Breakout 3D **v6.7**（versionCode 56，APK 2,985,019 字节，SHA-256 `a6931b11…`；修复球体偶尔突然变向——限速渐进转向、停滞救援 0.55 s 且保留朝上方向；模组加载器 API v3——事件总线 broadcast/send、清单 permissions/homepage/license、场景 paddleHalfX/specular/ballRadius/ballShape/球色字段）上线——首页、项目索引、游戏项目页同步更新。
 - **2027-01-02（十五续）**：Rime Breakout 3D **v6.6**（versionCode 54，APK 2,980,923 字节，SHA-256 `a0accca6…`；UI 流畅化与「界面插帧」开关、独立「模型」设置分类（球体形状/颜色/大小与滑块长度/挡板颜色）、反光强度滑条（0%–200%，GLES/Vulkan 着色器统一镜面反射乘数））上线——首页、项目索引、游戏项目页同步更新。
 - **2027-01-02（十四续）**：Rime Breakout 3D **v6.5**（versionCode 53，APK 2,980,923 字节，SHA-256 `f33f7102…`；设置「画面」新增抗锯齿开关（默认关）与抗锯齿强度滑条（2× / 4× / 8× MSAA，默认 4×），GLES 3.0 用多重采样 FBO + `glBlitFramebuffer` 解析到默认帧缓冲，Vulkan 1.0 用多重采样颜色 / 深度附件与子通道 resolve 解析到交换链，按设备能力自动回退采样数；桌面回归新增抗锯齿常量与夹紧断言，Rust 32 项与 Vulkan 离屏 1×/4× 对比通过）上线——首页、项目索引、游戏项目页与双渲染文章、`sync-state.json` 同步更新。
 - **2027-01-02（十三续）**：Rime Breakout 3D **v6.4**（versionCode 52，APK 2,976,827 字节，SHA-256 `63fecb52…`；设置「操控」新增滑块长度滑条（挡板半宽 0.55–1.55，步进 0.05，默认 0.95，显示总宽），实时改写挡板运动学刚体碰撞盒 / 惯量 / AABB，活动范围 `limit = TABLE_HALF_X − halfX − 0.15`，同步触摸映射、越界回收、残影宽度与关卡重载，经场景尾槽同时驱动 GLES 3.0 与 Vulkan 1.0；设置「画面」新增发光强度滑条（0%–200%，步进 10%，默认 100%），`TAIL_GLOW` 改为连续强度并受动态光影开关门控，GLES 点光源 / 自发光与 Vulkan `setLighting` 连续缩放；场景打包 `FLOATS` 扩至 4084，新增 `v64_tests` 4 项回归，Rust 32 项、桌面 `RimeGameTest` 与 Vulkan 离屏三帧目检全部通过）上线——首页、项目索引、游戏项目页与双渲染文章、`sync-state.json` 同步更新。

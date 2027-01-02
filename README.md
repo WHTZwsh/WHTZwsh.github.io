@@ -44,6 +44,7 @@ python3 -m http.server 8000
 
 ## 更新记录
 
+- **2027-01-02（再续）**：Rime Breakout 3D **v5.9**（versionCode 44）在设置「外观与显示」新增「应用图标」选项，可在深色 / 浅色两套启动图标间切换并持久化（activity-alias + setComponentEnabledSetting，5 档密度 mipmap），首页、项目索引与游戏项目详情页同步更新；`sync-state.json` 已更新至 v5.9 的 APK 与源码归档哈希。
 - **2027-01-02（续）**：项目介绍改为读完各项目源码后重写的简介，拆成 `projects/` 下 5 个独立页面（Rime Physics Engine、Rime Breakout 3D、MiniML、WHTZ Minecraft Server Web、本站），`projects.html` 改为项目索引；同步更新首页、文章内链、`sitemap.xml` 与仓库说明。
 - **2027-01-02**：整体重做站点视觉与文案，去掉霓虹光晕、跑马灯、滚动显现、统计卡、假终端与口号式 CTA，改为纸感窄栏的工程笔记排版；首页改为「最近 / 项目 / 笔记」日志式列表，版本变更日志收进项目页折叠区，文章正文去掉逐版本流水账；样式表由 2186 行缩至 512 行，交互脚本由 440 行缩至 121 行，9 个页面共 94 KB，桌面与移动端、深浅主题和全部交互回归通过。
 - **2027-01-01（二十二）**：Rime Breakout 3D **v5.8**（versionCode 43）同步 Rime Physics Engine **0.8.0**：`RimeNative.java` / `RimeWorld.java` 与 Android 双 ABI `librime_jni.so` 同步至 140 个 C ABI 入口，`ModManifest.CURRENT_ENGINE` 升至 `0.8.0`，`core-rs` 升版 `5.8.0` 并编译引擎 0.8.0 物理核心；引擎 Rust 63 项 + C / C++ / Python / Java / Lua 示例与 Android 双 ABI 构建、游戏 Rust 10 项、Robolectric 43 项与桌面 `RimeGameTest`（`rime version 0.8.0`）全部通过；APK / 源码归档链接、大小与 SHA-256 更新为 v5.8。
